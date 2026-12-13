@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your first report · Labyrinth</title>
+<meta name="description" content="Take the notes lab&#x27;s IDOR from raw notes to a report with step-by-step screenshots, end to end, on your own machine.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0d0f12">
+<link rel="canonical" href="https://sean-mcrae.github.io/guides/first-report/">
+<link rel="icon" type="image/png" href="/assets/icon.png">
+<link rel="apple-touch-icon" href="/assets/icon.png">
+<link rel="alternate" type="application/rss+xml" title="Labyrinth changelog" href="/feed.xml">
+<meta property="og:title" content="Your first report">
+<meta property="og:description" content="Take the notes lab&#x27;s IDOR from raw notes to a report with step-by-step screenshots, end to end, on your own machine.">
+<meta property="og:image" content="https://sean-mcrae.github.io/assets/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sean-mcrae.github.io/guides/first-report/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}d.setAttribute("data-theme",t)}catch(e){d.setAttribute("data-theme","dark")}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+<div class="topbar-inner">
+<button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
+<nav class="topnav" aria-label="Main"><a href="/guides/" aria-current="page">Guides</a><a href="/skills/">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a><a href="/writing/">Writing</a></nav>
+<div class="search js-only" role="search">
+<label class="visually-hidden" for="search-input">Search the docs</label>
+<input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
+<kbd class="search-key" aria-hidden="true">/</kbd>
+<ul id="search-results" class="search-results" role="listbox" aria-label="Search results" hidden></ul>
+</div>
+<button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch between dark and light mode"><svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg></button>
+</div>
+</header>
+<div class="layout has-toc">
+<nav id="sidebar" class="sidebar" aria-label="Documentation">
+<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li><li><a href="/writing/">Writing</a></li></ul>
+<p class="nav-title">Guides</p><ul>
+<li><a href="/guides/install/">Install and first run</a></li>
+<li><a href="/guides/engagement/">Set up an engagement</a></li>
+<li><a href="/guides/first-report/" aria-current="page">Your first report</a></li>
+<li><a href="/guides/screenshots/">Screenshots and redaction</a></li>
+<li><a href="/guides/hunting/">Hunting a target</a></li>
+<li><a href="/guides/research/">Research workflows</a></li>
+<li><a href="/guides/autopilot/">Running autopilot safely</a></li>
+<li><a href="/guides/settings/">Settings reference</a></li>
+<li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Skills</p>
+<details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
+<li><a href="/skills/setup/">/setup</a></li>
+<li><a href="/skills/next/">/next</a></li>
+<li><a href="/skills/doctrine/">doctrine</a></li>
+<li><a href="/skills/impact-discipline/">impact-discipline</a></li>
+<li><a href="/skills/target-profile/">target-profile</a></li>
+<li><a href="/skills/challenge/">/challenge</a></li>
+<li><a href="/skills/impact-check/">/impact-check</a></li>
+<li><a href="/skills/scope-gate/">scope-gate</a></li>
+<li><a href="/skills/handoff/">/handoff</a></li>
+<li><a href="/skills/untrusted-content/">untrusted-content</a></li>
+</ul></details>
+<details class="nav-group"><summary>Report <span class="count">15</span></summary><ul>
+<li><a href="/skills/report/">/report</a></li>
+<li><a href="/skills/screenshots/">/screenshots</a></li>
+<li><a href="/skills/evidence-log/">/evidence-log</a></li>
+<li><a href="/skills/root-cause/">/root-cause</a></li>
+<li><a href="/skills/proof-level/">/proof-level</a></li>
+<li><a href="/skills/severity/">/severity</a></li>
+<li><a href="/skills/summary/">/summary</a></li>
+<li><a href="/skills/detections/">/detections</a></li>
+<li><a href="/skills/retest/">/retest</a></li>
+<li><a href="/skills/dupe-check/">/dupe-check</a></li>
+<li><a href="/skills/submit/">/submit</a></li>
+<li><a href="/skills/polish/">/polish</a></li>
+<li><a href="/skills/final-check/">/final-check</a></li>
+<li><a href="/skills/redact/">redact</a></li>
+<li><a href="/skills/platform-format/">platform-format</a></li>
+</ul></details>
+<details class="nav-group"><summary>Hunt <span class="count">12</span></summary><ul>
+<li><a href="/skills/pick-program/">/pick-program</a></li>
+<li><a href="/skills/recon/">/recon</a></li>
+<li><a href="/skills/attack-ideas/">/attack-ideas</a></li>
+<li><a href="/skills/theories/">/theories</a></li>
+<li><a href="/skills/experiment/">/experiment</a></li>
+<li><a href="/skills/coverage/">/coverage</a></li>
+<li><a href="/skills/verify-controls/">/verify-controls</a></li>
+<li><a href="/skills/stuck/">/stuck</a></li>
+<li><a href="/skills/chain-bugs/">/chain-bugs</a></li>
+<li><a href="/skills/source-review/">/source-review</a></li>
+<li><a href="/skills/zero-click/">/zero-click</a></li>
+<li><a href="/skills/enumerate-first/">enumerate-first</a></li>
+</ul></details>
+<details class="nav-group"><summary>Research <span class="count">13</span></summary><ul>
+<li><a href="/skills/variants/">/variants</a></li>
+<li><a href="/skills/patch-diff/">/patch-diff</a></li>
+<li><a href="/skills/fuzz/">/fuzz</a></li>
+<li><a href="/skills/crash-triage/">/crash-triage</a></li>
+<li><a href="/skills/exploitability/">/exploitability</a></li>
+<li><a href="/skills/reverse/">/reverse</a></li>
+<li><a href="/skills/firmware/">/firmware</a></li>
+<li><a href="/skills/protocol/">/protocol</a></li>
+<li><a href="/skills/mobile/">/mobile</a></li>
+<li><a href="/skills/technique-card/">/technique-card</a></li>
+<li><a href="/skills/study/">/study</a></li>
+<li><a href="/skills/new-bug-class/">/new-bug-class</a></li>
+<li><a href="/skills/parser-differential/">parser-differential</a></li>
+</ul></details>
+<details class="nav-group"><summary>Autopilot <span class="count">4</span></summary><ul>
+<li><a href="/skills/autopilot/">/autopilot</a></li>
+<li><a href="/skills/stats/">/stats</a></li>
+<li><a href="/skills/benchmark/">/benchmark</a></li>
+<li><a href="/skills/lab/">/lab</a></li>
+</ul></details>
+<p class="nav-title">Reference</p><ul>
+<li><a href="/skills/">All skills</a></li>
+<li><a href="/plugins/">Plugins</a></li>
+<li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/guides/settings/">Settings</a></li>
+<li><a href="/changelog/">Changelog</a></li>
+</ul></nav>
+<main id="main" tabindex="-1">
+<p class="crumbs"><a href="/guides/">Guides</a></p><h1>Your first report</h1><p class="lead">Take the notes lab&#x27;s IDOR from raw notes to a report with step-by-step screenshots, end to end, on your own machine.</p>
+<div class="prose"><blockquote>
+<p><strong>Status:</strong> the Report plugin is available, with all 15 skills.</p>
+</blockquote>
+<p>The repo ships a small, deliberately vulnerable notes app in <code>labs/notes-app/</code> so you can run the whole report pipeline without touching anyone else&#x27;s system. It listens on 127.0.0.1 only.</p>
+<p><strong>The bug:</strong> any signed-in user can read any note through <code>GET /api/notes/&lt;id&gt;</code>, because the handler never checks the note&#x27;s owner (CWE-639). Alice can read note 102, which belongs to Bob. Both are test accounts you own.</p>
+<h2 id="1-start-the-lab">1. Start the lab</h2>
+<p>From a clone of the repo:</p>
+<pre data-lang="bash"><code class="language-bash">node labs/notes-app/server.js            # vulnerable, on http://127.0.0.1:4300
+FIXED=1 PORT=4301 node labs/notes-app/server.js   # patched copy, for /retest later</code></pre>
+<p>Accounts: <code>alice</code> / <code>alice-lab-pass</code> and <code>bob</code> / <code>bob-lab-pass</code>.</p>
+<h2 id="2-write-the-contract">2. Write the contract</h2>
+<p>Make a project folder, start Claude Code in it, and run <a href="/skills/setup/"><code>/setup</code></a>. For the lab, tell it the target is your own lab at 127.0.0.1. It amounts to:</p>
+<pre data-lang="bash"><code class="language-bash">python3 contract.py init --program &quot;Notes lab&quot; --platform internal --policy-url labs/notes-app/README.md --lab-host 127.0.0.1
+python3 contract.py scope 127.0.0.1 DECLARED_IN_SCOPE --source &quot;Own lab, README&quot; --type ip
+python3 contract.py validate</code></pre>
+<p>From now on the evidence logger records every command and its output in <code>.labyrinth/ledger.jsonl</code>.</p>
+<h2 id="3-bring-the-raw-notes">3. Bring the raw notes</h2>
+<p>Copy the lab&#x27;s finding folder into the project. This is how a hunter&#x27;s notes really look: terse, out of order, with a secret that must stay out of the pictures.</p>
+<pre data-lang="bash"><code class="language-bash">mkdir -p .labyrinth/findings/notes-idor
+cp path/to/labyrinth/labs/notes-app/finding/* .labyrinth/findings/notes-idor/</code></pre>
+<p><code>notes.md</code> says, among other things: tried <code>/api/notes/102</code>, got Bob&#x27;s note with canary <code>LAB-CANARY-5521</code>; signed out gets 401; &quot;alice api key shown on /account, keep out of screenshots&quot;.</p>
+<p>The folder also holds <code>finding.json</code> (the verdict, the header block, the product and the impact claims) and <code>sections/</code>, the parts of the report only a hunter can write: the executive summary, root cause, taint chain, exposure, defenses, remediation, limitations and prior art. The pipeline fills in everything the evidence supports and never invents the rest.</p>
+<h2 id="4-challenge-it-before-writing-a-word">4. Challenge it before writing a word</h2>
+<pre data-lang="text"><code class="language-text">/challenge .labyrinth/findings/notes-idor
+/impact-check .labyrinth/findings/notes-idor</code></pre>
+<p><a href="/skills/challenge/"><code>/challenge</code></a> asks the questions a hostile triager will ask, one at a time: what exactly did you run, how many runs, what is the baseline, what is the negative control, whose data did you touch. Every answer must point at evidence; anything else is written down as a gap. <a href="/skills/impact-check/"><code>/impact-check</code></a> then settles the verdict. Here it is IMPACT PROVEN: any signed-in user reads any other user&#x27;s private notes, shown with your own two test accounts and a canary.</p>
+<p>A LEAD never becomes a report. It gets a short note and a list of what would prove it.</p>
+<h2 id="5-run-report">5. Run /report</h2>
+<pre data-lang="text"><code class="language-text">/report .labyrinth/findings/notes-idor</code></pre>
+<p><a href="/skills/report/"><code>/report</code></a> is an orchestrator. It refuses anything short of IMPACT PROVEN, then:</p>
+<ol>
+<li><strong>Scope check.</strong> Every host the replay will touch must be in scope or a lab host. Anything else stops the run before a browser starts.</li>
+<li><strong>Replay plan.</strong> Turns the notes into numbered steps, each with one action, the exact expected result and what to capture. The lab ships two finished plans to compare against: <code>replay.json</code> (browser) and <code>replay-api.json</code> (HTTP only). The format is described in <a href="/guides/screenshots/">Screenshots and redaction</a>.</li>
+<li><strong>Capture.</strong> Runs the plan in headless Chromium: a full-page and an element screenshot per step, each with a banner showing the URL, UTC time and step number and a red outline on the element that proves it. The baseline (Alice reads her own note) and the negative control (signed out gets 401) run too.</li>
+<li><strong>Redact.</strong> Alice&#x27;s API key is masked before the picture is taken; text artifacts are scrubbed afterwards and every redaction is logged.</li>
+<li><strong>Clean-room replay.</strong> <code>poc.sh</code> is built from the plan&#x27;s steps, with setup and cleanup, and exits 0 only when the exploit expectation holds. <code>replay.py</code> runs it three times in a fresh folder with a clean environment, after checking its target against the contract. Every run must pass (the plan&#x27;s <code>replay.runs</code> and <code>replay.min_pass_rate</code> can say otherwise). A failed replay blocks the report.</li>
+<li><strong>Write.</strong> <code>build-report.py</code> fills the 15 sections of the evidence standard from the captured evidence and your <code>sections/</code> files, then shapes a copy for your platform. It refuses anything below IMPACT PROVEN, and anything the evidence cannot support stays as a <code>[NEEDS: ...]</code> marker for you to fill.</li>
+<li><strong>QA.</strong> <a href="/skills/final-check/"><code>/final-check</code></a> runs <code>check-report.py</code>: all 15 sections in order, every impact claim labelled DEMONSTRATED or IMPLIED, no <code>[NEEDS: ...]</code> left, every image present, hashes matching, no secret anywhere in the bundle, a passing replay of the current <code>poc.sh</code>, a baseline and a negative control that passed, and a CVSS score that matches its vector. The triager agent then lists every unanswered &quot;but did you&quot;. Any unchecked box sends the report back to the step that failed.</li>
+</ol>
+<p>Nothing is ever submitted for you. <a href="/skills/submit/"><code>/submit</code></a> prepares the submission for your approval.</p>
+<h2 id="6-what-you-get">6. What you get</h2>
+<p>In the finding folder:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>report.md</code></td><td>The 15-section report, the source of truth</td></tr>
+<tr><td><code>submission.md</code></td><td>The platform-shaped copy to paste</td></tr>
+<tr><td><code>poc.sh</code></td><td>The whole PoC in one script</td></tr>
+<tr><td><code>replay.shared.json</code></td><td>The replay plan with secrets masked, safe to attach</td></tr>
+<tr><td><code>replay-result.json</code></td><td>The clean-room runs and their exit codes</td></tr>
+<tr><td><code>qa.md</code></td><td>The final-check checklist and the triager&#x27;s questions</td></tr>
+<tr><td><code>evidence/</code></td><td>Step screenshots, <code>steps.json</code> (expected against observed for every step), the verbatim request and response of each step, the HAR and trace, <code>hashes.txt</code> and the redaction log</td></tr>
+<tr><td><code>report.pdf</code></td><td>Rendered from <code>report.md</code> by the same Chromium, with the screenshots inlined</td></tr>
+</tbody>
+</table></div>
+<p>Every artifact is also kept by its sha256 in <code>.labyrinth/blobs/</code>, the same store the evidence logger writes to, so any quoted output can be traced back to its bytes.</p>
+<p>Open the screenshots and check the banner, the outline and the mask on the account page. Then read the report as if you had never seen the bug: could you reproduce it from the report alone?</p>
+<h2 id="7-retest-the-fix">7. Retest the fix</h2>
+<p>Point <a href="/skills/retest/"><code>/retest</code></a> at the patched copy on port 4301. It runs <code>poc.sh</code> in the same clean room as the replay. Each run&#x27;s exit code decides: 0 means the exploit still works, 1 means the exploit failed while the setup and the controls held, anything else is inconclusive. The result is FIXED only when every run says fixed, NOT FIXED when any run reproduces, and INCONCLUSIVE otherwise. It is written to <code>retest.md</code>, and every retest is kept in <code>retest.json</code>.</p>
+<h2 id="run-the-whole-thing-as-a-test">Run the whole thing as a test</h2>
+<p><code>labs/run-e2e.sh</code> runs the whole pipeline unattended: capture, redact, verify, <code>poc.sh</code>, the clean-room replay (3 of 3 against the vulnerable app, 0 of 3 against the fixed one), the report, the final check and the retest. It also checks the traps: an out-of-scope host is refused before any request, no contract means no capture or replay, a secret in an unmasked box stops the picture, a tampered screenshot fails verification, a LEAD gets no report, and a bundle with a leaked secret, a leftover <code>[NEEDS: ...]</code> or an edited evidence file fails the final check.</p>
+<p>A second lab, <code>labs/zipslip-cli/</code>, runs the same chain on a command-line bug with no browser and no network: an archive extractor that writes <code>../escaped.txt</code> outside its destination (CWE-22).</p>
+<pre data-lang="bash"><code class="language-bash">labs/run-e2e.sh                 # browser and HTTP plans
+NO_BROWSER=1 labs/run-e2e.sh    # HTTP-only plan</code></pre>
+</div><nav class="pager" aria-label="More guides"><a class="prev" href="/guides/engagement/"><span>Previous</span>Set up an engagement</a><a class="next" href="/guides/screenshots/"><span>Next</span>Screenshots and redaction</a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#1-start-the-lab">1. Start the lab</a></li><li><a href="#2-write-the-contract">2. Write the contract</a></li><li><a href="#3-bring-the-raw-notes">3. Bring the raw notes</a></li><li><a href="#4-challenge-it-before-writing-a-word">4. Challenge it before writing a word</a></li><li><a href="#5-run-report">5. Run /report</a></li><li><a href="#6-what-you-get">6. What you get</a></li><li><a href="#7-retest-the-fix">7. Retest the fix</a></li><li><a href="#run-the-whole-thing-as-a-test">Run the whole thing as a test</a></li></ul></aside>
+</div>
+<footer class="site-footer">
+<p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>
+<p class="footer-links"><a href="https://github.com/Sean-McRae">GitHub</a><a href="mailto:contact@seanmcrae.com">Email</a><a href="/feed.xml">RSS</a><a href="/llms.txt">llms.txt</a><a href="/sitemap.md">Sitemap</a></p>
+</footer>
+<script src="/assets/js/theme.js"></script>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

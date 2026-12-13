@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Labyrinth changelog</title>
+    <link>https://sean-mcrae.github.io/changelog/</link>
+    <atom:link href="https://sean-mcrae.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Releases of Labyrinth, by Sean McRae.</description>
+    <language>en</language>
+    <item>
+      <title>Labyrinth 0.1.0 (unreleased)</title>
+      <link>https://sean-mcrae.github.io/changelog/#010-unreleased</link>
+      <guid isPermaLink="false">labyrinth-changelog-010-unreleased</guid>
+      <description>&lt;ul&gt;
+&lt;li&gt;labyrinth-core: the full doctrine in 20 sections, the engagement contract, five guard-rail hooks, ten skills and the reviewer agent.&lt;/li&gt;
+&lt;/ul&gt;
+</description>
+    </item>
+  </channel>
+</rss>

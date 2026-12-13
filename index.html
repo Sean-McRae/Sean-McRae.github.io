@@ -3,89 +3,177 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sean McRae — Security Engineer</title>
-<meta name="description" content="Sean McRae, Senior Principal Security Engineer. Offensive security, vulnerability research, and Sean McRae Reporting — a Claude Code skill suite for security report writing.">
-<meta name="color-scheme" content="light dark">
+<title>Labyrinth, by Sean McRae</title>
+<meta name="description" content="Security research skills for Claude Code that keep your hunting inside scope, hold every finding to an honest verdict, and turn proven bugs into reports that survive triage.">
+<meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0d0f12">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23c2410c'/%3E%3Cpath d='M7 12l3.2 3.2L17 8' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<meta property="og:title" content="Sean McRae — Security Engineer">
-<meta property="og:description" content="Offensive security, vulnerability research, and Sean McRae Reporting — a Claude Code skill suite for security report writing.">
-<meta property="og:image" content="https://sean-mcrae.github.io/assets/headshot-480.jpg">
+<link rel="canonical" href="https://sean-mcrae.github.io/">
+<link rel="icon" type="image/png" href="/assets/icon.png">
+<link rel="apple-touch-icon" href="/assets/icon.png">
+<link rel="alternate" type="application/rss+xml" title="Labyrinth changelog" href="/feed.xml">
+<meta property="og:title" content="Labyrinth, by Sean McRae">
+<meta property="og:description" content="Security research skills for Claude Code that keep your hunting inside scope, hold every finding to an honest verdict, and turn proven bugs into reports that survive triage.">
+<meta property="og:image" content="https://sean-mcrae.github.io/assets/icon.png">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://sean-mcrae.github.io/">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}d.setAttribute("data-theme",t)}catch(e){d.setAttribute("data-theme","dark")}})();</script>
 </head>
 <body>
-
 <a class="skip-link" href="#main">Skip to content</a>
-
-<header class="site-header">
-  <span class="brand">Sean McRae</span>
-  <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle dark mode">
-    <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-    <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg>
-  </button>
+<header class="topbar">
+<div class="topbar-inner">
+<button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
+<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a><a href="/writing/">Writing</a></nav>
+<div class="search js-only" role="search">
+<label class="visually-hidden" for="search-input">Search the docs</label>
+<input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
+<kbd class="search-key" aria-hidden="true">/</kbd>
+<ul id="search-results" class="search-results" role="listbox" aria-label="Search results" hidden></ul>
+</div>
+<button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch between dark and light mode"><svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg></button>
+</div>
 </header>
+<div class="layout no-sidebar">
+<nav id="sidebar" class="sidebar" aria-label="Documentation">
+<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li><li><a href="/writing/">Writing</a></li></ul>
+<p class="nav-title">Guides</p><ul>
+<li><a href="/guides/install/">Install and first run</a></li>
+<li><a href="/guides/engagement/">Set up an engagement</a></li>
+<li><a href="/guides/first-report/">Your first report</a></li>
+<li><a href="/guides/screenshots/">Screenshots and redaction</a></li>
+<li><a href="/guides/hunting/">Hunting a target</a></li>
+<li><a href="/guides/research/">Research workflows</a></li>
+<li><a href="/guides/autopilot/">Running autopilot safely</a></li>
+<li><a href="/guides/settings/">Settings reference</a></li>
+<li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Skills</p>
+<details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
+<li><a href="/skills/setup/">/setup</a></li>
+<li><a href="/skills/next/">/next</a></li>
+<li><a href="/skills/doctrine/">doctrine</a></li>
+<li><a href="/skills/impact-discipline/">impact-discipline</a></li>
+<li><a href="/skills/target-profile/">target-profile</a></li>
+<li><a href="/skills/challenge/">/challenge</a></li>
+<li><a href="/skills/impact-check/">/impact-check</a></li>
+<li><a href="/skills/scope-gate/">scope-gate</a></li>
+<li><a href="/skills/handoff/">/handoff</a></li>
+<li><a href="/skills/untrusted-content/">untrusted-content</a></li>
+</ul></details>
+<details class="nav-group"><summary>Report <span class="count">15</span></summary><ul>
+<li><a href="/skills/report/">/report</a></li>
+<li><a href="/skills/screenshots/">/screenshots</a></li>
+<li><a href="/skills/evidence-log/">/evidence-log</a></li>
+<li><a href="/skills/root-cause/">/root-cause</a></li>
+<li><a href="/skills/proof-level/">/proof-level</a></li>
+<li><a href="/skills/severity/">/severity</a></li>
+<li><a href="/skills/summary/">/summary</a></li>
+<li><a href="/skills/detections/">/detections</a></li>
+<li><a href="/skills/retest/">/retest</a></li>
+<li><a href="/skills/dupe-check/">/dupe-check</a></li>
+<li><a href="/skills/submit/">/submit</a></li>
+<li><a href="/skills/polish/">/polish</a></li>
+<li><a href="/skills/final-check/">/final-check</a></li>
+<li><a href="/skills/redact/">redact</a></li>
+<li><a href="/skills/platform-format/">platform-format</a></li>
+</ul></details>
+<details class="nav-group"><summary>Hunt <span class="count">12</span></summary><ul>
+<li><a href="/skills/pick-program/">/pick-program</a></li>
+<li><a href="/skills/recon/">/recon</a></li>
+<li><a href="/skills/attack-ideas/">/attack-ideas</a></li>
+<li><a href="/skills/theories/">/theories</a></li>
+<li><a href="/skills/experiment/">/experiment</a></li>
+<li><a href="/skills/coverage/">/coverage</a></li>
+<li><a href="/skills/verify-controls/">/verify-controls</a></li>
+<li><a href="/skills/stuck/">/stuck</a></li>
+<li><a href="/skills/chain-bugs/">/chain-bugs</a></li>
+<li><a href="/skills/source-review/">/source-review</a></li>
+<li><a href="/skills/zero-click/">/zero-click</a></li>
+<li><a href="/skills/enumerate-first/">enumerate-first</a></li>
+</ul></details>
+<details class="nav-group"><summary>Research <span class="count">13</span></summary><ul>
+<li><a href="/skills/variants/">/variants</a></li>
+<li><a href="/skills/patch-diff/">/patch-diff</a></li>
+<li><a href="/skills/fuzz/">/fuzz</a></li>
+<li><a href="/skills/crash-triage/">/crash-triage</a></li>
+<li><a href="/skills/exploitability/">/exploitability</a></li>
+<li><a href="/skills/reverse/">/reverse</a></li>
+<li><a href="/skills/firmware/">/firmware</a></li>
+<li><a href="/skills/protocol/">/protocol</a></li>
+<li><a href="/skills/mobile/">/mobile</a></li>
+<li><a href="/skills/technique-card/">/technique-card</a></li>
+<li><a href="/skills/study/">/study</a></li>
+<li><a href="/skills/new-bug-class/">/new-bug-class</a></li>
+<li><a href="/skills/parser-differential/">parser-differential</a></li>
+</ul></details>
+<details class="nav-group"><summary>Autopilot <span class="count">4</span></summary><ul>
+<li><a href="/skills/autopilot/">/autopilot</a></li>
+<li><a href="/skills/stats/">/stats</a></li>
+<li><a href="/skills/benchmark/">/benchmark</a></li>
+<li><a href="/skills/lab/">/lab</a></li>
+</ul></details>
+<p class="nav-title">Reference</p><ul>
+<li><a href="/skills/">All skills</a></li>
+<li><a href="/plugins/">Plugins</a></li>
+<li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/guides/settings/">Settings</a></li>
+<li><a href="/changelog/">Changelog</a></li>
+</ul></nav>
+<main id="main" tabindex="-1">
 
-<main id="main">
+<section class="hero">
+<img class="hero-logo" src="/assets/icon.png" alt="" width="96" height="96">
+<h1>Labyrinth, <span class="by">by Sean McRae</span></h1>
+<p class="lead">Security research skills for Claude Code that keep your hunting inside scope, hold every finding to an honest verdict, and turn proven bugs into reports that survive triage.</p>
+<p class="tagline">AI security tools report theories as findings. Labyrinth holds every claim to captured evidence, inside the scope you were given.</p>
+</section>
 
-  <section class="hero">
-    <img class="avatar" src="assets/headshot-480.jpg" width="128" height="128" alt="Portrait of Sean McRae">
-    <h1>Sean McRae</h1>
-    <p class="role">Senior Principal Security Engineer</p>
-    <p class="tagline">Offensive security and vulnerability research — over a decade spent finding the attacks other people miss.</p>
-    <nav class="links" aria-label="Contact links">
-      <a href="https://github.com/Sean-McRae">GitHub</a>
-      <a href="mailto:contact@seanmcrae.com">Email</a>
-    </nav>
-  </section>
+<section class="install-panel" aria-labelledby="install-heading">
+<h2 id="install-heading">Install</h2>
+<p>In Claude Code, add the marketplace, then install the core plugin and the report plugin:</p>
+<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+/plugin install labyrinth-core@labyrinth
+/plugin install labyrinth-report@labyrinth</code></pre>
+<p class="note">The marketplace is private for now, so installing needs read access to the <code>Sean-McRae/labyrinth</code> repository. Then run <code>/setup</code> in a project folder for one target. <a href="/guides/install/">Install and first run</a></p>
+</section>
 
-  <section class="panel" aria-labelledby="featured-heading">
-    <p class="eyebrow">Featured</p>
-    <h2 id="featured-heading">Sean McRae Reporting</h2>
-    <p>A Claude Code skill suite that turns a raw finding — from live testing, a scanner, or manual notes — into a senior-analyst-quality report: zero-assumption replication steps, empirical evidence, exact interprocedural source-to-sink tracing, and auto-generated detection rules.</p>
+<section aria-labelledby="paths-heading">
+<h2 id="paths-heading">What do you want to do?</h2>
+<ul class="cards cards-4"><li class="card"><h3><a href="/guides/first-report/">Report a finding</a></h3><p>Take a proven bug from raw notes to a report with step-by-step screenshots, a clean-room replay and a triager&#x27;s read.</p><p class="card-meta"><span class="badge badge-ok">Available</span></p></li><li class="card"><h3><a href="/guides/hunting/">Hunt a target</a></h3><p>Pick a program, map it inside scope, generate theories and test them one experiment at a time.</p><p class="card-meta"><span class="badge badge-ok">Available</span></p></li><li class="card"><h3><a href="/guides/research/">Research code or binaries</a></h3><p>Turn one bug into a query, diff patches, fuzz, triage crashes and reverse binaries.</p><p class="card-meta"><span class="badge badge-ok">Available</span></p></li><li class="card"><h3><a href="/guides/autopilot/">Run on autopilot</a></h3><p>A long-running loop that stays inside the contract, with integrity checks and honest numbers.</p><p class="card-meta"><span class="badge badge-ok">Available</span></p></li></ul>
+</section>
 
-    <pre class="install"><code><span class="prompt">/plugin marketplace add</span> Sean-McRae/Sean-McRae-Reporting
-<span class="prompt">/plugin install</span> sean-mcrae-reporting@sean-mcrae</code></pre>
+<section aria-labelledby="how-heading">
+<h2 id="how-heading">How it works</h2>
+<ol class="flow"><li><a href="/skills/setup/"><strong>Contract</strong></a><span><code>/setup</code> records the program's scope, rules and test accounts in <code>.labyrinth/contract.json</code>.</span></li><li><a href="/skills/scope-gate/"><strong>Scope gate</strong></a><span>A hook checks every command, fetch and browser call against the contract and blocks anything out of scope.</span></li><li><a href="/plugins/labyrinth-core/#hook-evidence_logger"><strong>Evidence ledger</strong></a><span>Every command and its output is logged with a UTC timestamp and a sha256 while you work.</span></li><li><a href="/skills/challenge/"><strong>Honest verdict</strong></a><span><code>/challenge</code> and <code>/impact-check</code> decide: IMPACT PROVEN, DEFECT NO IMPACT, or LEAD.</span></li><li><a href="/skills/report/"><strong>Report</strong></a><span><code>/report</code> replays the proof, captures it, masks secrets and writes the report. Nothing is ever submitted for you.</span></li></ol>
+</section>
 
-    <ul class="skill-grid">
-      <li><code>/finding-to-report</code></li>
-      <li><code>/trace-to-sink</code></li>
-      <li><code>/evidence-ledger</code></li>
-      <li><code>/severity-calibrate</code></li>
-      <li><code>/proof-ladder</code></li>
-      <li><code>/replicate-and-capture</code></li>
-      <li><code>/finding-to-detection</code></li>
-      <li><code>/retest-report</code></li>
-      <li><code>/exec-summary</code></li>
-      <li><code>/style-pass</code></li>
-      <li><code>/report-dedupe</code></li>
-      <li><code>/report-qa</code></li>
-    </ul>
+<section aria-labelledby="plugins-heading">
+<h2 id="plugins-heading">Plugins</h2>
+<p>54 skills across 5 plugins, 54 ready today. Every skill has its own page, generated from its <code>SKILL.md</code>. <a href="/skills/">Browse all skills</a></p>
+<ul class="cards"><li class="card"><h3><a href="/plugins/labyrinth-core/">Core</a> <code class="muted">labyrinth-core</code></h3><p>The rules every other plugin stands on: the doctrine, the engagement contract, the scope gate, evidence logging and honest verdicts. Install it first.</p><p class="card-meta"><span class="badge badge-ok">Available</span> <span class="muted">10 of 10 skills</span></p></li><li class="card"><h3><a href="/plugins/labyrinth-report/">Report</a> <code class="muted">labyrinth-report</code></h3><p>The flagship. Turns a proven finding into a submission-ready report: step-by-step screenshots with secrets masked, a clean-room replay, the 15-section template, platform formats and a hostile-triager read before you submit.</p><p class="card-meta"><span class="badge badge-ok">Available</span> <span class="muted">15 of 15 skills</span></p></li><li class="card"><h3><a href="/plugins/labyrinth-hunt/">Hunt</a> <code class="muted">labyrinth-hunt</code></h3><p>Deciding where to look and what to try: program selection, recon, theory generation, experiments, coverage and the stuck protocol.</p><p class="card-meta"><span class="badge badge-ok">Available</span> <span class="muted">12 of 12 skills</span></p></li><li class="card"><h3><a href="/plugins/labyrinth-research/">Research</a> <code class="muted">labyrinth-research</code></h3><p>Code, binaries and new bug classes: variant queries, patch diffs, fuzzing, crash triage, exploitability, reverse engineering and study.</p><p class="card-meta"><span class="badge badge-ok">Available</span> <span class="muted">13 of 13 skills</span></p></li><li class="card"><h3><a href="/plugins/labyrinth-autopilot/">Autopilot</a> <code class="muted">labyrinth-autopilot</code></h3><p>Autonomy, memory and measurement: the long-running loop inside scope, the local rig, hit rates and blind rediscovery benchmarks.</p><p class="card-meta"><span class="badge badge-ok">Available</span> <span class="muted">4 of 4 skills</span></p></li></ul>
+</section>
 
-    <p><a class="cta" href="https://github.com/Sean-McRae/Sean-McRae-Reporting">View the repo &rarr;</a></p>
-  </section>
-
-  <section class="panel" aria-labelledby="about-heading">
-    <p class="eyebrow">About</p>
-    <h2 id="about-heading">What I do</h2>
-    <p>I'm a Senior Principal Security Engineer with over a decade of experience in offensive security and vulnerability research. My work centers on application security assessments, building testing methodologies that scale, and finding the kind of bugs that don't show up in a default scanner run.</p>
-    <p>Lately that work has turned into tooling: taking what a strong manual report looks like and encoding it, so the gap between "found it" and "reported it well" gets smaller.</p>
-  </section>
-
-  <section class="panel" aria-labelledby="contact-heading">
-    <p class="eyebrow">Contact</p>
-    <h2 id="contact-heading">Get in touch</h2>
-    <p>Security inquiries, collaboration, or responsible disclosure:</p>
-    <p><a class="cta" href="mailto:contact@seanmcrae.com">contact@seanmcrae.com</a></p>
-  </section>
+<section class="about" aria-labelledby="about-heading">
+<img class="avatar" src="/assets/headshot-480.jpg" width="112" height="112" alt="Portrait of Sean McRae">
+<div>
+<h2 id="about-heading">About</h2>
+<p>I'm Sean McRae, a Senior Principal Security Engineer with over a decade of experience in offensive security and vulnerability research. My work centers on application security assessments, building testing methodologies that scale, and finding the kind of bugs that don't show up in a default scanner run.</p>
+<p>Labyrinth is that work turned into tooling: taking what a strong manual hunt and a strong report look like and encoding them, so the gap between "found it" and "reported it well" gets smaller.</p>
+<p class="links"><a href="https://github.com/Sean-McRae">GitHub</a><a href="mailto:contact@seanmcrae.com">contact@seanmcrae.com</a></p>
+</div>
+</section>
 
 </main>
 
+</div>
 <footer class="site-footer">
-  <p>&copy; <span id="year">2026</span> Sean McRae</p>
+<p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>
+<p class="footer-links"><a href="https://github.com/Sean-McRae">GitHub</a><a href="mailto:contact@seanmcrae.com">Email</a><a href="/feed.xml">RSS</a><a href="/llms.txt">llms.txt</a><a href="/sitemap.md">Sitemap</a></p>
 </footer>
-
-<script src="assets/js/theme.js"></script>
+<script src="/assets/js/theme.js"></script>
+<script src="/assets/js/site.js" defer></script>
 </body>
 </html>

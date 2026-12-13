@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings reference · Labyrinth</title>
+<meta name="description" content="Every plugin option, the project files Labyrinth reads and writes, and the environment variables that change its behaviour.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0d0f12">
+<link rel="canonical" href="https://sean-mcrae.github.io/guides/settings/">
+<link rel="icon" type="image/png" href="/assets/icon.png">
+<link rel="apple-touch-icon" href="/assets/icon.png">
+<link rel="alternate" type="application/rss+xml" title="Labyrinth changelog" href="/feed.xml">
+<meta property="og:title" content="Settings reference">
+<meta property="og:description" content="Every plugin option, the project files Labyrinth reads and writes, and the environment variables that change its behaviour.">
+<meta property="og:image" content="https://sean-mcrae.github.io/assets/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sean-mcrae.github.io/guides/settings/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}d.setAttribute("data-theme",t)}catch(e){d.setAttribute("data-theme","dark")}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+<div class="topbar-inner">
+<button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
+<nav class="topnav" aria-label="Main"><a href="/guides/" aria-current="page">Guides</a><a href="/skills/">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a><a href="/writing/">Writing</a></nav>
+<div class="search js-only" role="search">
+<label class="visually-hidden" for="search-input">Search the docs</label>
+<input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
+<kbd class="search-key" aria-hidden="true">/</kbd>
+<ul id="search-results" class="search-results" role="listbox" aria-label="Search results" hidden></ul>
+</div>
+<button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch between dark and light mode"><svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg></button>
+</div>
+</header>
+<div class="layout has-toc">
+<nav id="sidebar" class="sidebar" aria-label="Documentation">
+<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li><li><a href="/writing/">Writing</a></li></ul>
+<p class="nav-title">Guides</p><ul>
+<li><a href="/guides/install/">Install and first run</a></li>
+<li><a href="/guides/engagement/">Set up an engagement</a></li>
+<li><a href="/guides/first-report/">Your first report</a></li>
+<li><a href="/guides/screenshots/">Screenshots and redaction</a></li>
+<li><a href="/guides/hunting/">Hunting a target</a></li>
+<li><a href="/guides/research/">Research workflows</a></li>
+<li><a href="/guides/autopilot/">Running autopilot safely</a></li>
+<li><a href="/guides/settings/" aria-current="page">Settings reference</a></li>
+<li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Skills</p>
+<details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
+<li><a href="/skills/setup/">/setup</a></li>
+<li><a href="/skills/next/">/next</a></li>
+<li><a href="/skills/doctrine/">doctrine</a></li>
+<li><a href="/skills/impact-discipline/">impact-discipline</a></li>
+<li><a href="/skills/target-profile/">target-profile</a></li>
+<li><a href="/skills/challenge/">/challenge</a></li>
+<li><a href="/skills/impact-check/">/impact-check</a></li>
+<li><a href="/skills/scope-gate/">scope-gate</a></li>
+<li><a href="/skills/handoff/">/handoff</a></li>
+<li><a href="/skills/untrusted-content/">untrusted-content</a></li>
+</ul></details>
+<details class="nav-group"><summary>Report <span class="count">15</span></summary><ul>
+<li><a href="/skills/report/">/report</a></li>
+<li><a href="/skills/screenshots/">/screenshots</a></li>
+<li><a href="/skills/evidence-log/">/evidence-log</a></li>
+<li><a href="/skills/root-cause/">/root-cause</a></li>
+<li><a href="/skills/proof-level/">/proof-level</a></li>
+<li><a href="/skills/severity/">/severity</a></li>
+<li><a href="/skills/summary/">/summary</a></li>
+<li><a href="/skills/detections/">/detections</a></li>
+<li><a href="/skills/retest/">/retest</a></li>
+<li><a href="/skills/dupe-check/">/dupe-check</a></li>
+<li><a href="/skills/submit/">/submit</a></li>
+<li><a href="/skills/polish/">/polish</a></li>
+<li><a href="/skills/final-check/">/final-check</a></li>
+<li><a href="/skills/redact/">redact</a></li>
+<li><a href="/skills/platform-format/">platform-format</a></li>
+</ul></details>
+<details class="nav-group"><summary>Hunt <span class="count">12</span></summary><ul>
+<li><a href="/skills/pick-program/">/pick-program</a></li>
+<li><a href="/skills/recon/">/recon</a></li>
+<li><a href="/skills/attack-ideas/">/attack-ideas</a></li>
+<li><a href="/skills/theories/">/theories</a></li>
+<li><a href="/skills/experiment/">/experiment</a></li>
+<li><a href="/skills/coverage/">/coverage</a></li>
+<li><a href="/skills/verify-controls/">/verify-controls</a></li>
+<li><a href="/skills/stuck/">/stuck</a></li>
+<li><a href="/skills/chain-bugs/">/chain-bugs</a></li>
+<li><a href="/skills/source-review/">/source-review</a></li>
+<li><a href="/skills/zero-click/">/zero-click</a></li>
+<li><a href="/skills/enumerate-first/">enumerate-first</a></li>
+</ul></details>
+<details class="nav-group"><summary>Research <span class="count">13</span></summary><ul>
+<li><a href="/skills/variants/">/variants</a></li>
+<li><a href="/skills/patch-diff/">/patch-diff</a></li>
+<li><a href="/skills/fuzz/">/fuzz</a></li>
+<li><a href="/skills/crash-triage/">/crash-triage</a></li>
+<li><a href="/skills/exploitability/">/exploitability</a></li>
+<li><a href="/skills/reverse/">/reverse</a></li>
+<li><a href="/skills/firmware/">/firmware</a></li>
+<li><a href="/skills/protocol/">/protocol</a></li>
+<li><a href="/skills/mobile/">/mobile</a></li>
+<li><a href="/skills/technique-card/">/technique-card</a></li>
+<li><a href="/skills/study/">/study</a></li>
+<li><a href="/skills/new-bug-class/">/new-bug-class</a></li>
+<li><a href="/skills/parser-differential/">parser-differential</a></li>
+</ul></details>
+<details class="nav-group"><summary>Autopilot <span class="count">4</span></summary><ul>
+<li><a href="/skills/autopilot/">/autopilot</a></li>
+<li><a href="/skills/stats/">/stats</a></li>
+<li><a href="/skills/benchmark/">/benchmark</a></li>
+<li><a href="/skills/lab/">/lab</a></li>
+</ul></details>
+<p class="nav-title">Reference</p><ul>
+<li><a href="/skills/">All skills</a></li>
+<li><a href="/plugins/">Plugins</a></li>
+<li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/guides/settings/" aria-current="page">Settings</a></li>
+<li><a href="/changelog/">Changelog</a></li>
+</ul></nav>
+<main id="main" tabindex="-1">
+<p class="crumbs"><a href="/guides/">Guides</a></p><h1>Settings reference</h1><p class="lead">Every plugin option, the project files Labyrinth reads and writes, and the environment variables that change its behaviour.</p>
+<div class="prose"><h2 id="plugin-options">Plugin options</h2>
+<p>Claude Code asks for these when a plugin is enabled. To see or change them later:</p>
+<pre data-lang="bash"><code class="language-bash">claude plugin configure labyrinth-core@labyrinth</code></pre>
+<p>Several plugins share the same keys (<code>evidence_dir</code>, <code>platform</code>, <code>handle</code>), so set them to the same values everywhere. The tables below are generated from each plugin&#x27;s manifest when the site is built.</p>
+<h3 id="core-labyrinth-core">Core (<code>labyrinth-core</code>)</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Key</th><th>Name</th><th>What it sets</th><th>Default</th></tr></thead>
+<tbody>
+<tr><td><code>evidence_dir</code></td><td>Evidence folder</td><td>Where findings and their evidence live, relative to the project.</td><td><code>.labyrinth/findings</code></td></tr>
+<tr><td><code>platform</code></td><td>Default platform</td><td>hackerone, bugcrowd, intigriti, yeswehack, vendor, cna or internal.</td><td><code>hackerone</code></td></tr>
+<tr><td><code>handle</code></td><td>Researcher handle</td><td>Your name or handle as it appears on reports.</td><td>empty</td></tr>
+<tr><td><code>workspace_dir</code></td><td>Existing research workspace</td><td>A folder of earlier program data, scope and recon to reuse before rebuilding anything.</td><td><code>../VR</code></td></tr>
+<tr><td><code>browse_tool</code></td><td>Browsing capability</td><td>The name the doctrine uses for your browsing tool.</td><td><code>Pyris Browse</code></td></tr>
+<tr><td><code>source_agent</code></td><td>Source-review agent</td><td>The name the doctrine uses for your source-review agent.</td><td><code>Luna</code></td></tr>
+</tbody>
+</table></div>
+<h3 id="report-labyrinth-report">Report (<code>labyrinth-report</code>)</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Key</th><th>Name</th><th>What it sets</th><th>Default</th></tr></thead>
+<tbody>
+<tr><td><code>evidence_dir</code></td><td>Evidence folder</td><td>Where findings and their evidence live, relative to the project.</td><td><code>.labyrinth/findings</code></td></tr>
+<tr><td><code>platform</code></td><td>Default platform</td><td>hackerone, bugcrowd, intigriti, yeswehack, vendor, cna or internal.</td><td><code>hackerone</code></td></tr>
+<tr><td><code>handle</code></td><td>Researcher handle</td><td>Your name or handle as it appears on reports.</td><td>empty</td></tr>
+<tr><td><code>redaction</code></td><td>Redaction strictness</td><td>strict masks every token-shaped string and email; standard masks known secrets and credential patterns only.</td><td><code>strict</code></td></tr>
+</tbody>
+</table></div>
+<h3 id="hunt-labyrinth-hunt">Hunt (<code>labyrinth-hunt</code>)</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Key</th><th>Name</th><th>What it sets</th><th>Default</th></tr></thead>
+<tbody>
+<tr><td><code>programs_file</code></td><td>Program list</td><td>A JSON or CSV file of programs you are weighing, with your own payout history, for /pick-program. Relative to the project, or an absolute path.</td><td><code>.labyrinth/programs.json</code></td></tr>
+</tbody>
+</table></div>
+<h3 id="research-labyrinth-research">Research (<code>labyrinth-research</code>)</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Key</th><th>Name</th><th>What it sets</th><th>Default</th></tr></thead>
+<tbody>
+<tr><td><code>fuzz_engine</code></td><td>Default fuzzing engine</td><td>libfuzzer, afl or both. Used by /fuzz when it writes a harness skeleton.</td><td><code>both</code></td></tr>
+<tr><td><code>static_engine</code></td><td>Default static engine</td><td>semgrep or codeql. Used by /variants for the first query it writes.</td><td><code>semgrep</code></td></tr>
+<tr><td><code>decompiler</code></td><td>Decompiler</td><td>The suite /reverse scripts against: ghidra, ida, binaryninja or rizin.</td><td><code>ghidra</code></td></tr>
+</tbody>
+</table></div>
+<h2 id="per-project-doctrine-settings">Per-project doctrine settings</h2>
+<p>The doctrine names three personal things: your research workspace folder, your browsing tool and your source-review agent. Set them as Core&#x27;s options above, or override them for one project in <code>.labyrinth/doctrine-settings.json</code>:</p>
+<pre data-lang="json"><code class="language-json">{
+  &quot;workspace_dir&quot;: &quot;../VR&quot;,
+  &quot;browse_tool&quot;: &quot;Pyris Browse&quot;,
+  &quot;source_agent&quot;: &quot;Luna&quot;
+}</code></pre>
+<h2 id="project-files">Project files</h2>
+<p>Everything for one target lives in <code>.labyrinth/</code> in the project folder. Keep it out of version control if the project is a git repo.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Path</th><th>Written by</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>contract.json</code></td><td><code>/setup</code></td><td>Program, scope entries with state and source, rules of engagement, test accounts by name, lab hosts, rig wrapper. Never secrets.</td></tr>
+<tr><td><code>ledger.jsonl</code></td><td>Evidence logger</td><td>One line per command or fetch: UTC time, tool, input, and the sha256 of its full output.</td></tr>
+<tr><td><code>blobs/&lt;sha256&gt;</code></td><td>Evidence logger</td><td>The verbatim output behind each ledger line.</td></tr>
+<tr><td><code>findings/&lt;id&gt;/</code></td><td>You, <code>/challenge</code>, <code>/report</code></td><td><code>finding.json</code>, notes, the challenge record, evidence and the report.</td></tr>
+<tr><td><code>theories.json</code></td><td><code>/theories</code></td><td>The theory ledger.</td></tr>
+<tr><td><code>handoff.md</code></td><td><code>/handoff</code></td><td>Where you are and the single next step, read back after a restart.</td></tr>
+<tr><td><code>quarantine/</code></td><td>You</td><td>Downloaded code waiting to run inside the lab container.</td></tr>
+</tbody>
+</table></div>
+<h2 id="environment-variables">Environment variables</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Variable</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><td><code>LABYRINTH_SCOPE_GATE=off</code></td><td>Turns the scope gate off. Only for work with no live target.</td></tr>
+<tr><td><code>LABYRINTH_LOG_ALWAYS=1</code></td><td>The evidence logger records even before a contract exists.</td></tr>
+<tr><td><code>LABYRINTH_CHROMIUM=/path/to/chrome</code></td><td>The report capture uses this Chrome or Chromium instead of Playwright&#x27;s download.</td></tr>
+<tr><td><code>CLAUDE_PLUGIN_DATA</code></td><td>Set by Claude Code. Where the report plugin installs Playwright and its browser.</td></tr>
+<tr><td><code>CLAUDE_PROJECT_DIR</code></td><td>Set by Claude Code. The project whose <code>.labyrinth/</code> folder the hooks and scripts use; the current folder when unset.</td></tr>
+</tbody>
+</table></div>
+</div><nav class="pager" aria-label="More guides"><a class="prev" href="/guides/autopilot/"><span>Previous</span>Running autopilot safely</a><a class="next" href="/guides/troubleshooting/"><span>Next</span>Troubleshooting</a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#plugin-options">Plugin options</a></li><li><a href="#per-project-doctrine-settings">Per-project doctrine settings</a></li><li><a href="#project-files">Project files</a></li><li><a href="#environment-variables">Environment variables</a></li></ul></aside>
+</div>
+<footer class="site-footer">
+<p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>
+<p class="footer-links"><a href="https://github.com/Sean-McRae">GitHub</a><a href="mailto:contact@seanmcrae.com">Email</a><a href="/feed.xml">RSS</a><a href="/llms.txt">llms.txt</a><a href="/sitemap.md">Sitemap</a></p>
+</footer>
+<script src="/assets/js/theme.js"></script>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

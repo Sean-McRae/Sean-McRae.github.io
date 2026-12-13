@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/patch-diff · Labyrinth</title>
+<meta name="description" content="Diffs a fix (source or binary) and runs the incomplete-fix procedure for bypass candidates and unpatched siblings.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0d0f12">
+<link rel="canonical" href="https://sean-mcrae.github.io/skills/patch-diff/">
+<link rel="icon" type="image/png" href="/assets/icon.png">
+<link rel="apple-touch-icon" href="/assets/icon.png">
+<link rel="alternate" type="application/rss+xml" title="Labyrinth changelog" href="/feed.xml">
+<meta property="og:title" content="/patch-diff">
+<meta property="og:description" content="Diffs a fix (source or binary) and runs the incomplete-fix procedure for bypass candidates and unpatched siblings.">
+<meta property="og:image" content="https://sean-mcrae.github.io/assets/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sean-mcrae.github.io/skills/patch-diff/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}d.setAttribute("data-theme",t)}catch(e){d.setAttribute("data-theme","dark")}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+<div class="topbar-inner">
+<button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
+<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a><a href="/writing/">Writing</a></nav>
+<div class="search js-only" role="search">
+<label class="visually-hidden" for="search-input">Search the docs</label>
+<input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
+<kbd class="search-key" aria-hidden="true">/</kbd>
+<ul id="search-results" class="search-results" role="listbox" aria-label="Search results" hidden></ul>
+</div>
+<button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch between dark and light mode"><svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg></button>
+</div>
+</header>
+<div class="layout has-toc">
+<nav id="sidebar" class="sidebar" aria-label="Documentation">
+<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li><li><a href="/writing/">Writing</a></li></ul>
+<p class="nav-title">Guides</p><ul>
+<li><a href="/guides/install/">Install and first run</a></li>
+<li><a href="/guides/engagement/">Set up an engagement</a></li>
+<li><a href="/guides/first-report/">Your first report</a></li>
+<li><a href="/guides/screenshots/">Screenshots and redaction</a></li>
+<li><a href="/guides/hunting/">Hunting a target</a></li>
+<li><a href="/guides/research/">Research workflows</a></li>
+<li><a href="/guides/autopilot/">Running autopilot safely</a></li>
+<li><a href="/guides/settings/">Settings reference</a></li>
+<li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Skills</p>
+<details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
+<li><a href="/skills/setup/">/setup</a></li>
+<li><a href="/skills/next/">/next</a></li>
+<li><a href="/skills/doctrine/">doctrine</a></li>
+<li><a href="/skills/impact-discipline/">impact-discipline</a></li>
+<li><a href="/skills/target-profile/">target-profile</a></li>
+<li><a href="/skills/challenge/">/challenge</a></li>
+<li><a href="/skills/impact-check/">/impact-check</a></li>
+<li><a href="/skills/scope-gate/">scope-gate</a></li>
+<li><a href="/skills/handoff/">/handoff</a></li>
+<li><a href="/skills/untrusted-content/">untrusted-content</a></li>
+</ul></details>
+<details class="nav-group"><summary>Report <span class="count">15</span></summary><ul>
+<li><a href="/skills/report/">/report</a></li>
+<li><a href="/skills/screenshots/">/screenshots</a></li>
+<li><a href="/skills/evidence-log/">/evidence-log</a></li>
+<li><a href="/skills/root-cause/">/root-cause</a></li>
+<li><a href="/skills/proof-level/">/proof-level</a></li>
+<li><a href="/skills/severity/">/severity</a></li>
+<li><a href="/skills/summary/">/summary</a></li>
+<li><a href="/skills/detections/">/detections</a></li>
+<li><a href="/skills/retest/">/retest</a></li>
+<li><a href="/skills/dupe-check/">/dupe-check</a></li>
+<li><a href="/skills/submit/">/submit</a></li>
+<li><a href="/skills/polish/">/polish</a></li>
+<li><a href="/skills/final-check/">/final-check</a></li>
+<li><a href="/skills/redact/">redact</a></li>
+<li><a href="/skills/platform-format/">platform-format</a></li>
+</ul></details>
+<details class="nav-group"><summary>Hunt <span class="count">12</span></summary><ul>
+<li><a href="/skills/pick-program/">/pick-program</a></li>
+<li><a href="/skills/recon/">/recon</a></li>
+<li><a href="/skills/attack-ideas/">/attack-ideas</a></li>
+<li><a href="/skills/theories/">/theories</a></li>
+<li><a href="/skills/experiment/">/experiment</a></li>
+<li><a href="/skills/coverage/">/coverage</a></li>
+<li><a href="/skills/verify-controls/">/verify-controls</a></li>
+<li><a href="/skills/stuck/">/stuck</a></li>
+<li><a href="/skills/chain-bugs/">/chain-bugs</a></li>
+<li><a href="/skills/source-review/">/source-review</a></li>
+<li><a href="/skills/zero-click/">/zero-click</a></li>
+<li><a href="/skills/enumerate-first/">enumerate-first</a></li>
+</ul></details>
+<details class="nav-group" open><summary>Research <span class="count">13</span></summary><ul>
+<li><a href="/skills/variants/">/variants</a></li>
+<li><a href="/skills/patch-diff/" aria-current="page">/patch-diff</a></li>
+<li><a href="/skills/fuzz/">/fuzz</a></li>
+<li><a href="/skills/crash-triage/">/crash-triage</a></li>
+<li><a href="/skills/exploitability/">/exploitability</a></li>
+<li><a href="/skills/reverse/">/reverse</a></li>
+<li><a href="/skills/firmware/">/firmware</a></li>
+<li><a href="/skills/protocol/">/protocol</a></li>
+<li><a href="/skills/mobile/">/mobile</a></li>
+<li><a href="/skills/technique-card/">/technique-card</a></li>
+<li><a href="/skills/study/">/study</a></li>
+<li><a href="/skills/new-bug-class/">/new-bug-class</a></li>
+<li><a href="/skills/parser-differential/">parser-differential</a></li>
+</ul></details>
+<details class="nav-group"><summary>Autopilot <span class="count">4</span></summary><ul>
+<li><a href="/skills/autopilot/">/autopilot</a></li>
+<li><a href="/skills/stats/">/stats</a></li>
+<li><a href="/skills/benchmark/">/benchmark</a></li>
+<li><a href="/skills/lab/">/lab</a></li>
+</ul></details>
+<p class="nav-title">Reference</p><ul>
+<li><a href="/skills/">All skills</a></li>
+<li><a href="/plugins/">Plugins</a></li>
+<li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/guides/settings/">Settings</a></li>
+<li><a href="/changelog/">Changelog</a></li>
+</ul></nav>
+<main id="main" tabindex="-1">
+<p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-research/">Research</a></p>
+<h1><code>/patch-diff</code> <span class="badge badge-user">User</span></h1>
+<p class="lead">Diffs a fix (source or binary) and runs the incomplete-fix procedure for bypass candidates and unpatched siblings.</p>
+<h2 id="when-to-use-it">When to use it</h2>
+<p>Use when a security release, fix commit or advisory lands for a target or one of its dependencies, when a CVE names a component you hunt, or when an area was &quot;just patched&quot;. Diffs the fix at source or binary level, states exactly what behavior it changed, runs the incomplete-fix checklist (equivalent forms, siblings, copies, callers, new state bugs, fail-open), and turns the fixed pattern into a variant query.</p>
+<h2 id="use-it">Use it</h2>
+<pre data-lang="text"><code class="language-text">/patch-diff &lt;repo old-ref new-ref | old-dir new-dir | advisory&gt;</code></pre>
+<p>Typed in full it is <code>/labyrinth-research:patch-diff</code>; the short form works when no other plugin uses the same name.</p>
+<h2 id="install">Install</h2>
+<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+/plugin install labyrinth-core@labyrinth
+/plugin install labyrinth-research@labyrinth</code></pre>
+<p>Part of the <a href="/plugins/labyrinth-research/">Research</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+<h2 id="doctrine">Doctrine it encodes</h2>
+<ul><li><a href="/doctrine/#section-1">§1 Impact discipline</a>: Prior art and intelligence</li><li><a href="/doctrine/#section-8">§8 Technique library</a></li><li><a href="/doctrine/#section-9">§9 Zero-click</a>: Discovery methods, Safari/WebKit hunt recipes</li><li><a href="/doctrine/#section-13">§13 Program analysis</a>: Patch-diffing</li></ul>
+<h2 id="skill-file" class="skill-file-heading">The skill file</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-research/skills/patch-diff/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<div class="skill-body"><h2 id="patch-diff-a-fix-discloses-where-the-bug-was">/patch-diff: a fix discloses where the bug was</h2>
+<p>Opposes: reading a patch as proof the bug is gone. Incomplete and wrong-direction fixes are among the highest-yield findings there are, and a just-patched area means the maintainers&#x27; model of that code was wrong once already.</p>
+<h3 id="rules">Rules</h3>
+<ul>
+<li>Everything the diff shows is a LEAD until tested on the patched build.</li>
+<li>Downloaded source, binaries and PoCs are untrusted. Clone or unpack them into <code>.labyrinth/quarantine/&lt;name&gt;/</code>. Reading and diffing are fine; building and running happen only in the lab rig.</li>
+<li>The script never runs <code>git diff</code>, hooks, external diff drivers or textconv filters, so a hostile repository&#x27;s config cannot run code. Still, do not run the repository&#x27;s own scripts outside the rig.</li>
+<li>Patch analyses are sensitive. Never put the target&#x27;s unpatched sibling into a public query.</li>
+</ul>
+<h3 id="inputs">Inputs</h3>
+<ul>
+<li>A git repository with the vulnerable and fixed refs, or two unpacked source trees.</li>
+<li>The advisory, CVE or changelog entry (read with <code>/study</code> if the component is unfamiliar).</li>
+<li>For closed source: the vulnerable and patched binaries, and <code>/reverse</code> notes.</li>
+</ul>
+<h3 id="steps">Steps</h3>
+<p><strong>Source level (§13 §3)</strong></p>
+<ol>
+<li><strong>Run the diff:</strong>
+<pre><code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/patch_diff.py&quot; git .labyrinth/quarantine/libfoo v2.4.0 v2.4.1 --id libfoo-cve-2026-1234
+python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/patch_diff.py&quot; dirs old/ new/ --id libfoo-2.4.1</code></pre>
+You get changed files, hunks, the function each hunk sits in, security signals in the changed lines (bounds check, NULL check, error return, size math, type width, lock, refcount, lifetime, validation, state reset, path handling, authorization), callers updated and not updated, same-name copies elsewhere, similar sibling functions, and risky calls near the fix with their other call sites.</li>
+<li><strong>State the exact behavior the patch targets</strong> in one sentence: the check added, the bound tightened, the type or lifetime corrected, the state cleared. Read the hunks yourself; the signals only point.</li>
+<li><strong>Run the incomplete-fix procedure</strong> (§8 §5 step 4) from <code>checklist.md</code>, testing each item on the patched build in the rig:
+<ul>
+<li><strong>Equivalent forms.</strong> List every other encoding of the fixed input: other length fields, signedness, 64-bit sizes, &quot;zero means to end&quot;, alternate encodings, duplicate or reordered fields, other entry points to the same parser. Test each.</li>
+<li><strong>Both bounds.</strong> A lower-bound fix with no upper bound, or the reverse.</li>
+<li><strong>Siblings.</strong> Sibling functions and other parsers of the same format. Does the same pattern stand unfixed?</li>
+<li><strong>Copies.</strong> Vendored or forked copies the patch did not touch.</li>
+<li><strong>Callers.</strong> Callers not updated: do they now hit a new error path they do not handle?</li>
+<li><strong>New state bugs.</strong> Did the patch add an ownership, lock, refcount or state inconsistency (case studies C and E)?</li>
+<li><strong>Fail-open.</strong> What does the new code do on error, on unknown input, on an unresolved reference?</li>
+</ul></li>
+<li><strong>Turn the fixed pattern into a query</strong> and sweep (<code>/variants</code>). <code>checklist.md</code> lists the risky call sites the patch did not touch as seeds.</li>
+<li><strong>Reconstruct the pre-patch defect</strong> conceptually: reachability and the primitive it gave. Assess it with <code>/exploitability</code> only if you reproduce it on a build you own. Never claim from the diff alone.</li>
+</ol>
+<p><strong>Binary level (§13 §3)</strong></p>
+<ol>
+<li>Diff the vulnerable and patched binaries with a binary-diffing tool inside the rig (the decompiler&#x27;s version-tracking or a BinDiff/Diaphora-style plugin). Record both hashes.</li>
+<li>Ignore compiler and version churn. Keep the functions whose change matches a security pattern: an added bounds check, new validation, changed size math.</li>
+<li>Map each change back to behavior with <code>/reverse</code> (decompiler, types, symbols ported from the old version). Then run steps 2 to 5 above on the decompiled functions.</li>
+</ol>
+<p><strong>Cadence.</strong> Diff the security releases of your targets and their key dependencies as they ship. A fresh fix has a short half-life: the unpatched sibling is a lead until everyone else diffs the same commit.</p>
+<h3 id="output">Output</h3>
+<p><code>.labyrinth/patch-diff/&lt;id&gt;/diff.json</code> (structured result) and <code>checklist.md</code> (one section per changed function: behavior changed, signals, callers, copies, siblings, risky calls, and the checklist). Add your test results under each checklist item. Each confirmed gap becomes a finding folder with verdict LEAD until it is proven on the patched build.</p>
+<h3 id="doctrine-2">Doctrine</h3>
+<ul>
+<li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/13-program-analysis.md</code> (§3 patch-diffing, source and binary, cadence)</li>
+<li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/08-technique-library.md</code> (§5 step 4 incomplete-fix procedure; case studies C and E)</li>
+<li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/01-impact-discipline.md</code> (PRIOR ART &amp; INTELLIGENCE: diff every patch)</li>
+<li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/09-zero-click.md</code> (A6 discovery methods, B5 recipe 1)</li>
+</ul>
+<h3 id="hand-off">Hand-off</h3>
+<ul>
+<li><code>/variants</code> with the fixed pattern; <code>/fuzz</code> in directed mode at the patched function.</li>
+<li><code>/exploitability</code> for a reproduced pre-patch or bypass defect.</li>
+<li><code>/dupe-check</code> (an incomplete fix of a known bug follows the program&#x27;s duplicate rules), then <code>/challenge</code> and <code>/report</code>.</li>
+</ul>
+</div>
+<nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/variants/"><span>Previous</span><code>/variants</code></a><a class="next" href="/skills/fuzz/"><span>Next</span><code>/fuzz</code></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+</div>
+<footer class="site-footer">
+<p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>
+<p class="footer-links"><a href="https://github.com/Sean-McRae">GitHub</a><a href="mailto:contact@seanmcrae.com">Email</a><a href="/feed.xml">RSS</a><a href="/llms.txt">llms.txt</a><a href="/sitemap.md">Sitemap</a></p>
+</footer>
+<script src="/assets/js/theme.js"></script>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

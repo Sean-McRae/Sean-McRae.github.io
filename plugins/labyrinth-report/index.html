@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report plugin · Labyrinth</title>
+<meta name="description" content="The flagship. Turns a proven finding into a submission-ready report: step-by-step screenshots with secrets masked, a clean-room replay, the 15-section template, platform formats and a hostile-triager read before you submit.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0d0f12">
+<link rel="canonical" href="https://sean-mcrae.github.io/plugins/labyrinth-report/">
+<link rel="icon" type="image/png" href="/assets/icon.png">
+<link rel="apple-touch-icon" href="/assets/icon.png">
+<link rel="alternate" type="application/rss+xml" title="Labyrinth changelog" href="/feed.xml">
+<meta property="og:title" content="Report plugin">
+<meta property="og:description" content="The flagship. Turns a proven finding into a submission-ready report: step-by-step screenshots with secrets masked, a clean-room replay, the 15-section template, platform formats and a hostile-triager read before you submit.">
+<meta property="og:image" content="https://sean-mcrae.github.io/assets/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sean-mcrae.github.io/plugins/labyrinth-report/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}d.setAttribute("data-theme",t)}catch(e){d.setAttribute("data-theme","dark")}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+<div class="topbar-inner">
+<button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
+<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/">Skills</a><a href="/plugins/" aria-current="page">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a><a href="/writing/">Writing</a></nav>
+<div class="search js-only" role="search">
+<label class="visually-hidden" for="search-input">Search the docs</label>
+<input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
+<kbd class="search-key" aria-hidden="true">/</kbd>
+<ul id="search-results" class="search-results" role="listbox" aria-label="Search results" hidden></ul>
+</div>
+<button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch between dark and light mode"><svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg></button>
+</div>
+</header>
+<div class="layout has-toc">
+<nav id="sidebar" class="sidebar" aria-label="Documentation">
+<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li><li><a href="/writing/">Writing</a></li></ul>
+<p class="nav-title">Guides</p><ul>
+<li><a href="/guides/install/">Install and first run</a></li>
+<li><a href="/guides/engagement/">Set up an engagement</a></li>
+<li><a href="/guides/first-report/">Your first report</a></li>
+<li><a href="/guides/screenshots/">Screenshots and redaction</a></li>
+<li><a href="/guides/hunting/">Hunting a target</a></li>
+<li><a href="/guides/research/">Research workflows</a></li>
+<li><a href="/guides/autopilot/">Running autopilot safely</a></li>
+<li><a href="/guides/settings/">Settings reference</a></li>
+<li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Skills</p>
+<details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
+<li><a href="/skills/setup/">/setup</a></li>
+<li><a href="/skills/next/">/next</a></li>
+<li><a href="/skills/doctrine/">doctrine</a></li>
+<li><a href="/skills/impact-discipline/">impact-discipline</a></li>
+<li><a href="/skills/target-profile/">target-profile</a></li>
+<li><a href="/skills/challenge/">/challenge</a></li>
+<li><a href="/skills/impact-check/">/impact-check</a></li>
+<li><a href="/skills/scope-gate/">scope-gate</a></li>
+<li><a href="/skills/handoff/">/handoff</a></li>
+<li><a href="/skills/untrusted-content/">untrusted-content</a></li>
+</ul></details>
+<details class="nav-group" open><summary>Report <span class="count">15</span></summary><ul>
+<li><a href="/skills/report/">/report</a></li>
+<li><a href="/skills/screenshots/">/screenshots</a></li>
+<li><a href="/skills/evidence-log/">/evidence-log</a></li>
+<li><a href="/skills/root-cause/">/root-cause</a></li>
+<li><a href="/skills/proof-level/">/proof-level</a></li>
+<li><a href="/skills/severity/">/severity</a></li>
+<li><a href="/skills/summary/">/summary</a></li>
+<li><a href="/skills/detections/">/detections</a></li>
+<li><a href="/skills/retest/">/retest</a></li>
+<li><a href="/skills/dupe-check/">/dupe-check</a></li>
+<li><a href="/skills/submit/">/submit</a></li>
+<li><a href="/skills/polish/">/polish</a></li>
+<li><a href="/skills/final-check/">/final-check</a></li>
+<li><a href="/skills/redact/">redact</a></li>
+<li><a href="/skills/platform-format/">platform-format</a></li>
+</ul></details>
+<details class="nav-group"><summary>Hunt <span class="count">12</span></summary><ul>
+<li><a href="/skills/pick-program/">/pick-program</a></li>
+<li><a href="/skills/recon/">/recon</a></li>
+<li><a href="/skills/attack-ideas/">/attack-ideas</a></li>
+<li><a href="/skills/theories/">/theories</a></li>
+<li><a href="/skills/experiment/">/experiment</a></li>
+<li><a href="/skills/coverage/">/coverage</a></li>
+<li><a href="/skills/verify-controls/">/verify-controls</a></li>
+<li><a href="/skills/stuck/">/stuck</a></li>
+<li><a href="/skills/chain-bugs/">/chain-bugs</a></li>
+<li><a href="/skills/source-review/">/source-review</a></li>
+<li><a href="/skills/zero-click/">/zero-click</a></li>
+<li><a href="/skills/enumerate-first/">enumerate-first</a></li>
+</ul></details>
+<details class="nav-group"><summary>Research <span class="count">13</span></summary><ul>
+<li><a href="/skills/variants/">/variants</a></li>
+<li><a href="/skills/patch-diff/">/patch-diff</a></li>
+<li><a href="/skills/fuzz/">/fuzz</a></li>
+<li><a href="/skills/crash-triage/">/crash-triage</a></li>
+<li><a href="/skills/exploitability/">/exploitability</a></li>
+<li><a href="/skills/reverse/">/reverse</a></li>
+<li><a href="/skills/firmware/">/firmware</a></li>
+<li><a href="/skills/protocol/">/protocol</a></li>
+<li><a href="/skills/mobile/">/mobile</a></li>
+<li><a href="/skills/technique-card/">/technique-card</a></li>
+<li><a href="/skills/study/">/study</a></li>
+<li><a href="/skills/new-bug-class/">/new-bug-class</a></li>
+<li><a href="/skills/parser-differential/">parser-differential</a></li>
+</ul></details>
+<details class="nav-group"><summary>Autopilot <span class="count">4</span></summary><ul>
+<li><a href="/skills/autopilot/">/autopilot</a></li>
+<li><a href="/skills/stats/">/stats</a></li>
+<li><a href="/skills/benchmark/">/benchmark</a></li>
+<li><a href="/skills/lab/">/lab</a></li>
+</ul></details>
+<p class="nav-title">Reference</p><ul>
+<li><a href="/skills/">All skills</a></li>
+<li><a href="/plugins/">Plugins</a></li>
+<li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/guides/settings/">Settings</a></li>
+<li><a href="/changelog/">Changelog</a></li>
+</ul></nav>
+<main id="main" tabindex="-1">
+<p class="crumbs"><a href="/plugins/">Plugins</a></p>
+<h1>Report <code class="muted">labyrinth-report</code> <span class="badge badge-ok">Available</span></h1>
+<p class="lead">The flagship. Turns a proven finding into a submission-ready report: step-by-step screenshots with secrets masked, a clean-room replay, the 15-section template, platform formats and a hostile-triager read before you submit.</p>
+<h2 id="install">Install</h2>
+<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+/plugin install labyrinth-core@labyrinth
+/plugin install labyrinth-report@labyrinth</code></pre>
+<h2 id="readme">Overview</h2>
+<div class="readme"><p>Turns a proven finding into a report a triager can verify without asking you a question: step-by-step screenshots with secrets masked, raw HTTP and curl for every request, a PoC script replayed in a clean room, the 15-section report, the right shape for each platform, and a hostile triager&#x27;s read before you submit.</p>
+<p>Needs <code>labyrinth-core</code> (the engagement contract and the doctrine).</p>
+<pre><code>claude plugin install labyrinth-report@labyrinth</code></pre>
+<h3 id="commands">Commands</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Command</th><th>Use it to</th></tr></thead>
+<tbody>
+<tr><td><code>/report</code></td><td>Run the whole pipeline on an IMPACT PROVEN finding (a LEAD gets a short note of what would prove it)</td></tr>
+<tr><td><code>/screenshots</code></td><td>Capture the replay plan: masked screenshots, raw HTTP, terminal output, HAR, trace</td></tr>
+<tr><td><code>/evidence-log</code></td><td>Store and cite artifacts by sha256</td></tr>
+<tr><td><code>/root-cause</code></td><td>Write the root cause and taint chain, pointed at file and line</td></tr>
+<tr><td><code>/proof-level</code></td><td>Decide how far the PoC goes: prove impact, stop there</td></tr>
+<tr><td><code>/severity</code></td><td>Score what was demonstrated and write the exposure detail</td></tr>
+<tr><td><code>/summary</code></td><td>Write the five-sentence executive summary</td></tr>
+<tr><td><code>/detections</code></td><td>Answer &quot;wouldn&#x27;t X have stopped this?&quot; control by control</td></tr>
+<tr><td><code>/dupe-check</code></td><td>Check prior art: duplicate, variant or incomplete fix</td></tr>
+<tr><td><code>/polish</code></td><td>Tighten the wording without touching the evidence</td></tr>
+<tr><td><code>/final-check</code></td><td>Run the checklist and the triager&#x27;s cold read</td></tr>
+<tr><td><code>/submit</code></td><td>Prepare the submission (you send it) and track its status</td></tr>
+<tr><td><code>/retest</code></td><td>Replay the PoC against a fixed build: fixed or not fixed</td></tr>
+</tbody>
+</table></div>
+<p>Claude also loads <code>redact</code> and <code>platform-format</code> on its own when they apply. The <code>triager</code> agent does the cold read. The <code>evidence-store</code> MCP server gives Claude <code>put</code>, <code>get</code>, <code>list</code> and <code>verify</code> on the project&#x27;s evidence store.</p>
+<h3 id="the-pipeline">The pipeline</h3>
+<pre data-lang="text"><code class="language-text">finding.json (IMPACT PROVEN) + replay.json
+  -&gt; capture.mjs        evidence/: shots, http/terminal text, HAR, trace, steps.json, hashes.txt
+  -&gt; redact.py          scrub text, HAR and trace in place; originals to .labyrinth/blobs/
+  -&gt; verify-shots.py    masks, banners and outlines checked from the pixels; no secret in any file
+  -&gt; build-report.py --poc-only   poc.sh with SETUP, RUN, RESULT, CLEANUP
+  -&gt; replay.py          poc.sh 3 times in fresh temp folders: 3/3 against the target
+  -&gt; build-report.py    report.md (15 sections), submission.md, replay.shared.json
+  -&gt; check-report.py    READY or NOT READY, written to qa.md
+  -&gt; triager agent      BLOCK, PASS-with-gaps or PASS
+  -&gt; render-pdf.mjs     report.pdf
+  -&gt; /submit            you send it; status tracked in submission-status.json
+  -&gt; retest.py          later: fixed or not fixed against the fixed build</code></pre>
+<p>Every script checks <code>.labyrinth/contract.json</code> before it sends anything: no contract, nothing runs (exit 4); a host out of scope, nothing runs (exit 5).</p>
+<h3 id="scripts">Scripts</h3>
+<p>All in <code>scripts/</code>, each with <code>--help</code>. Python needs only the standard library; the two Node scripts need Playwright and marked.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Script</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>capture.mjs</code></td><td>Runs a replay plan in headless Chromium and captures the evidence</td></tr>
+<tr><td><code>verify-shots.py</code></td><td>Checks every shot&#x27;s masks, banner and outline from the pixels, and every file for listed secrets</td></tr>
+<tr><td><code>redact.py</code></td><td>Scrubs secrets from text, HAR and trace files; writes redactions.md; keeps originals outside the bundle</td></tr>
+<tr><td><code>build-report.py</code></td><td>Builds report.md, poc.sh and submission.md (hackerone, bugcrowd, vendor, cna, internal) from captured evidence; refuses below IMPACT PROVEN</td></tr>
+<tr><td><code>replay.py</code></td><td>Clean-room replay of the PoC; writes replay-result.json</td></tr>
+<tr><td><code>retest.py</code></td><td>Replays the PoC against a fixed build; writes fixed, not fixed or inconclusive</td></tr>
+<tr><td><code>check-report.py</code></td><td>The final checklist; exit 0 only when every box is checked</td></tr>
+<tr><td><code>render-pdf.mjs</code></td><td>report.md to report.pdf (exit 3 without a browser; <code>--html</code> needs none)</td></tr>
+<tr><td><code>evidence.py</code></td><td>The evidence store&#x27;s command line: add, get, list, verify</td></tr>
+<tr><td><code>cvss.py</code></td><td>CVSS 3.1 base score from a vector; checks a 4.0 vector&#x27;s shape</td></tr>
+<tr><td><code>mcp/evidence_store.py</code></td><td>The <code>evidence-store</code> MCP server</td></tr>
+</tbody>
+</table></div>
+<h3 id="one-time-setup">One-time setup</h3>
+<p>Screenshots and PDFs need Playwright and Chromium. <code>/screenshots</code> asks before installing them into the plugin&#x27;s data folder (<code>scripts/setup.sh</code>); nothing goes into your project or your global Node. Without them, HTTP and shell steps still capture as text, and the report, replay and checks all work.</p>
+<h3 id="settings-2">Settings</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Setting</th><th>Default</th><th>Used for</th></tr></thead>
+<tbody>
+<tr><td><code>evidence_dir</code></td><td><code>.labyrinth/findings</code></td><td>Where findings live</td></tr>
+<tr><td><code>platform</code></td><td><code>hackerone</code></td><td>Default submission shape when the contract names none</td></tr>
+<tr><td><code>handle</code></td><td>empty</td><td>Your name on reports</td></tr>
+<tr><td><code>redaction</code></td><td><code>strict</code></td><td><code>strict</code> masks every token-shaped string and email; <code>standard</code> masks known secrets and credential patterns only</td></tr>
+</tbody>
+</table></div>
+<h3 id="references">References</h3>
+<ul>
+<li><code>references/report-template.md</code>: finding.json fields, the sections/ files you write, and where each of the 15 sections comes from.</li>
+<li><code>references/replay-plan.md</code>: every plan key, action and expectation.</li>
+<li><code>references/redaction-rules.md</code>: what is masked, how, and when.</li>
+<li><code>references/final-checklist.md</code>: every box and what fails it.</li>
+<li><code>references/platforms/</code>: HackerOne (and Intigriti, YesWeHack), Bugcrowd, vendor PSIRT, CNA, internal.</li>
+<li><code>references/doctrine/</code>: the doctrine sections these skills enforce, copied from labyrinth-core.</li>
+</ul>
+<h3 id="try-it-on-the-labs">Try it on the labs</h3>
+<p>Two labs in <code>labs/</code> carry complete findings: an IDOR in a small notes web app (<code>labs/notes-app</code>) and a zip slip in a command-line unpacker (<code>labs/zipslip-cli</code>). <code>labs/run-e2e.sh</code> runs the whole pipeline on both, against 127.0.0.1 and local files only, including traps that must be refused. The cases in <code>evals/</code> describe the same two findings for <code>claude plugin eval</code>, and the e2e run checks each case&#x27;s expected outcome.</p>
+<pre><code>NO_BROWSER=1 labs/run-e2e.sh /tmp/e2e     # no browser: HTTP and shell evidence, no screenshots or PDF
+labs/run-e2e.sh /tmp/e2e                  # everything, after setup.sh</code></pre>
+<h3 id="what-it-will-not-do">What it will not do</h3>
+<p>Send, post or submit anything for you; run against a host outside the contract; build anything past proof of impact; or ship a file with a secret in it.</p>
+</div>
+<h2 id="skills">Skills</h2>
+<div class="table-wrap"><table class="skills-table"><thead><tr><th>Skill</th><th>Type</th><th>What it does</th></tr></thead><tbody><tr><td><a href="/skills/report/"><code>/report</code></a></td><td><span class="badge badge-user">User</span></td><td>Raw finding in, 15-section report plus evidence bundle out, with the extra client-side evidence when the bug is zero-click.</td></tr><tr><td><a href="/skills/screenshots/"><code>/screenshots</code></a></td><td><span class="badge badge-user">User</span></td><td>Runs the reproduction steps in headless Chromium and captures annotated screenshots, HAR, trace and video.</td></tr><tr><td><a href="/skills/evidence-log/"><code>/evidence-log</code></a></td><td><span class="badge badge-user">User</span></td><td>Hash-indexed log of every captured artifact; anything quoted in a report must trace to it.</td></tr><tr><td><a href="/skills/root-cause/"><code>/root-cause</code></a></td><td><span class="badge badge-user">User</span></td><td>Root cause and taint chain, each hop with file:line and verbatim code.</td></tr><tr><td><a href="/skills/proof-level/"><code>/proof-level</code></a></td><td><span class="badge badge-user">User</span></td><td>States the rung proven (R0 to R7, or the auth, injection, crypto and race ladders), its reliability, the mitigations it ran against, and what the next rung would need.</td></tr><tr><td><a href="/skills/severity/"><code>/severity</code></a></td><td><span class="badge badge-user">User</span></td><td>CVSS vector plus the program&#x27;s rubric, each factor justified in one line.</td></tr><tr><td><a href="/skills/summary/"><code>/summary</code></a></td><td><span class="badge badge-user">User</span></td><td>Five sentences or fewer that a non-technical reader can act on.</td></tr><tr><td><a href="/skills/detections/"><code>/detections</code></a></td><td><span class="badge badge-user">User</span></td><td>Detection rules (Sigma, Semgrep, WAF) written from the captured evidence.</td></tr><tr><td><a href="/skills/retest/"><code>/retest</code></a></td><td><span class="badge badge-user">User</span></td><td>Re-runs the PoC against a fix and writes the fixed or not-fixed result.</td></tr><tr><td><a href="/skills/dupe-check/"><code>/dupe-check</code></a></td><td><span class="badge badge-user">User</span></td><td>Checks the finding against known CVEs, public reports and your own history.</td></tr><tr><td><a href="/skills/submit/"><code>/submit</code></a></td><td><span class="badge badge-user">User</span></td><td>Prepares the submission for your approval (nothing is ever sent on its own), then tracks status, triager replies, payouts and disclosure dates.</td></tr><tr><td><a href="/skills/polish/"><code>/polish</code></a></td><td><span class="badge badge-user">User</span></td><td>Plain, precise, consistent names and values across every section.</td></tr><tr><td><a href="/skills/final-check/"><code>/final-check</code></a></td><td><span class="badge badge-user">User</span></td><td>The pre-ship checklist; blocks the report until every box is true.</td></tr><tr><td><a href="/skills/redact/"><code>redact</code></a></td><td><span class="badge badge-model">Model</span></td><td>Masks third-party data and secrets as prefix plus hash, and logs what was redacted.</td></tr><tr><td><a href="/skills/platform-format/"><code>platform-format</code></a></td><td><span class="badge badge-model">Model</span></td><td>Shapes the report for HackerOne, Bugcrowd, a vendor PSIRT or a CNA.</td></tr></tbody></table></div>
+<h2 id="agents">Agents</h2>
+<dl class="components">
+<dt id="agent-triager"><code>triager</code></dt><dd>Reads a draft report as a hostile triager and lists every unanswered &quot;but did you&quot;. <span class="secs"><a href="/doctrine/#section-3">§3</a> <a href="/doctrine/#section-4">§4</a></span></dd>
+</dl>
+<h2 id="mcp-servers">MCP servers</h2>
+<dl class="components">
+<dt id="mcp-evidence-store"><code>evidence-store</code></dt><dd>Read and write artifacts by hash for any skill. <span class="secs"><a href="/doctrine/#section-4">§4</a></span></dd>
+</dl>
+<h2 id="settings">Settings</h2>
+<p>Claude Code asks for these when you enable the plugin. Change them later with <code>claude plugin configure labyrinth-report@labyrinth</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>Key</th><th>Name</th><th>What it sets</th><th>Default</th></tr></thead><tbody><tr><td><code>evidence_dir</code></td><td>Evidence folder</td><td>Where findings and their evidence live, relative to the project.</td><td><code>.labyrinth/findings</code></td></tr><tr><td><code>platform</code></td><td>Default platform</td><td>hackerone, bugcrowd, intigriti, yeswehack, vendor, cna or internal.</td><td><code>hackerone</code></td></tr><tr><td><code>handle</code></td><td>Researcher handle</td><td>Your name or handle as it appears on reports.</td><td><span class="muted">empty</span></td></tr><tr><td><code>redaction</code></td><td>Redaction strictness</td><td>strict masks every token-shaped string and email; standard masks known secrets and credential patterns only.</td><td><code>strict</code></td></tr></tbody></table></div>
+</main>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#install">Install</a></li><li><a href="#readme">Overview</a></li><li><a href="#skills">Skills</a></li><li><a href="#agents">Agents</a></li><li><a href="#mcp-servers">MCP servers</a></li><li><a href="#settings">Settings</a></li></ul></aside>
+</div>
+<footer class="site-footer">
+<p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>
+<p class="footer-links"><a href="https://github.com/Sean-McRae">GitHub</a><a href="mailto:contact@seanmcrae.com">Email</a><a href="/feed.xml">RSS</a><a href="/llms.txt">llms.txt</a><a href="/sitemap.md">Sitemap</a></p>
+</footer>
+<script src="/assets/js/theme.js"></script>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

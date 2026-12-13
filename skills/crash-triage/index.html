@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/crash-triage · Labyrinth</title>
+<meta name="description" content="Dedupes crashes by root cause, minimizes them, and checks reachability and attacker influence before any impact claim.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0d0f12">
+<link rel="canonical" href="https://sean-mcrae.github.io/skills/crash-triage/">
+<link rel="icon" type="image/png" href="/assets/icon.png">
+<link rel="apple-touch-icon" href="/assets/icon.png">
+<link rel="alternate" type="application/rss+xml" title="Labyrinth changelog" href="/feed.xml">
+<meta property="og:title" content="/crash-triage">
+<meta property="og:description" content="Dedupes crashes by root cause, minimizes them, and checks reachability and attacker influence before any impact claim.">
+<meta property="og:image" content="https://sean-mcrae.github.io/assets/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sean-mcrae.github.io/skills/crash-triage/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}d.setAttribute("data-theme",t)}catch(e){d.setAttribute("data-theme","dark")}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+<div class="topbar-inner">
+<button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
+<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a><a href="/writing/">Writing</a></nav>
+<div class="search js-only" role="search">
+<label class="visually-hidden" for="search-input">Search the docs</label>
+<input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
+<kbd class="search-key" aria-hidden="true">/</kbd>
+<ul id="search-results" class="search-results" role="listbox" aria-label="Search results" hidden></ul>
+</div>
+<button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch between dark and light mode"><svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg></button>
+</div>
+</header>
+<div class="layout has-toc">
+<nav id="sidebar" class="sidebar" aria-label="Documentation">
+<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li><li><a href="/writing/">Writing</a></li></ul>
+<p class="nav-title">Guides</p><ul>
+<li><a href="/guides/install/">Install and first run</a></li>
+<li><a href="/guides/engagement/">Set up an engagement</a></li>
+<li><a href="/guides/first-report/">Your first report</a></li>
+<li><a href="/guides/screenshots/">Screenshots and redaction</a></li>
+<li><a href="/guides/hunting/">Hunting a target</a></li>
+<li><a href="/guides/research/">Research workflows</a></li>
+<li><a href="/guides/autopilot/">Running autopilot safely</a></li>
+<li><a href="/guides/settings/">Settings reference</a></li>
+<li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Skills</p>
+<details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
+<li><a href="/skills/setup/">/setup</a></li>
+<li><a href="/skills/next/">/next</a></li>
+<li><a href="/skills/doctrine/">doctrine</a></li>
+<li><a href="/skills/impact-discipline/">impact-discipline</a></li>
+<li><a href="/skills/target-profile/">target-profile</a></li>
+<li><a href="/skills/challenge/">/challenge</a></li>
+<li><a href="/skills/impact-check/">/impact-check</a></li>
+<li><a href="/skills/scope-gate/">scope-gate</a></li>
+<li><a href="/skills/handoff/">/handoff</a></li>
+<li><a href="/skills/untrusted-content/">untrusted-content</a></li>
+</ul></details>
+<details class="nav-group"><summary>Report <span class="count">15</span></summary><ul>
+<li><a href="/skills/report/">/report</a></li>
+<li><a href="/skills/screenshots/">/screenshots</a></li>
+<li><a href="/skills/evidence-log/">/evidence-log</a></li>
+<li><a href="/skills/root-cause/">/root-cause</a></li>
+<li><a href="/skills/proof-level/">/proof-level</a></li>
+<li><a href="/skills/severity/">/severity</a></li>
+<li><a href="/skills/summary/">/summary</a></li>
+<li><a href="/skills/detections/">/detections</a></li>
+<li><a href="/skills/retest/">/retest</a></li>
+<li><a href="/skills/dupe-check/">/dupe-check</a></li>
+<li><a href="/skills/submit/">/submit</a></li>
+<li><a href="/skills/polish/">/polish</a></li>
+<li><a href="/skills/final-check/">/final-check</a></li>
+<li><a href="/skills/redact/">redact</a></li>
+<li><a href="/skills/platform-format/">platform-format</a></li>
+</ul></details>
+<details class="nav-group"><summary>Hunt <span class="count">12</span></summary><ul>
+<li><a href="/skills/pick-program/">/pick-program</a></li>
+<li><a href="/skills/recon/">/recon</a></li>
+<li><a href="/skills/attack-ideas/">/attack-ideas</a></li>
+<li><a href="/skills/theories/">/theories</a></li>
+<li><a href="/skills/experiment/">/experiment</a></li>
+<li><a href="/skills/coverage/">/coverage</a></li>
+<li><a href="/skills/verify-controls/">/verify-controls</a></li>
+<li><a href="/skills/stuck/">/stuck</a></li>
+<li><a href="/skills/chain-bugs/">/chain-bugs</a></li>
+<li><a href="/skills/source-review/">/source-review</a></li>
+<li><a href="/skills/zero-click/">/zero-click</a></li>
+<li><a href="/skills/enumerate-first/">enumerate-first</a></li>
+</ul></details>
+<details class="nav-group" open><summary>Research <span class="count">13</span></summary><ul>
+<li><a href="/skills/variants/">/variants</a></li>
+<li><a href="/skills/patch-diff/">/patch-diff</a></li>
+<li><a href="/skills/fuzz/">/fuzz</a></li>
+<li><a href="/skills/crash-triage/" aria-current="page">/crash-triage</a></li>
+<li><a href="/skills/exploitability/">/exploitability</a></li>
+<li><a href="/skills/reverse/">/reverse</a></li>
+<li><a href="/skills/firmware/">/firmware</a></li>
+<li><a href="/skills/protocol/">/protocol</a></li>
+<li><a href="/skills/mobile/">/mobile</a></li>
+<li><a href="/skills/technique-card/">/technique-card</a></li>
+<li><a href="/skills/study/">/study</a></li>
+<li><a href="/skills/new-bug-class/">/new-bug-class</a></li>
+<li><a href="/skills/parser-differential/">parser-differential</a></li>
+</ul></details>
+<details class="nav-group"><summary>Autopilot <span class="count">4</span></summary><ul>
+<li><a href="/skills/autopilot/">/autopilot</a></li>
+<li><a href="/skills/stats/">/stats</a></li>
+<li><a href="/skills/benchmark/">/benchmark</a></li>
+<li><a href="/skills/lab/">/lab</a></li>
+</ul></details>
+<p class="nav-title">Reference</p><ul>
+<li><a href="/skills/">All skills</a></li>
+<li><a href="/plugins/">Plugins</a></li>
+<li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/guides/settings/">Settings</a></li>
+<li><a href="/changelog/">Changelog</a></li>
+</ul></nav>
+<main id="main" tabindex="-1">
+<p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-research/">Research</a></p>
+<h1><code>/crash-triage</code> <span class="badge badge-user">User</span></h1>
+<p class="lead">Dedupes crashes by root cause, minimizes them, and checks reachability and attacker influence before any impact claim.</p>
+<h2 id="when-to-use-it">When to use it</h2>
+<p>Use when a fuzzer, test run or crash report has produced one or more crashes, when a crashes/ folder is growing, or before calling any crash a bug. Buckets crashes by root cause rather than crashing address, minimizes and replays each one on a clean build, records reachability and attacker influence, and ranks them for /exploitability.</p>
+<h2 id="use-it">Use it</h2>
+<pre data-lang="text"><code class="language-text">/crash-triage &lt;crash logs or folder&gt; [--campaign NAME]</code></pre>
+<p>Typed in full it is <code>/labyrinth-research:crash-triage</code>; the short form works when no other plugin uses the same name.</p>
+<h2 id="install">Install</h2>
+<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+/plugin install labyrinth-core@labyrinth
+/plugin install labyrinth-research@labyrinth</code></pre>
+<p>Part of the <a href="/plugins/labyrinth-research/">Research</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+<h2 id="doctrine">Doctrine it encodes</h2>
+<ul><li><a href="/doctrine/#section-11">§11 Exploit development</a></li><li><a href="/doctrine/#section-12">§12 Fuzzing</a>: Triage</li><li><a href="/doctrine/#section-13">§13 Program analysis</a></li></ul>
+<h2 id="skill-file" class="skill-file-heading">The skill file</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-research/skills/crash-triage/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<div class="skill-body"><h2 id="crash-triage-from-a-pile-of-crashes-to-understood-bugs">/crash-triage: from a pile of crashes to understood bugs</h2>
+<p>Opposes: counting crashes instead of bugs, bucketing by address (ASLR and input changes move it), and trusting a fuzzer&#x27;s report without replaying it.</p>
+<h3 id="rules">Rules</h3>
+<ul>
+<li>Crash inputs are sensitive: they may encode unpatched bugs. They stay under <code>.labyrinth/</code> and inside the rig. Never upload them, never paste them into a search or a third-party service.</li>
+<li>Reproducers run only inside the lab rig. Reading a log is fine anywhere.</li>
+<li>No crash is reported without a stored reproducer that replays on a named build (§12 §7).</li>
+<li>The ceiling here is R1. Anything higher is <code>/exploitability</code>.</li>
+</ul>
+<h3 id="inputs">Inputs</h3>
+<ul>
+<li>Crash logs: sanitizer output (ASan, UBSan, MSan, TSan, LSan), libFuzzer output, or gdb backtraces. One log per crash input is best. Name the log after the input (<code>crash-abc.log</code> next to <code>crash-abc</code>), or keep libFuzzer&#x27;s &quot;Test unit written to&quot; line, so the script links each report to its reproducer.</li>
+<li>The campaign from <code>/fuzz</code>: <code>.labyrinth/fuzz/&lt;campaign&gt;/campaign.json</code>.</li>
+</ul>
+<p>If you only have crash inputs, replay each one in the rig to produce a log, for example <code>./repro_&lt;name&gt; crashes/crash-X 2&gt; crashes/crash-X.log</code>.</p>
+<h3 id="steps-12-5">Steps (§12 §5)</h3>
+<ol>
+<li><strong>Bucket.</strong>
+<code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/crash_triage.py&quot; triage &lt;logs or folder&gt; --campaign &lt;name&gt;</code>
+Buckets use bug kind + access type + top 3 frames, plus the free and allocation sites for lifetime bugs. Allocator, sanitizer, libc and fuzzer-driver frames are stripped first. Use <code>--frames 5</code> if distinct bugs share a top-3 stack. <code>--with-lines</code> splits by line number. Re-running merges and keeps your marks.</li>
+<li><strong>Read every bucket.</strong> The hash is a starting point. Different inputs can share a bucket, and one bug can span buckets. When reading shows two buckets are the same defect:
+<code>crash_triage.py mark &lt;B&gt; --campaign &lt;name&gt; --merge-into &lt;A&gt; --note &quot;same missing length check in parse_box&quot;</code></li>
+<li><strong>Minimize</strong> each bucket&#x27;s representative: the engine&#x27;s minimizer first (<code>-minimize_crash=1</code>, <code>afl-tmin</code>), then by hand. Record it:
+<code>crash_triage.py mark &lt;B&gt; --campaign &lt;name&gt; --minimized &lt;path&gt;</code></li>
+<li><strong>Distrust the instrument.</strong> Replay the minimized input outside the fuzzer, on a clean sanitizer build. Confirm the report is a real violation, not a harness artifact (wrong length passed, missing init, a harness-owned buffer). Record the build:
+<code>crash_triage.py mark &lt;B&gt; --campaign &lt;name&gt; --build &quot;libfoo 2.4.1 @ 1a2b3c, clang 18, ASan+UBSan&quot;</code></li>
+<li><strong>Root-cause.</strong> Name the defect class (§11 §2 vocabulary), the invariant that broke, and the input field that drives it. Read the code at the top frame; do not guess from the stack.</li>
+<li><strong>Reachability and influence.</strong> Is the path reachable pre-auth or zero-click on a default build, or only from the harness? Do attacker bytes reach the dangerous operands (size, offset, the freed object)?
+<code>crash_triage.py mark &lt;B&gt; --campaign &lt;name&gt; --reachability pre-auth --influence full --driving-field &quot;box.size (u32 at offset 0)&quot;</code>
+Use <code>harness-only</code> when you have not shown a real path. That is honest, and it keeps the bucket at R0.</li>
+<li><strong>Rank and route.</strong> <code>crash_triage.py show --campaign &lt;name&gt;</code> lists each bucket with its rung and missing gates. Hand R1 buckets marked ready to <code>/exploitability</code>. File the rest as LEADs; a dull crash can be a chain component later.</li>
+<li><strong>Feed the variant engine.</strong> Every root-caused bug becomes a query (<code>/variants</code>) and a directed-fuzz prior.</li>
+</ol>
+<h3 id="output">Output</h3>
+<p><code>.labyrinth/triage/&lt;campaign&gt;/buckets.json</code> and <code>triage.md</code>. Per bucket: id, kind, access, frames, free/alloc sites, inputs, representative reproducer, minimized path, build, reachability, influence, driving field, rung (none, R0 or R1), missing gates, status.</p>
+<p>The verdict per bucket stays a LEAD until <code>/exploitability</code> and <code>/impact-check</code> say otherwise. A crash is R0, &quot;reachable defect&quot;, never a security claim by itself.</p>
+<h3 id="doctrine-2">Doctrine</h3>
+<ul>
+<li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/12-fuzzing.md</code> (§5 triage, §7 rails)</li>
+<li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/11-exploit-development.md</code> (§1 R0 and R1, §2 vocabulary)</li>
+<li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/13-program-analysis.md</code> (§1 every bug becomes a query)</li>
+</ul>
+<h3 id="hand-off">Hand-off</h3>
+<ul>
+<li><code>/exploitability</code> for every bucket marked ready.</li>
+<li><code>/variants</code> for every root-caused bug.</li>
+<li><code>/challenge</code> before any bucket becomes a finding, then <code>/root-cause</code> and <code>/report</code> (labyrinth-report).</li>
+</ul>
+</div>
+<nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/fuzz/"><span>Previous</span><code>/fuzz</code></a><a class="next" href="/skills/exploitability/"><span>Next</span><code>/exploitability</code></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+</div>
+<footer class="site-footer">
+<p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>
+<p class="footer-links"><a href="https://github.com/Sean-McRae">GitHub</a><a href="mailto:contact@seanmcrae.com">Email</a><a href="/feed.xml">RSS</a><a href="/llms.txt">llms.txt</a><a href="/sitemap.md">Sitemap</a></p>
+</footer>
+<script src="/assets/js/theme.js"></script>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/theories · Labyrinth</title>
+<meta name="description" content="The recursive theory loop with its ledger (IDEA through CONFIRMED, REFUTED, BLOCKED or PARKED), sources A to N, and depth, budget and kill criteria.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0d0f12">
+<link rel="canonical" href="https://sean-mcrae.github.io/skills/theories/">
+<link rel="icon" type="image/png" href="/assets/icon.png">
+<link rel="apple-touch-icon" href="/assets/icon.png">
+<link rel="alternate" type="application/rss+xml" title="Labyrinth changelog" href="/feed.xml">
+<meta property="og:title" content="/theories">
+<meta property="og:description" content="The recursive theory loop with its ledger (IDEA through CONFIRMED, REFUTED, BLOCKED or PARKED), sources A to N, and depth, budget and kill criteria.">
+<meta property="og:image" content="https://sean-mcrae.github.io/assets/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sean-mcrae.github.io/skills/theories/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}d.setAttribute("data-theme",t)}catch(e){d.setAttribute("data-theme","dark")}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+<div class="topbar-inner">
+<button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
+<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a><a href="/writing/">Writing</a></nav>
+<div class="search js-only" role="search">
+<label class="visually-hidden" for="search-input">Search the docs</label>
+<input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
+<kbd class="search-key" aria-hidden="true">/</kbd>
+<ul id="search-results" class="search-results" role="listbox" aria-label="Search results" hidden></ul>
+</div>
+<button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch between dark and light mode"><svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg></button>
+</div>
+</header>
+<div class="layout has-toc">
+<nav id="sidebar" class="sidebar" aria-label="Documentation">
+<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li><li><a href="/writing/">Writing</a></li></ul>
+<p class="nav-title">Guides</p><ul>
+<li><a href="/guides/install/">Install and first run</a></li>
+<li><a href="/guides/engagement/">Set up an engagement</a></li>
+<li><a href="/guides/first-report/">Your first report</a></li>
+<li><a href="/guides/screenshots/">Screenshots and redaction</a></li>
+<li><a href="/guides/hunting/">Hunting a target</a></li>
+<li><a href="/guides/research/">Research workflows</a></li>
+<li><a href="/guides/autopilot/">Running autopilot safely</a></li>
+<li><a href="/guides/settings/">Settings reference</a></li>
+<li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Skills</p>
+<details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
+<li><a href="/skills/setup/">/setup</a></li>
+<li><a href="/skills/next/">/next</a></li>
+<li><a href="/skills/doctrine/">doctrine</a></li>
+<li><a href="/skills/impact-discipline/">impact-discipline</a></li>
+<li><a href="/skills/target-profile/">target-profile</a></li>
+<li><a href="/skills/challenge/">/challenge</a></li>
+<li><a href="/skills/impact-check/">/impact-check</a></li>
+<li><a href="/skills/scope-gate/">scope-gate</a></li>
+<li><a href="/skills/handoff/">/handoff</a></li>
+<li><a href="/skills/untrusted-content/">untrusted-content</a></li>
+</ul></details>
+<details class="nav-group"><summary>Report <span class="count">15</span></summary><ul>
+<li><a href="/skills/report/">/report</a></li>
+<li><a href="/skills/screenshots/">/screenshots</a></li>
+<li><a href="/skills/evidence-log/">/evidence-log</a></li>
+<li><a href="/skills/root-cause/">/root-cause</a></li>
+<li><a href="/skills/proof-level/">/proof-level</a></li>
+<li><a href="/skills/severity/">/severity</a></li>
+<li><a href="/skills/summary/">/summary</a></li>
+<li><a href="/skills/detections/">/detections</a></li>
+<li><a href="/skills/retest/">/retest</a></li>
+<li><a href="/skills/dupe-check/">/dupe-check</a></li>
+<li><a href="/skills/submit/">/submit</a></li>
+<li><a href="/skills/polish/">/polish</a></li>
+<li><a href="/skills/final-check/">/final-check</a></li>
+<li><a href="/skills/redact/">redact</a></li>
+<li><a href="/skills/platform-format/">platform-format</a></li>
+</ul></details>
+<details class="nav-group" open><summary>Hunt <span class="count">12</span></summary><ul>
+<li><a href="/skills/pick-program/">/pick-program</a></li>
+<li><a href="/skills/recon/">/recon</a></li>
+<li><a href="/skills/attack-ideas/">/attack-ideas</a></li>
+<li><a href="/skills/theories/" aria-current="page">/theories</a></li>
+<li><a href="/skills/experiment/">/experiment</a></li>
+<li><a href="/skills/coverage/">/coverage</a></li>
+<li><a href="/skills/verify-controls/">/verify-controls</a></li>
+<li><a href="/skills/stuck/">/stuck</a></li>
+<li><a href="/skills/chain-bugs/">/chain-bugs</a></li>
+<li><a href="/skills/source-review/">/source-review</a></li>
+<li><a href="/skills/zero-click/">/zero-click</a></li>
+<li><a href="/skills/enumerate-first/">enumerate-first</a></li>
+</ul></details>
+<details class="nav-group"><summary>Research <span class="count">13</span></summary><ul>
+<li><a href="/skills/variants/">/variants</a></li>
+<li><a href="/skills/patch-diff/">/patch-diff</a></li>
+<li><a href="/skills/fuzz/">/fuzz</a></li>
+<li><a href="/skills/crash-triage/">/crash-triage</a></li>
+<li><a href="/skills/exploitability/">/exploitability</a></li>
+<li><a href="/skills/reverse/">/reverse</a></li>
+<li><a href="/skills/firmware/">/firmware</a></li>
+<li><a href="/skills/protocol/">/protocol</a></li>
+<li><a href="/skills/mobile/">/mobile</a></li>
+<li><a href="/skills/technique-card/">/technique-card</a></li>
+<li><a href="/skills/study/">/study</a></li>
+<li><a href="/skills/new-bug-class/">/new-bug-class</a></li>
+<li><a href="/skills/parser-differential/">parser-differential</a></li>
+</ul></details>
+<details class="nav-group"><summary>Autopilot <span class="count">4</span></summary><ul>
+<li><a href="/skills/autopilot/">/autopilot</a></li>
+<li><a href="/skills/stats/">/stats</a></li>
+<li><a href="/skills/benchmark/">/benchmark</a></li>
+<li><a href="/skills/lab/">/lab</a></li>
+</ul></details>
+<p class="nav-title">Reference</p><ul>
+<li><a href="/skills/">All skills</a></li>
+<li><a href="/plugins/">Plugins</a></li>
+<li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/guides/settings/">Settings</a></li>
+<li><a href="/changelog/">Changelog</a></li>
+</ul></nav>
+<main id="main" tabindex="-1">
+<p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-hunt/">Hunt</a></p>
+<h1><code>/theories</code> <span class="badge badge-user">User</span></h1>
+<p class="lead">The recursive theory loop with its ledger (IDEA through CONFIRMED, REFUTED, BLOCKED or PARKED), sources A to N, and depth, budget and kill criteria.</p>
+<h2 id="when-to-use-it">When to use it</h2>
+<p>Use when filing, reviewing, re-ranking or closing theories, at the start of a hunting session, after any experiment result, or when asked what is open. Keeps the theory ledger honest: exact statuses, only experiments move them, every branch has a budget and kill criteria, and every result spawns the next theories.</p>
+<h2 id="use-it">Use it</h2>
+<pre data-lang="text"><code class="language-text">/theories [list | review | &lt;theory id&gt;]</code></pre>
+<p>Typed in full it is <code>/labyrinth-hunt:theories</code>; the short form works when no other plugin uses the same name.</p>
+<h2 id="install">Install</h2>
+<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+/plugin install labyrinth-core@labyrinth
+/plugin install labyrinth-hunt@labyrinth</code></pre>
+<p>Part of the <a href="/plugins/labyrinth-hunt/">Hunt</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+<h2 id="doctrine">Doctrine it encodes</h2>
+<ul><li><a href="/doctrine/#section-5">§5 Theory crafting</a>: The premise, The mission, The loop, Theory status, Sources of theories, Search strategy</li><li><a href="/doctrine/#section-6">§6 Worst-day theory crafting</a>: The shape of a good theory, Document the whole thing</li><li><a href="/doctrine/#section-7">§7 Research</a>: Close the loop</li><li><a href="/doctrine/#section-8">§8 Technique library</a>: Technique into hunts</li><li><a href="/doctrine/#section-15">§15 Coverage</a>: Dedup and kill rules</li><li><a href="/doctrine/#section-18">§18 Measurement</a>: Post-mortems</li></ul>
+<h2 id="skill-file" class="skill-file-heading">The skill file</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-hunt/skills/theories/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<div class="skill-body"><h2 id="theories-the-ledger-is-the-continuity">/theories: the ledger is the continuity</h2>
+<p>Opposes: theories that live only in context, promotion on reasoning alone, and branches that never die.</p>
+<p>A theory is never a finding. &quot;I believe this is exploitable&quot; is IDEA. Only an experiment moves a status, and <code>scripts/theories.py</code> refuses the moves the doctrine forbids.</p>
+<h3 id="inputs-and-outputs">Inputs and outputs</h3>
+<ul>
+<li>Reads and writes: <code>.labyrinth/theories.json</code> (through <code>scripts/theories.py</code> only; never hand-edit it).</li>
+<li>Reads: <code>.labyrinth/experiments.json</code> (the results that justify a move), <code>.labyrinth/findings/*/finding.json</code> (for chain matching), <code>.labyrinth/model/&lt;app&gt;.md</code>.</li>
+</ul>
+<h3 id="the-statuses">The statuses</h3>
+<pre><code>IDEA -&gt; TESTABLE -&gt; EXPERIMENTING -&gt; CONFIRMED PRIMITIVE | REFUTED | BLOCKED | PARKED</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Move</th><th>What the tool requires</th></tr></thead>
+<tbody>
+<tr><td>to TESTABLE</td><td>surface or target, the assumption attacked, the manipulation, both predictions (true and false)</td></tr>
+<tr><td>to EXPERIMENTING</td><td>kill criteria and a budget (hours and/or trials) set now, before you are attached; a live test needs an asset that is in scope or your lab</td></tr>
+<tr><td>to CONFIRMED PRIMITIVE</td><td>an experiment in <code>experiments.json</code> that supports it, and <code>--evidence ledger:&lt;sha&gt;</code> or <code>blob:&lt;sha&gt;</code></td></tr>
+<tr><td>to REFUTED</td><td>an experiment that refutes it, and a post-mortem <code>--reason</code>: wrong-assumption, control-held, unreachable, not-present, untestable-as-framed</td></tr>
+<tr><td>to BLOCKED</td><td><code>--reason</code> (what is in the way)</td></tr>
+<tr><td>to PARKED</td><td><code>--reason</code> and <code>--unpark</code> (the condition that would reopen it)</td></tr>
+<tr><td>out of BLOCKED, PARKED or REFUTED</td><td><code>--note</code> saying what changed: new access, a new technique, a new version</td></tr>
+</tbody>
+</table></div>
+<p>&quot;Instrument error&quot; is not a refutation: a silent run on a broken instrument is not a negative result. <code>/experiment</code> sends that theory back to TESTABLE so the oracle gets fixed. CONFIRMED PRIMITIVE is terminal; follow-ups are children (<code>add --parent &lt;id&gt;</code>).</p>
+<h3 id="steps">Steps</h3>
+<ol>
+<li><strong>Re-ground.</strong> Read the contract&#x27;s scope and the ledger before anything else: <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/theories.py&quot; list --open --rank</code>. Never rely on context to remember what you predicted or refuted.</li>
+<li><strong>File new theories</strong> with the full record (see <code>/attack-ideas</code> step 9 for every flag). A theory that cannot name its surface, its violated assumption, its predicted observable and its experiment is not admissible: rewrite it. The tool refuses near-duplicates by semantic signature (surface + class + assumption + mechanism); merge instead.</li>
+<li><strong>Make it testable.</strong> <code>theories.py move &lt;id&gt; TESTABLE</code> once both predictions are written. Write the predictions before the test, so you can&#x27;t fool yourself afterward.</li>
+<li><strong>Open the branch.</strong> <code>/experiment &lt;id&gt;</code> designs the experiment and moves it to EXPERIMENTING with <code>--kill</code>, <code>--budget-hours</code>, <code>--budget-trials</code>. Every trial is recorded with <code>theories.py spend &lt;id&gt; --trials N --hours H</code>; exit code 2 means the budget is spent.</li>
+<li><strong>Close by result, never by mood.</strong> <code>/experiment</code> records the result and moves the theory. Close a branch by hand only for BLOCKED or PARKED, with the reason and the unpark condition.</li>
+<li><strong>Recurse on every result.</strong> File children with <code>--parent &lt;id&gt;</code> (depth is tracked; past the depth limit the tool refuses):
+<ul>
+<li>CONFIRMED PRIMITIVE: &quot;what does this give me, and what could it combine with?&quot; Run <code>/chain-bugs</code>, then mark it with <code>theories.py set &lt;id&gt; --chain-checked</code>.</li>
+<li>REFUTED: &quot;then what DOES this component assume instead?&quot; Update the model.</li>
+<li>A surprise: &quot;why did it do THAT?&quot; Surprises are where new classes live.</li>
+</ul></li>
+<li><strong>Review the discipline.</strong> <code>theories.py review</code> (exit 1 on any row): spent budgets, branches without kill criteria, theories past their depth limit, missing predictions or reasons, PARKED without an unpark condition, CONFIRMED without evidence, CONFIRMED that spawned nothing. Fix every row.</li>
+<li><strong>Re-rank.</strong> <code>theories.py list --open --rank</code>. Promote branches that produced surprises or confirmed primitives; park those that only confirmed your priors. Ask: &quot;what have I actually learned that changed my model, and which experiment will most reduce my uncertainty next?&quot;</li>
+<li><strong>Mine the post-mortems</strong> (<code>theories.py stats</code> and the REFUTED reasons): a control that keeps holding is a strength to note and a <code>/verify-controls</code> input; an assumption that is wrong the same way every time corrects the generator; sources A to N you have not used are the next place to look.</li>
+</ol>
+<h3 id="integrity-checks-before-you-say-anything-about-a-theory">Integrity checks before you say anything about a theory</h3>
+<ul>
+<li>CONFABULATION: never describe a response you didn&#x27;t observe. If inferred, label it INFERRED.</li>
+<li>CONFIRMATION BIAS: design the experiment most likely to prove you wrong.</li>
+<li>ANCHORING / SUNK COST: the kill criteria were set before you were attached; honor them.</li>
+<li>ORACLE FAILURE: test the test.</li>
+<li>OVERCLAIMING: mechanism is not impact; a primitive is not an exploit; a debug build is not the shipping build.</li>
+<li>TUNNEL VISION: the bug may be where you stopped looking because you &quot;knew&quot; it was fine.</li>
+</ul>
+<h3 id="output">Output</h3>
+<p><code>theories.py list</code> prints one row per theory: <code>ID  STATUS  PRIORITY  TITLE  (asset / surface / class)</code>. When asked for state, give the counts by status (<code>theories.py stats</code>), the top three open theories by rank with their next experiment, and every <code>review</code> row still failing.</p>
+<h3 id="hand-off">Hand-off</h3>
+<ul>
+<li><code>/experiment &lt;id&gt;</code> for the top TESTABLE theory.</li>
+<li><code>/chain-bugs</code> whenever a CONFIRMED PRIMITIVE or BLOCKED theory appears.</li>
+<li>A confirmed primitive with impact goes to <code>/impact-check</code> (is it IMPACT PROVEN?), then <code>/challenge</code>, then <code>/report</code>. A theory is never reported.</li>
+<li><code>/handoff</code> before a break: the ledger counts and top three go in the handoff note.</li>
+</ul>
+<h3 id="doctrine-2">Doctrine</h3>
+<p><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/05-theory-crafting.md</code> (THE LOOP, A THEORY HAS A STATUS, RECURSION DISCIPLINE, INTEGRITY OF THE PROCESS, COMPOUNDING, PERSIST OVER COMPACTION), <code>06-worst-day.md</code> (the theory record, quality gates), <code>15-coverage.md</code> (§5 dedup, specificity gate, kill rules, retain-everything), <code>18-measurement.md</code> (§5 post-mortems), <code>01-impact-discipline.md</code> (a theory is never a finding).</p>
+</div>
+<nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/attack-ideas/"><span>Previous</span><code>/attack-ideas</code></a><a class="next" href="/skills/experiment/"><span>Next</span><code>/experiment</code></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+</div>
+<footer class="site-footer">
+<p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>
+<p class="footer-links"><a href="https://github.com/Sean-McRae">GitHub</a><a href="mailto:contact@seanmcrae.com">Email</a><a href="/feed.xml">RSS</a><a href="/llms.txt">llms.txt</a><a href="/sitemap.md">Sitemap</a></p>
+</footer>
+<script src="/assets/js/theme.js"></script>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>
