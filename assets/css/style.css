@@ -239,7 +239,7 @@ pre code { background: none; border: 0; padding: 0; font-size: 0.86rem; overflow
   opacity: 0; transition: opacity 0.15s;
 }
 pre:hover .copy-btn, .copy-btn:focus-visible, .copy-btn.copied { opacity: 1; }
-@media (hover: none) { .copy-btn { opacity: 1; } }
+@media (hover: none) { .copy-btn { opacity: 1; } pre:has(.copy-btn) { padding-top: 2.3rem; } }
 .copy-btn:hover { color: var(--text); border-color: var(--accent); }
 
 .table-wrap { overflow-x: auto; margin: 0 0 1.25rem; border: 1px solid var(--border); border-radius: 8px; }
