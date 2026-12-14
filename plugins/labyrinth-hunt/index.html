@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hunt plugin · Labyrinth</title>
+<meta name="description" content="Deciding where to look and what to try: program selection, recon, theory generation, experiments, coverage and the stuck protocol.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0d0f12">
+<link rel="canonical" href="https://sean-mcrae.github.io/plugins/labyrinth-hunt/">
+<link rel="icon" type="image/png" href="/assets/icon.png">
+<link rel="apple-touch-icon" href="/assets/icon.png">
+<link rel="alternate" type="application/rss+xml" title="Labyrinth changelog" href="/feed.xml">
+<meta property="og:title" content="Hunt plugin">
+<meta property="og:description" content="Deciding where to look and what to try: program selection, recon, theory generation, experiments, coverage and the stuck protocol.">
+<meta property="og:image" content="https://sean-mcrae.github.io/assets/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sean-mcrae.github.io/plugins/labyrinth-hunt/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}d.setAttribute("data-theme",t)}catch(e){d.setAttribute("data-theme","dark")}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+<div class="topbar-inner">
+<button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
+<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/">Skills</a><a href="/plugins/" aria-current="page">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<div class="search js-only" role="search">
+<label class="visually-hidden" for="search-input">Search the docs</label>
+<input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
+<kbd class="search-key" aria-hidden="true">/</kbd>
+<ul id="search-results" class="search-results" role="listbox" aria-label="Search results" hidden></ul>
+</div>
+<button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch between dark and light mode"><svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg></button>
+</div>
+</header>
+<div class="layout has-toc">
+<nav id="sidebar" class="sidebar" aria-label="Documentation">
+<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<p class="nav-title">Guides</p><ul>
+<li><a href="/guides/install/">Install and first run</a></li>
+<li><a href="/guides/engagement/">Set up an engagement</a></li>
+<li><a href="/guides/first-report/">Your first report</a></li>
+<li><a href="/guides/screenshots/">Screenshots and redaction</a></li>
+<li><a href="/guides/hunting/">Hunting a target</a></li>
+<li><a href="/guides/research/">Research workflows</a></li>
+<li><a href="/guides/autopilot/">Running autopilot safely</a></li>
+<li><a href="/guides/settings/">Settings reference</a></li>
+<li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Skills</p>
+<details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
+<li><a href="/skills/setup/">/setup</a></li>
+<li><a href="/skills/next/">/next</a></li>
+<li><a href="/skills/doctrine/">doctrine</a></li>
+<li><a href="/skills/impact-discipline/">impact-discipline</a></li>
+<li><a href="/skills/target-profile/">target-profile</a></li>
+<li><a href="/skills/challenge/">/challenge</a></li>
+<li><a href="/skills/impact-check/">/impact-check</a></li>
+<li><a href="/skills/scope-gate/">scope-gate</a></li>
+<li><a href="/skills/handoff/">/handoff</a></li>
+<li><a href="/skills/untrusted-content/">untrusted-content</a></li>
+</ul></details>
+<details class="nav-group"><summary>Report <span class="count">15</span></summary><ul>
+<li><a href="/skills/report/">/report</a></li>
+<li><a href="/skills/screenshots/">/screenshots</a></li>
+<li><a href="/skills/evidence-log/">/evidence-log</a></li>
+<li><a href="/skills/root-cause/">/root-cause</a></li>
+<li><a href="/skills/proof-level/">/proof-level</a></li>
+<li><a href="/skills/severity/">/severity</a></li>
+<li><a href="/skills/summary/">/summary</a></li>
+<li><a href="/skills/detections/">/detections</a></li>
+<li><a href="/skills/retest/">/retest</a></li>
+<li><a href="/skills/dupe-check/">/dupe-check</a></li>
+<li><a href="/skills/submit/">/submit</a></li>
+<li><a href="/skills/polish/">/polish</a></li>
+<li><a href="/skills/final-check/">/final-check</a></li>
+<li><a href="/skills/redact/">redact</a></li>
+<li><a href="/skills/platform-format/">platform-format</a></li>
+</ul></details>
+<details class="nav-group" open><summary>Hunt <span class="count">12</span></summary><ul>
+<li><a href="/skills/pick-program/">/pick-program</a></li>
+<li><a href="/skills/recon/">/recon</a></li>
+<li><a href="/skills/attack-ideas/">/attack-ideas</a></li>
+<li><a href="/skills/theories/">/theories</a></li>
+<li><a href="/skills/experiment/">/experiment</a></li>
+<li><a href="/skills/coverage/">/coverage</a></li>
+<li><a href="/skills/verify-controls/">/verify-controls</a></li>
+<li><a href="/skills/stuck/">/stuck</a></li>
+<li><a href="/skills/chain-bugs/">/chain-bugs</a></li>
+<li><a href="/skills/source-review/">/source-review</a></li>
+<li><a href="/skills/zero-click/">/zero-click</a></li>
+<li><a href="/skills/enumerate-first/">enumerate-first</a></li>
+</ul></details>
+<details class="nav-group"><summary>Research <span class="count">13</span></summary><ul>
+<li><a href="/skills/variants/">/variants</a></li>
+<li><a href="/skills/patch-diff/">/patch-diff</a></li>
+<li><a href="/skills/fuzz/">/fuzz</a></li>
+<li><a href="/skills/crash-triage/">/crash-triage</a></li>
+<li><a href="/skills/exploitability/">/exploitability</a></li>
+<li><a href="/skills/reverse/">/reverse</a></li>
+<li><a href="/skills/firmware/">/firmware</a></li>
+<li><a href="/skills/protocol/">/protocol</a></li>
+<li><a href="/skills/mobile/">/mobile</a></li>
+<li><a href="/skills/technique-card/">/technique-card</a></li>
+<li><a href="/skills/study/">/study</a></li>
+<li><a href="/skills/new-bug-class/">/new-bug-class</a></li>
+<li><a href="/skills/parser-differential/">parser-differential</a></li>
+</ul></details>
+<details class="nav-group"><summary>Autopilot <span class="count">4</span></summary><ul>
+<li><a href="/skills/autopilot/">/autopilot</a></li>
+<li><a href="/skills/stats/">/stats</a></li>
+<li><a href="/skills/benchmark/">/benchmark</a></li>
+<li><a href="/skills/lab/">/lab</a></li>
+</ul></details>
+<p class="nav-title">Reference</p><ul>
+<li><a href="/skills/">All skills</a></li>
+<li><a href="/plugins/">Plugins</a></li>
+<li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/guides/settings/">Settings</a></li>
+<li><a href="/changelog/">Changelog</a></li>
+</ul></nav>
+<main id="main" tabindex="-1">
+<p class="crumbs"><a href="/plugins/">Plugins</a></p>
+<h1>Hunt <code class="muted">labyrinth-hunt</code> <span class="badge badge-ok">Available</span></h1>
+<p class="lead">Deciding where to look and what to try: program selection, recon, theory generation, experiments, coverage and the stuck protocol.</p>
+<h2 id="install">Install</h2>
+<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+/plugin install labyrinth-core@labyrinth
+/plugin install labyrinth-hunt@labyrinth</code></pre>
+<h2 id="readme">Overview</h2>
+<div class="readme"><p>Deciding where to look and what to try. It ranks programs, builds a scope-gated asset inventory, turns the surface into attack theories, tests them one controlled experiment at a time, and keeps coverage and control-verification matrices so untested surface shows up as a failing check instead of a hunch.</p>
+<pre><code>claude plugin install labyrinth-hunt@labyrinth</code></pre>
+<p>Needs <code>labyrinth-core</code> (installed with it). Python 3 standard library only.</p>
+<h3 id="commands">Commands</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Command</th><th>Use it to</th></tr></thead>
+<tbody>
+<tr><td><code>/pick-program</code></td><td>Rank the programs you are weighing by reward, scope, duplicate risk, freshness and your own payouts, with the reasons shown</td></tr>
+<tr><td><code>/recon</code></td><td>Build the asset inventory: passive first, then scope-gated probing through the <code>recon-runner</code> agent, and show what is new</td></tr>
+<tr><td><code>/attack-ideas</code></td><td>Model an app and generate its full theory space with the four generators and the cross-products, then rank it into test batches</td></tr>
+<tr><td><code>/theories</code></td><td>Keep the theory ledger honest: exact statuses, budgets and kill criteria, recursion on every result</td></tr>
+<tr><td><code>/experiment</code></td><td>Test one theory with a verified oracle, a baseline, a negative control and one variable; record the result once</td></tr>
+<tr><td><code>/coverage</code></td><td>Keep the asset x surface x class matrix and run checks A to D plus quota, class spread and variant sweep; say when a target is done enough</td></tr>
+<tr><td><code>/verify-controls</code></td><td>Ask of every control whether it runs on every route and what catches it if it fails; checks E to H</td></tr>
+<tr><td><code>/stuck</code></td><td>Run the stuck protocol in order and end in a new angle or a written park, never a loop</td></tr>
+<tr><td><code>/chain-bugs</code></td><td>Match what each bug provides to what another needs, state the mitigations in the way, and turn fragments into one chain</td></tr>
+<tr><td><code>/source-review</code></td><td>Run the white-box procedure: orient, sinks, trace backward, auth first, chain, prove, variant-sweep</td></tr>
+<tr><td><code>/zero-click</code></td><td>Map the S1 to S5 pipeline for clients and background processing, grade the interaction honestly, state the rung</td></tr>
+</tbody>
+</table></div>
+<p>Claude also loads <code>enumerate-first</code> on its own before attacking anything or after new access appears.</p>
+<p>The <code>recon-runner</code> agent runs enumeration for <code>/recon</code>. It gates every host with the same classifier as core&#x27;s <code>contract.py check</code> before sending anything, and only touches hosts that are in scope or your own lab.</p>
+<h3 id="scripts">Scripts</h3>
+<p>All in <code>scripts/</code>, all with <code>--help</code>; the state they keep lives under <code>.labyrinth/</code> in the project:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Script</th><th>Keeps</th><th>Refuses</th></tr></thead>
+<tbody>
+<tr><td><code>theories.py</code></td><td><code>theories.json</code>: the theory ledger, ranking, recursion review, chain matching</td><td>illegal status moves, near-duplicates, confirmation without an experiment and evidence, refutation without a post-mortem reason</td></tr>
+<tr><td><code>experiment.py</code></td><td><code>experiments.json</code>: one experiment per run</td><td>a second variable, a result before the oracle check, baseline and negative control, a live test on an asset not in scope</td></tr>
+<tr><td><code>coverage.py</code></td><td><code>coverage.json</code>: the coverage matrix</td><td>a status claimed without its reason, evidence or theories; a tested status on an asset not in scope</td></tr>
+<tr><td><code>controls.py</code></td><td><code>controls.json</code>: the control-verification matrix</td><td>a verified route or failure result with no evidence, layer cycles</td></tr>
+<tr><td><code>inventory.py</code></td><td><code>inventory.json</code>: the asset inventory</td><td>any active record or probe target that is not in scope or your lab</td></tr>
+<tr><td><code>pick_program.py</code></td><td>nothing: reads your program list and prints the ranking</td><td>malformed program lists, unknown weights</td></tr>
+</tbody>
+</table></div>
+<p><code>coverage.json</code> and <code>controls.json</code> are the coverage and control matrices of record. labyrinth-autopilot&#x27;s asm-db has tables for the same matrices, used only when this plugin is not installed; nothing syncs the two, and autopilot&#x27;s integrity checks read both.</p>
+<h3 id="settings-2">Settings</h3>
+<p><code>programs_file</code>: the JSON or CSV list of programs you are weighing for <code>/pick-program</code>, with your own payout history. Default <code>.labyrinth/programs.json</code>. <code>python3 scripts/pick_program.py template</code> prints the fields.</p>
+<h3 id="worksheets">Worksheets</h3>
+<p><code>references/attack-ideas-worksheet.md</code>, <code>references/stuck-card.md</code>, <code>references/chain-table.md</code>.</p>
+<h3 id="license">License</h3>
+<p>MIT. Author: Sean McRae.</p>
+</div>
+<h2 id="skills">Skills</h2>
+<div class="table-wrap"><table class="skills-table"><thead><tr><th>Skill</th><th>Type</th><th>What it does</th></tr></thead><tbody><tr><td><a href="/skills/pick-program/"><code>/pick-program</code></a></td><td><span class="badge badge-user">User</span></td><td>Ranks programs by reward, scope breadth, duplicate risk, fresh opportunity and your own past payouts.</td></tr><tr><td><a href="/skills/recon/"><code>/recon</code></a></td><td><span class="badge badge-user">User</span></td><td>Passive footprint, then scope-gated active probing into the asset inventory, re-run on a schedule.</td></tr><tr><td><a href="/skills/attack-ideas/"><code>/attack-ideas</code></a></td><td><span class="badge badge-user">User</span></td><td>Industrial theory generation for one app: the phase-0 model, four generators, cross-products, quantity and novelty gates, and a one-page worst-day summary.</td></tr><tr><td><a href="/skills/theories/"><code>/theories</code></a></td><td><span class="badge badge-user">User</span></td><td>The recursive theory loop with its ledger (IDEA through CONFIRMED, REFUTED, BLOCKED or PARKED), sources A to N, and depth, budget and kill criteria.</td></tr><tr><td><a href="/skills/experiment/"><code>/experiment</code></a></td><td><span class="badge badge-user">User</span></td><td>Designs and runs one experiment: a verified oracle, baseline and negative controls, one variable, a predicted observable and what refutes it.</td></tr><tr><td><a href="/skills/coverage/"><code>/coverage</code></a></td><td><span class="badge badge-user">User</span></td><td>The asset x surface x class matrix with quotas, class spread and dedup; checks A to D show what was never looked at.</td></tr><tr><td><a href="/skills/verify-controls/"><code>/verify-controls</code></a></td><td><span class="badge badge-user">User</span></td><td>Enforcement per route and what catches a failed control, with checks E to H.</td></tr><tr><td><a href="/skills/stuck/"><code>/stuck</code></a></td><td><span class="badge badge-user">User</span></td><td>The stuck protocol: re-enumerate, rotate vantage, read instead of spraying, research, then park with notes.</td></tr><tr><td><a href="/skills/chain-bugs/"><code>/chain-bugs</code></a></td><td><span class="badge badge-user">User</span></td><td>Matches what one bug provides to what another needs, and names the mitigations each chain must get past.</td></tr><tr><td><a href="/skills/source-review/"><code>/source-review</code></a></td><td><span class="badge badge-user">User</span></td><td>White-box source to sink to chain, auth first, then a variant sweep; the black-box version runs through /reverse.</td></tr><tr><td><a href="/skills/zero-click/"><code>/zero-click</code></a></td><td><span class="badge badge-user">User</span></td><td>Maps the S1 to S5 pipeline where attacker bytes are parsed with no interaction and grades the real interaction needed.</td></tr><tr><td><a href="/skills/enumerate-first/"><code>enumerate-first</code></a></td><td><span class="badge badge-model">Model</span></td><td>Goes wide before deep, and re-enumerates after every new credential, role, host or version.</td></tr></tbody></table></div>
+<h2 id="agents">Agents</h2>
+<dl class="components">
+<dt id="agent-recon-runner"><code>recon-runner</code></dt><dd>Runs scoped enumeration in parallel and writes to the inventory. <span class="secs"><a href="/doctrine/#section-10">§10</a></span></dd>
+</dl>
+<h2 id="settings">Settings</h2>
+<p>Claude Code asks for these when you enable the plugin. Change them later with <code>claude plugin configure labyrinth-hunt@labyrinth</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>Key</th><th>Name</th><th>What it sets</th><th>Default</th></tr></thead><tbody><tr><td><code>programs_file</code></td><td>Program list</td><td>A JSON or CSV file of programs you are weighing, with your own payout history, for /pick-program. Relative to the project, or an absolute path.</td><td><code>.labyrinth/programs.json</code></td></tr></tbody></table></div>
+</main>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#install">Install</a></li><li><a href="#readme">Overview</a></li><li><a href="#skills">Skills</a></li><li><a href="#agents">Agents</a></li><li><a href="#settings">Settings</a></li></ul></aside>
+</div>
+<footer class="site-footer">
+<p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>
+<p class="footer-links"><a href="https://github.com/Sean-McRae">GitHub</a><a href="mailto:contact@seanmcrae.com">Email</a><a href="/feed.xml">RSS</a><a href="/llms.txt">llms.txt</a><a href="/sitemap.md">Sitemap</a></p>
+</footer>
+<script src="/assets/js/theme.js"></script>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

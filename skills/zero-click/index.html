@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/zero-click · Labyrinth</title>
+<meta name="description" content="Maps the S1 to S5 pipeline where attacker bytes are parsed with no interaction and grades the real interaction needed.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0d0f12">
+<link rel="canonical" href="https://sean-mcrae.github.io/skills/zero-click/">
+<link rel="icon" type="image/png" href="/assets/icon.png">
+<link rel="apple-touch-icon" href="/assets/icon.png">
+<link rel="alternate" type="application/rss+xml" title="Labyrinth changelog" href="/feed.xml">
+<meta property="og:title" content="/zero-click">
+<meta property="og:description" content="Maps the S1 to S5 pipeline where attacker bytes are parsed with no interaction and grades the real interaction needed.">
+<meta property="og:image" content="https://sean-mcrae.github.io/assets/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sean-mcrae.github.io/skills/zero-click/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}d.setAttribute("data-theme",t)}catch(e){d.setAttribute("data-theme","dark")}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+<div class="topbar-inner">
+<button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
+<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<div class="search js-only" role="search">
+<label class="visually-hidden" for="search-input">Search the docs</label>
+<input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
+<kbd class="search-key" aria-hidden="true">/</kbd>
+<ul id="search-results" class="search-results" role="listbox" aria-label="Search results" hidden></ul>
+</div>
+<button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch between dark and light mode"><svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg></button>
+</div>
+</header>
+<div class="layout has-toc">
+<nav id="sidebar" class="sidebar" aria-label="Documentation">
+<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<p class="nav-title">Guides</p><ul>
+<li><a href="/guides/install/">Install and first run</a></li>
+<li><a href="/guides/engagement/">Set up an engagement</a></li>
+<li><a href="/guides/first-report/">Your first report</a></li>
+<li><a href="/guides/screenshots/">Screenshots and redaction</a></li>
+<li><a href="/guides/hunting/">Hunting a target</a></li>
+<li><a href="/guides/research/">Research workflows</a></li>
+<li><a href="/guides/autopilot/">Running autopilot safely</a></li>
+<li><a href="/guides/settings/">Settings reference</a></li>
+<li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Skills</p>
+<details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
+<li><a href="/skills/setup/">/setup</a></li>
+<li><a href="/skills/next/">/next</a></li>
+<li><a href="/skills/doctrine/">doctrine</a></li>
+<li><a href="/skills/impact-discipline/">impact-discipline</a></li>
+<li><a href="/skills/target-profile/">target-profile</a></li>
+<li><a href="/skills/challenge/">/challenge</a></li>
+<li><a href="/skills/impact-check/">/impact-check</a></li>
+<li><a href="/skills/scope-gate/">scope-gate</a></li>
+<li><a href="/skills/handoff/">/handoff</a></li>
+<li><a href="/skills/untrusted-content/">untrusted-content</a></li>
+</ul></details>
+<details class="nav-group"><summary>Report <span class="count">15</span></summary><ul>
+<li><a href="/skills/report/">/report</a></li>
+<li><a href="/skills/screenshots/">/screenshots</a></li>
+<li><a href="/skills/evidence-log/">/evidence-log</a></li>
+<li><a href="/skills/root-cause/">/root-cause</a></li>
+<li><a href="/skills/proof-level/">/proof-level</a></li>
+<li><a href="/skills/severity/">/severity</a></li>
+<li><a href="/skills/summary/">/summary</a></li>
+<li><a href="/skills/detections/">/detections</a></li>
+<li><a href="/skills/retest/">/retest</a></li>
+<li><a href="/skills/dupe-check/">/dupe-check</a></li>
+<li><a href="/skills/submit/">/submit</a></li>
+<li><a href="/skills/polish/">/polish</a></li>
+<li><a href="/skills/final-check/">/final-check</a></li>
+<li><a href="/skills/redact/">redact</a></li>
+<li><a href="/skills/platform-format/">platform-format</a></li>
+</ul></details>
+<details class="nav-group" open><summary>Hunt <span class="count">12</span></summary><ul>
+<li><a href="/skills/pick-program/">/pick-program</a></li>
+<li><a href="/skills/recon/">/recon</a></li>
+<li><a href="/skills/attack-ideas/">/attack-ideas</a></li>
+<li><a href="/skills/theories/">/theories</a></li>
+<li><a href="/skills/experiment/">/experiment</a></li>
+<li><a href="/skills/coverage/">/coverage</a></li>
+<li><a href="/skills/verify-controls/">/verify-controls</a></li>
+<li><a href="/skills/stuck/">/stuck</a></li>
+<li><a href="/skills/chain-bugs/">/chain-bugs</a></li>
+<li><a href="/skills/source-review/">/source-review</a></li>
+<li><a href="/skills/zero-click/" aria-current="page">/zero-click</a></li>
+<li><a href="/skills/enumerate-first/">enumerate-first</a></li>
+</ul></details>
+<details class="nav-group"><summary>Research <span class="count">13</span></summary><ul>
+<li><a href="/skills/variants/">/variants</a></li>
+<li><a href="/skills/patch-diff/">/patch-diff</a></li>
+<li><a href="/skills/fuzz/">/fuzz</a></li>
+<li><a href="/skills/crash-triage/">/crash-triage</a></li>
+<li><a href="/skills/exploitability/">/exploitability</a></li>
+<li><a href="/skills/reverse/">/reverse</a></li>
+<li><a href="/skills/firmware/">/firmware</a></li>
+<li><a href="/skills/protocol/">/protocol</a></li>
+<li><a href="/skills/mobile/">/mobile</a></li>
+<li><a href="/skills/technique-card/">/technique-card</a></li>
+<li><a href="/skills/study/">/study</a></li>
+<li><a href="/skills/new-bug-class/">/new-bug-class</a></li>
+<li><a href="/skills/parser-differential/">parser-differential</a></li>
+</ul></details>
+<details class="nav-group"><summary>Autopilot <span class="count">4</span></summary><ul>
+<li><a href="/skills/autopilot/">/autopilot</a></li>
+<li><a href="/skills/stats/">/stats</a></li>
+<li><a href="/skills/benchmark/">/benchmark</a></li>
+<li><a href="/skills/lab/">/lab</a></li>
+</ul></details>
+<p class="nav-title">Reference</p><ul>
+<li><a href="/skills/">All skills</a></li>
+<li><a href="/plugins/">Plugins</a></li>
+<li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/guides/settings/">Settings</a></li>
+<li><a href="/changelog/">Changelog</a></li>
+</ul></nav>
+<main id="main" tabindex="-1">
+<p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-hunt/">Hunt</a></p>
+<h1><code>/zero-click</code> <span class="badge badge-user">User</span></h1>
+<p class="lead">Maps the S1 to S5 pipeline where attacker bytes are parsed with no interaction and grades the real interaction needed.</p>
+<h2 id="when-to-use-it">When to use it</h2>
+<p>Use when the scope includes clients, apps, browsers, messaging, mail, media or document handling, sync, proximity protocols or any background pipeline that processes attacker bytes without a click. Builds the S1 to S5 pipeline map, grades the interaction requirement honestly, aims the hunt at the reachable parsers and admission logic, and states the rung reached.</p>
+<h2 id="use-it">Use it</h2>
+<pre data-lang="text"><code class="language-text">/zero-click [product, app or platform]</code></pre>
+<p>Typed in full it is <code>/labyrinth-hunt:zero-click</code>; the short form works when no other plugin uses the same name.</p>
+<h2 id="install">Install</h2>
+<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+/plugin install labyrinth-core@labyrinth
+/plugin install labyrinth-hunt@labyrinth</code></pre>
+<p>Part of the <a href="/plugins/labyrinth-hunt/">Hunt</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+<h2 id="doctrine">Doctrine it encodes</h2>
+<ul><li><a href="/doctrine/#section-9">§9 Zero-click</a>: What zero-click means, The pipeline model, Where zero-click bugs live, Discovery methods, First-party only, own devices only, Apple scope and economics, The Safari/WebKit pipeline, Apple entry points, Safari/WebKit hunt recipes</li></ul>
+<h2 id="skill-file" class="skill-file-heading">The skill file</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-hunt/skills/zero-click/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<div class="skill-body"><h2 id="zero-click-find-the-path-then-the-bug">/zero-click: find the path, then the bug</h2>
+<p>Opposes: a hard bug in an unreachable parser, &quot;zero-click&quot; claimed because the PoC was convenient, and a crash reported as an exploit.</p>
+<h3 id="inputs-and-outputs">Inputs and outputs</h3>
+<ul>
+<li>Reads: <code>.labyrinth/contract.json</code> (which apps, builds, devices and categories are in scope, and whether beta or only shipping builds count), <code>.labyrinth/inventory.json</code>, the program&#x27;s current official rules (record the version and retrieval date).</li>
+<li>Writes: <code>.labyrinth/zero-click/&lt;target&gt;.md</code> (the pipeline map and device/build matrix), theories in the ledger (<code>theories.py add --surface &quot;&lt;S1 entry&gt;&quot; --class &lt;class&gt;</code>), coverage cells per entry and stage.</li>
+</ul>
+<h3 id="grade-the-interaction-first">Grade the interaction first</h3>
+<ul>
+<li>ZERO-CLICK: attacker input is processed with no victim action (message arrives, file received, packet parsed, push delivered, background sync runs).</li>
+<li>ONE-CLICK: the victim opens, taps or visits something ordinary.</li>
+<li>USER-ASSISTED: the victim does something unusual (approves a prompt, installs, changes settings).</li>
+</ul>
+<p>State exactly what the victim must do and what the attacker must be: remote anonymous, adjacent, a contact, a sender the victim accepted, a participant in a shared object. &quot;Zero-click from a stranger&quot; and &quot;zero-click from an existing contact&quot; are different claims.</p>
+<h3 id="steps">Steps</h3>
+<ol>
+<li><strong>Read the program every time.</strong> Scope, categories, eligible builds (shipping, beta, latest), device and mitigation requirements, evidence format and reward bands change. Anything second-hand is unverified until checked against the official page.</li>
+<li><strong>Build the pipeline map.</strong> For every S1 entry, trace it through:
+<ul>
+<li>S1 DELIVERY: how attacker bytes enter (network protocol, push, message, mail, share, sync, URL scheme handler, proximity protocol, accessory, install).</li>
+<li>S2 ADMISSION: what decides the bytes are processed (contact status, filters, spam and malware scans, sender reputation, allowlists, rate limits, unknown-sender gating).</li>
+<li>S3 AUTOMATIC PROCESSING: what runs with no user action (previews, thumbnails, transcoding, metadata extraction, link unfurling, notification extensions, indexing, OCR, language ID, prefetch, sync daemons, backup and restore, AI summarization and ingestion).</li>
+<li>S4 PARSER / DECODER: what interprets the bytes (image, audio, video, font, document and archive codecs, protocol and container parsers, rich text and markup, scripting engines, ML preprocessors).</li>
+<li>S5 PRIVILEGE AND REACH: what the process can touch once compromised (sandbox profile, entitlements, credential access, IPC to more-privileged services, files, network, sensors) and what the next chain stage would need.
+Record which stages run without user action. Map, don&#x27;t assume. Add each S1 entry as a coverage surface: <code>coverage.py fill --asset &lt;app&gt; --surface &quot;S1:&lt;entry&gt;&quot; --class memory-safety --class parser-differential --class logic ...</code>.</li>
+</ul></li>
+<li><strong>Prioritize entries</strong> with (a) weak or no admission control, (b) wide automatic processing, (c) complex native parsers in memory-unsafe languages, (d) rich reach after compromise.</li>
+<li><strong>Hunt where these bugs live</strong>, in this order: (1) media and document decoders reached by auto-preview; (2) protocol parsers for wireless, proximity and network services; (3) message and notification handling, including link-preview fetchers (SSRF as well as memory bugs); (4) sync, backup and cloud features that deserialize shared state; (5) logic bugs in admission control: a flaw that makes an untrusted sender look trusted turns every downstream parser bug zero-click; (6) AI and ML features that auto-ingest content. Bugs in the path matter as much as bugs in the parser.</li>
+<li><strong>Discovery methods.</strong> Patch-diff and variant hunting on security releases (<code>/patch-diff</code>, <code>/variants</code>); differential parsing of one corpus through every parser of a format (the parser-differential skill); grammar- and structure-aware fuzzing with sanitizers aimed at the exact entry the map says is reachable (<code>/fuzz</code>); reachability-first reverse engineering from the S1/S2 entries to the first complex parser (<code>/reverse</code>); admission-logic review; lifetime and concurrency review in asynchronous components; build-your-own harness around an extracted decoder (<code>/lab</code>). File each idea as a theory with its pipeline path.</li>
+<li><strong>Own devices, own accounts only.</strong> Receiving-side tests use your own second device or account as the victim. Where delivery crosses a provider&#x27;s servers, use only accounts you control, minimal volume, nothing that could degrade the service. Never send exploit-bearing input to anyone else&#x27;s device or account. If reaching a bug needs real users or infrastructure beyond what the program authorizes, stop at the highest safe rung and document the gap.</li>
+<li><strong>State the rung, never a higher one.</strong> 0 crash or hang; 1 sanitizer- or debugger-confirmed memory-safety violation, attacker-influenced; 2 controlled corruption; 3 chosen-value primitive; 4 read/write primitive with a leak that defeats ASLR; 5 code execution in the compromised process; 6 sandbox escape or privilege escalation to the next boundary; 7 full chain end to end with a clean-room replay. If you stopped lower because the next rung would cross a scope or safety line, say so and state what the next rung needs.</li>
+<li><strong>Mitigations and chains.</strong> For each idea record which mitigation stands in the way (pointer authentication, hardened and type-isolated allocators, sandbox profiles and entitlements, code signing, kernel integrity, memory tagging, lockdown modes), what passing it would require, and the rung you can claim without it. Record PROVIDES and NEEDS for every bug and run <code>/chain-bugs</code>: renderer or decoder, then sandbox escape, then kernel or privileged service. A path bug plus a parser bug is a chain.</li>
+</ol>
+<h3 id="output">Output</h3>
+<p><code>.labyrinth/zero-click/&lt;target&gt;.md</code>:</p>
+<pre><code>TARGET: &lt;product&gt;  BUILDS: &lt;OS/app builds and devices you own&gt;  RULES: &lt;program page version, retrieved date&gt;
+| S1 entry | S2 admission (who counts as trusted) | S3 automatic stages | S4 parsers | S5 reach | No-click? |
+PRIORITY ENTRIES: &lt;with reason a-d&gt;
+THEORIES: &lt;ids per entry&gt;
+FOR EACH CONFIRMED BUG:
+  INTERACTION: zero-click | one-click | user-assisted, from &lt;stranger | contact | ...&gt;
+  RUNG: &lt;0-7&gt; with evidence   MITIGATIONS: &lt;present, passed or not&gt;   GAP TO NEXT RUNG: &lt;...&gt;
+  EVIDENCE: build, device, input hashes, delivery commands, crash log or symbolicated trace,
+            sanitizer output, minimal reproducer, pipeline path, clean-room replay on a fresh device/account</code></pre>
+<h3 id="hand-off">Hand-off</h3>
+<ul>
+<li>Confirmed bugs: <code>/crash-triage</code> for crashes, <code>/exploitability</code> and <code>/proof-level</code> for the rung, <code>/chain-bugs</code> for the path, then <code>/impact-check</code>, <code>/challenge</code> and <code>/report</code>. The report states the interaction grade and the attacker position precisely.</li>
+<li>Crash corpora, harnesses and unpatched details are sensitive: keep them in <code>.labyrinth/</code> and the lab, report only through the program&#x27;s channel, respect embargoes.</li>
+</ul>
+<h3 id="doctrine-2">Doctrine</h3>
+<p><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/09-zero-click.md</code> (Part A: A1 grading, A2 the pipeline S1 to S5, A3 hunt priority, A4 the ladder, A5 chains, A6 discovery methods, A7 own devices only; Part B: the WebKit/Apple worked example, B6 evidence for client-side findings; Part C: rails), <code>11-exploit-development.md</code> (§1 ladder, §3 mitigations, §0 boundary), <code>08-technique-library.md</code> (§3 parser-class doctrine, case F IPC trust), <code>14-offensive-methodology.md</code> (§5 reach, within authorization only), <code>03-bounty-hunting.md</code>.</p>
+</div>
+<nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/source-review/"><span>Previous</span><code>/source-review</code></a><a class="next" href="/skills/enumerate-first/"><span>Next</span><code>enumerate-first</code></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+</div>
+<footer class="site-footer">
+<p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>
+<p class="footer-links"><a href="https://github.com/Sean-McRae">GitHub</a><a href="mailto:contact@seanmcrae.com">Email</a><a href="/feed.xml">RSS</a><a href="/llms.txt">llms.txt</a><a href="/sitemap.md">Sitemap</a></p>
+</footer>
+<script src="/assets/js/theme.js"></script>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

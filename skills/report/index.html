@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/report · Labyrinth</title>
+<meta name="description" content="Raw finding in, 15-section report plus evidence bundle out, with the extra client-side evidence when the bug is zero-click.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0d0f12">
+<link rel="canonical" href="https://sean-mcrae.github.io/skills/report/">
+<link rel="icon" type="image/png" href="/assets/icon.png">
+<link rel="apple-touch-icon" href="/assets/icon.png">
+<link rel="alternate" type="application/rss+xml" title="Labyrinth changelog" href="/feed.xml">
+<meta property="og:title" content="/report">
+<meta property="og:description" content="Raw finding in, 15-section report plus evidence bundle out, with the extra client-side evidence when the bug is zero-click.">
+<meta property="og:image" content="https://sean-mcrae.github.io/assets/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sean-mcrae.github.io/skills/report/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}d.setAttribute("data-theme",t)}catch(e){d.setAttribute("data-theme","dark")}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+<div class="topbar-inner">
+<button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
+<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<div class="search js-only" role="search">
+<label class="visually-hidden" for="search-input">Search the docs</label>
+<input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
+<kbd class="search-key" aria-hidden="true">/</kbd>
+<ul id="search-results" class="search-results" role="listbox" aria-label="Search results" hidden></ul>
+</div>
+<button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch between dark and light mode"><svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg></button>
+</div>
+</header>
+<div class="layout has-toc">
+<nav id="sidebar" class="sidebar" aria-label="Documentation">
+<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<p class="nav-title">Guides</p><ul>
+<li><a href="/guides/install/">Install and first run</a></li>
+<li><a href="/guides/engagement/">Set up an engagement</a></li>
+<li><a href="/guides/first-report/">Your first report</a></li>
+<li><a href="/guides/screenshots/">Screenshots and redaction</a></li>
+<li><a href="/guides/hunting/">Hunting a target</a></li>
+<li><a href="/guides/research/">Research workflows</a></li>
+<li><a href="/guides/autopilot/">Running autopilot safely</a></li>
+<li><a href="/guides/settings/">Settings reference</a></li>
+<li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Skills</p>
+<details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
+<li><a href="/skills/setup/">/setup</a></li>
+<li><a href="/skills/next/">/next</a></li>
+<li><a href="/skills/doctrine/">doctrine</a></li>
+<li><a href="/skills/impact-discipline/">impact-discipline</a></li>
+<li><a href="/skills/target-profile/">target-profile</a></li>
+<li><a href="/skills/challenge/">/challenge</a></li>
+<li><a href="/skills/impact-check/">/impact-check</a></li>
+<li><a href="/skills/scope-gate/">scope-gate</a></li>
+<li><a href="/skills/handoff/">/handoff</a></li>
+<li><a href="/skills/untrusted-content/">untrusted-content</a></li>
+</ul></details>
+<details class="nav-group" open><summary>Report <span class="count">15</span></summary><ul>
+<li><a href="/skills/report/" aria-current="page">/report</a></li>
+<li><a href="/skills/screenshots/">/screenshots</a></li>
+<li><a href="/skills/evidence-log/">/evidence-log</a></li>
+<li><a href="/skills/root-cause/">/root-cause</a></li>
+<li><a href="/skills/proof-level/">/proof-level</a></li>
+<li><a href="/skills/severity/">/severity</a></li>
+<li><a href="/skills/summary/">/summary</a></li>
+<li><a href="/skills/detections/">/detections</a></li>
+<li><a href="/skills/retest/">/retest</a></li>
+<li><a href="/skills/dupe-check/">/dupe-check</a></li>
+<li><a href="/skills/submit/">/submit</a></li>
+<li><a href="/skills/polish/">/polish</a></li>
+<li><a href="/skills/final-check/">/final-check</a></li>
+<li><a href="/skills/redact/">redact</a></li>
+<li><a href="/skills/platform-format/">platform-format</a></li>
+</ul></details>
+<details class="nav-group"><summary>Hunt <span class="count">12</span></summary><ul>
+<li><a href="/skills/pick-program/">/pick-program</a></li>
+<li><a href="/skills/recon/">/recon</a></li>
+<li><a href="/skills/attack-ideas/">/attack-ideas</a></li>
+<li><a href="/skills/theories/">/theories</a></li>
+<li><a href="/skills/experiment/">/experiment</a></li>
+<li><a href="/skills/coverage/">/coverage</a></li>
+<li><a href="/skills/verify-controls/">/verify-controls</a></li>
+<li><a href="/skills/stuck/">/stuck</a></li>
+<li><a href="/skills/chain-bugs/">/chain-bugs</a></li>
+<li><a href="/skills/source-review/">/source-review</a></li>
+<li><a href="/skills/zero-click/">/zero-click</a></li>
+<li><a href="/skills/enumerate-first/">enumerate-first</a></li>
+</ul></details>
+<details class="nav-group"><summary>Research <span class="count">13</span></summary><ul>
+<li><a href="/skills/variants/">/variants</a></li>
+<li><a href="/skills/patch-diff/">/patch-diff</a></li>
+<li><a href="/skills/fuzz/">/fuzz</a></li>
+<li><a href="/skills/crash-triage/">/crash-triage</a></li>
+<li><a href="/skills/exploitability/">/exploitability</a></li>
+<li><a href="/skills/reverse/">/reverse</a></li>
+<li><a href="/skills/firmware/">/firmware</a></li>
+<li><a href="/skills/protocol/">/protocol</a></li>
+<li><a href="/skills/mobile/">/mobile</a></li>
+<li><a href="/skills/technique-card/">/technique-card</a></li>
+<li><a href="/skills/study/">/study</a></li>
+<li><a href="/skills/new-bug-class/">/new-bug-class</a></li>
+<li><a href="/skills/parser-differential/">parser-differential</a></li>
+</ul></details>
+<details class="nav-group"><summary>Autopilot <span class="count">4</span></summary><ul>
+<li><a href="/skills/autopilot/">/autopilot</a></li>
+<li><a href="/skills/stats/">/stats</a></li>
+<li><a href="/skills/benchmark/">/benchmark</a></li>
+<li><a href="/skills/lab/">/lab</a></li>
+</ul></details>
+<p class="nav-title">Reference</p><ul>
+<li><a href="/skills/">All skills</a></li>
+<li><a href="/plugins/">Plugins</a></li>
+<li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/guides/settings/">Settings</a></li>
+<li><a href="/changelog/">Changelog</a></li>
+</ul></nav>
+<main id="main" tabindex="-1">
+<p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-report/">Report</a></p>
+<h1><code>/report</code> <span class="badge badge-user">User</span></h1>
+<p class="lead">Raw finding in, 15-section report plus evidence bundle out, with the extra client-side evidence when the bug is zero-click.</p>
+<h2 id="when-to-use-it">When to use it</h2>
+<p>Use when a finding is IMPACT PROVEN and needs a submission-ready report, or when asked to write up, report or package a finding. Runs the whole pipeline: verdict and scope check, capture, redaction, clean-room replay, the 15-section report, QA and the bundle.</p>
+<h2 id="use-it">Use it</h2>
+<pre data-lang="text"><code class="language-text">/report &lt;finding id or folder&gt; [--platform hackerone|bugcrowd|vendor|cna|internal]</code></pre>
+<p>Typed in full it is <code>/labyrinth-report:report</code>; the short form works when no other plugin uses the same name.</p>
+<h2 id="install">Install</h2>
+<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+/plugin install labyrinth-core@labyrinth
+/plugin install labyrinth-report@labyrinth</code></pre>
+<p>Part of the <a href="/plugins/labyrinth-report/">Report</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+<h2 id="doctrine">Doctrine it encodes</h2>
+<ul><li><a href="/doctrine/#section-4">§4 Evidence standard</a>: Required structure, Reproduction standard</li><li><a href="/doctrine/#section-9">§9 Zero-click</a>: Evidence for client-side findings</li></ul>
+<h2 id="skill-file" class="skill-file-heading">The skill file</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-report/skills/report/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<div class="skill-body"><h2 id="report-from-proven-finding-to-submission-ready-bundle">/report: from proven finding to submission-ready bundle</h2>
+<p>Opposes: reports written from memory, evidence typed by hand, a PoC nobody replayed, and secrets in the attachments.</p>
+<p>Every request, response, command and screenshot in the report comes from a capture. You write only what a capture cannot know (summary, root cause, exposure, defenses, fix, limits). Scripts live in <code>${CLAUDE_PLUGIN_ROOT}/scripts</code>; the finding folder is <code>.labyrinth/findings/&lt;id&gt;/</code>.</p>
+<h3 id="steps">Steps</h3>
+<p><code>&lt;plan&gt;</code> is the plan the capture runs (default <code>&lt;finding&gt;/replay.json</code>) and <code>&lt;ev&gt;</code> its evidence folder (default <code>&lt;finding&gt;/evidence</code>). A finding with another plan, for example <code>replay-api.json</code> with <code>evidence-api/</code>, passes both to every command below: <code>--plan &lt;plan&gt;</code> and, where the command takes it, <code>--evidence &lt;ev&gt;</code>.</p>
+<ol>
+<li><strong>Verdict.</strong> Read <code>finding.json</code>. If <code>verdict</code> is not <code>IMPACT PROVEN</code>, stop: no report. Reply with the short note below and nothing else.</li>
+<li><strong>Scope.</strong> Read <code>.labyrinth/contract.json</code>. No contract: stop and send the user to /setup.
+<ul>
+<li>A web target&#x27;s host must be <code>DECLARED_IN_SCOPE</code> or a lab host.</li>
+<li>A local target (a file, a command-line tool, a package) has no host. It needs a scope entry of type package, executable, app or other that names it: <code>contract.py check &lt;path&gt;</code> must say <code>DECLARED_IN_SCOPE</code>. Otherwise ask the user to add one through /setup.</li>
+<li>Reading another account&#x27;s data is proven only with test accounts you control, listed in the contract&#x27;s <code>accounts</code> (alice reads bob&#x27;s note, both yours). Never read or change a real user&#x27;s data.</li>
+<li>Every script below checks scope again and refuses (exit 4 no contract, 5 out of scope) before it sends anything.</li>
+</ul></li>
+<li><strong>Replay plan.</strong> Make sure <code>&lt;plan&gt;</code> follows <code>${CLAUDE_PLUGIN_ROOT}/references/replay-plan.md</code>: setup, baseline, exploit and control steps; <code>variables</code> for every reader-specific value; every secret in <code>redact.secrets</code>; <code>cleanup</code> (and <code>cleanup_paths</code> for files a shell step writes); <code>fixed</code> if you know how the fixed build is selected; <code>source_root</code> if the sections cite code outside the project. For a browser plan, add an HTTP-only or shell version and point <code>poc_plan</code> at it.</li>
+<li><strong>Capture.</strong> Run /screenshots. If <code>&lt;ev&gt;</code> already holds a capture, the new one replaces it (capture.mjs deletes its own old files; any other file there stops it with exit 2: move that file out). Never mix files from two runs. It stops on any failed step. A failed exploit step means the claim is not proven today: stop and say so.</li>
+<li><strong>Redact, then verify.</strong> The same order as /screenshots: first <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/redact.py&quot; &lt;ev&gt; --plan &lt;plan&gt;</code> (the redact skill), because the step <code>.txt</code> files, HAR and trace keep cookies and tokens in clear until it runs. Then <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/verify-shots.py&quot; &lt;ev&gt; --plan &lt;plan&gt; --all-files</code> must pass; add <code>--ocr</code> when tesseract is installed. Its last line says what was checked.</li>
+<li><strong>PoC and clean-room replay.</strong>
+<ul>
+<li><code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/build-report.py&quot; &lt;finding&gt; --plan &lt;plan&gt; --evidence &lt;ev&gt; --poc-only</code> writes exactly two files: <code>poc.sh</code> and <code>bundle.json</code> (stage <code>poc-only</code>, listing only the files that exist so far; no report.md, submission.md or zip yet). It prints the replay commands ready to run: absolute paths, the real value of each plain variable (the one the capture ran with, else the plan&#x27;s example or target), secrets by name only. Run them as printed. A value printed as <code>&lt;...&gt;</code> is one neither the capture nor the plan records: fill it in.</li>
+<li>Plain variables go in with <code>--env NAME=VALUE</code>. Only when the plan has secret variables (<code>variables.NAME.secret</code>; the printed command has <code>--pass-env NAME</code>), the value must be in the environment first: <code>export NAME=...</code> from where the user keeps it. If a secret is unset, ask the user; never type it into the command, never guess. A variable poc.sh needs that is not passed stops the replay (exit 2) with what is missing.</li>
+<li>It must pass 3/3 (or the plan&#x27;s <code>replay</code> threshold). A flaky or failing replay means the report is not ready: fix the plan or the PoC; do not lower the threshold.</li>
+<li>If the fixed build is available, run the printed <code>--fixed</code> command too: it adds the plan&#x27;s <code>fixed.env</code> (for the CLI lab, <code>FIXED=1</code> on the same file) or points TARGET at <code>fixed.target</code>, and writes <code>replay-result-fixed.json</code>. Expect every run to exit 1; replay.py then says the fixed build did not reproduce (the expected result) and exits 1.</li>
+</ul></li>
+<li><strong>Write.</strong> Fill <code>sections/</code> (see <code>${CLAUDE_PLUGIN_ROOT}/references/report-template.md</code>): /summary, /root-cause, /severity (exposure and CVSS), /detections (defenses), /dupe-check (prior art), plus <code>remediation.md</code> and <code>limitations.md</code>. If a section is already filled, check it against the source (every file:line, every quoted line of code, every claim against the evidence) and rewrite only what is wrong. Every claim in <code>finding.json</code> points at a step, an evidence file or a source line, never at a file the reader does not get (raw notes, the unredacted plan). Then <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/build-report.py&quot; &lt;finding&gt; --plan &lt;plan&gt; --evidence &lt;ev&gt; [--platform P]</code>. It writes report.md (15 sections), poc.sh, submission.md, replay.shared.json, <code>&lt;ev&gt;.zip</code> and bundle.json (stage <code>full</code>, <code>built_at</code> stamped on every build), and draws the two diagrams from passed steps only.</li>
+<li><strong>QA.</strong> /final-check: <code>check-report.py &lt;finding&gt; --plan &lt;plan&gt; --evidence &lt;ev&gt; --qa</code> must check every box. It then says OPEN (exit 3) until a PASS read of the current report.md is in qa.md. Start the triager agent as a subagent with the Agent tool, giving it only the finding folder&#x27;s absolute path (it finds the project root, the plan and evidence from bundle.json, and the plugin from <code>${CLAUDE_PLUGIN_ROOT}</code> itself), and paste its answer under <code>## Triager</code> in qa.md in place of the placeholder, keeping the <code>report.md sha256:</code> line; rerun check-report, which keeps that section and says READY (exit 0) only for PASS. If no subagent can be started, do the read yourself and begin the section with <code>Not a cold read: &lt;reason&gt;</code>; it still needs PASS, and stays visible as a NOTE. Fix every BLOCK and every gap, or downgrade the claim; each rebuild needs a new triager read. /polish for wording.</li>
+<li><strong>Bundle.</strong> The platform-format skill gives the submission shape. For a PDF: <code>node &quot;${CLAUDE_PLUGIN_ROOT}/scripts/render-pdf.mjs&quot; &lt;finding&gt;/report.md</code>. Exit 3: no browser; say so and ship report.md. Exit 6: an npm package is missing; ask the user before running setup.sh, or ship report.md. The files to attach are submission.md&#x27;s Attachments list (bundle.json <code>attach</code>): <code>report.md</code> (and <code>report.pdf</code> when render-pdf.mjs wrote one), <code>poc.sh</code>, <code>&lt;ev&gt;.zip</code>, <code>replay.shared.json</code>, <code>replay-result.json</code>, <code>replay-result-fixed.json</code> (when the fixed build was replayed) and <code>retest.md</code> (after a retest). A PDF rendered after the build is not in submission.md&#x27;s list until the next build; add it yourself when you hand over.</li>
+<li><strong>Hand off to /submit.</strong> It prepares; the user sends.</li>
+</ol>
+<h3 id="exit-codes">Exit codes</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Script</th><th>Codes</th></tr></thead>
+<tbody>
+<tr><td><code>poc.sh</code></td><td>0 the exploit reproduced; 1 the exploit step failed while setup, baseline and controls held (what a fixed build looks like); 2 inconclusive: a variable is not set (or a path variable is not absolute), or a setup, baseline or control step failed</td></tr>
+<tr><td><code>replay.py</code></td><td>0 every run reproduced; 1 at least one did not. With <code>--fixed</code>: 1 every run exited 1, the fixed build did not reproduce (the expected result); 0 a run reproduced on the fixed build; 3 inconclusive. Either way 2 bad input or a missing variable, 4 no contract, 5 out of scope</td></tr>
+<tr><td><code>retest.py</code></td><td>0 FIXED (every run exited 1); 1 NOT FIXED (a run exited 0); 3 INCONCLUSIVE (anything else); 2 bad input or a missing variable; 4 no contract; 5 out of scope</td></tr>
+<tr><td><code>check-report.py</code></td><td>0 READY; 1 NOT READY; 3 OPEN (triager read missing, stale or not PASS); 2 bad input</td></tr>
+</tbody>
+</table></div>
+<h3 id="files">Files</h3>
+<ul>
+<li>Reads: <code>finding.json</code>, <code>&lt;plan&gt;</code>, <code>.labyrinth/contract.json</code>, <code>&lt;ev&gt;/</code>, <code>sections/*.md</code>.</li>
+<li>Writes: <code>&lt;ev&gt;/</code> (capture, redaction), <code>poc.sh</code>, <code>replay-result.json</code>, <code>replay-result-fixed.json</code>, <code>report.md</code>, <code>submission.md</code>, <code>replay.shared.json</code>, <code>&lt;ev&gt;.zip</code>, <code>bundle.json</code>, <code>qa.md</code>, <code>report.pdf</code>; originals of redacted files in <code>.labyrinth/blobs/</code>.</li>
+</ul>
+<h3 id="output">Output</h3>
+<p>For a report: the path of each bundle file, the replay result (<code>3/3 runs passed</code>), check-report&#x27;s verdict, the triager&#x27;s first line, and what is left for the user (review, then /submit).</p>
+<p>For anything below IMPACT PROVEN, a short note only:</p>
+<pre data-lang="text"><code class="language-text">VERDICT: &lt;LEAD | DEFECT, NO IMPACT | IMPACT IMPLIED&gt;
+WHAT IS SHOWN: &lt;one line, with the evidence pointer&gt;
+WHAT WOULD PROVE IT:
+  1. &lt;the experiment, and the artifact it would produce&gt;
+  2. ...
+NEXT RUNG: &lt;the one next step and its cost&gt;</code></pre>
+<h3 id="doctrine-enforced">Doctrine enforced</h3>
+<ul>
+<li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/04-evidence-standard.md</code>: Required structure, Reproduction standard (raw HTTP and curl, exact responses, SETUP and CLEANUP, determinism, controls).</li>
+<li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/09-zero-click.md</code>: Evidence for client-side findings (browser captures, what the victim sees).</li>
+</ul>
+</div>
+<nav class="pager" aria-label="More skills in this plugin"><a class="next" href="/skills/screenshots/"><span>Next</span><code>/screenshots</code></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+</div>
+<footer class="site-footer">
+<p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>
+<p class="footer-links"><a href="https://github.com/Sean-McRae">GitHub</a><a href="mailto:contact@seanmcrae.com">Email</a><a href="/feed.xml">RSS</a><a href="/llms.txt">llms.txt</a><a href="/sitemap.md">Sitemap</a></p>
+</footer>
+<script src="/assets/js/theme.js"></script>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

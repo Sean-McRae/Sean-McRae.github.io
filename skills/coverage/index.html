@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/coverage · Labyrinth</title>
+<meta name="description" content="The asset x surface x class matrix with quotas, class spread and dedup; checks A to D show what was never looked at.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0d0f12">
+<link rel="canonical" href="https://sean-mcrae.github.io/skills/coverage/">
+<link rel="icon" type="image/png" href="/assets/icon.png">
+<link rel="apple-touch-icon" href="/assets/icon.png">
+<link rel="alternate" type="application/rss+xml" title="Labyrinth changelog" href="/feed.xml">
+<meta property="og:title" content="/coverage">
+<meta property="og:description" content="The asset x surface x class matrix with quotas, class spread and dedup; checks A to D show what was never looked at.">
+<meta property="og:image" content="https://sean-mcrae.github.io/assets/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sean-mcrae.github.io/skills/coverage/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}d.setAttribute("data-theme",t)}catch(e){d.setAttribute("data-theme","dark")}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+<div class="topbar-inner">
+<button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
+<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<div class="search js-only" role="search">
+<label class="visually-hidden" for="search-input">Search the docs</label>
+<input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
+<kbd class="search-key" aria-hidden="true">/</kbd>
+<ul id="search-results" class="search-results" role="listbox" aria-label="Search results" hidden></ul>
+</div>
+<button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch between dark and light mode"><svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg></button>
+</div>
+</header>
+<div class="layout has-toc">
+<nav id="sidebar" class="sidebar" aria-label="Documentation">
+<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<p class="nav-title">Guides</p><ul>
+<li><a href="/guides/install/">Install and first run</a></li>
+<li><a href="/guides/engagement/">Set up an engagement</a></li>
+<li><a href="/guides/first-report/">Your first report</a></li>
+<li><a href="/guides/screenshots/">Screenshots and redaction</a></li>
+<li><a href="/guides/hunting/">Hunting a target</a></li>
+<li><a href="/guides/research/">Research workflows</a></li>
+<li><a href="/guides/autopilot/">Running autopilot safely</a></li>
+<li><a href="/guides/settings/">Settings reference</a></li>
+<li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Skills</p>
+<details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
+<li><a href="/skills/setup/">/setup</a></li>
+<li><a href="/skills/next/">/next</a></li>
+<li><a href="/skills/doctrine/">doctrine</a></li>
+<li><a href="/skills/impact-discipline/">impact-discipline</a></li>
+<li><a href="/skills/target-profile/">target-profile</a></li>
+<li><a href="/skills/challenge/">/challenge</a></li>
+<li><a href="/skills/impact-check/">/impact-check</a></li>
+<li><a href="/skills/scope-gate/">scope-gate</a></li>
+<li><a href="/skills/handoff/">/handoff</a></li>
+<li><a href="/skills/untrusted-content/">untrusted-content</a></li>
+</ul></details>
+<details class="nav-group"><summary>Report <span class="count">15</span></summary><ul>
+<li><a href="/skills/report/">/report</a></li>
+<li><a href="/skills/screenshots/">/screenshots</a></li>
+<li><a href="/skills/evidence-log/">/evidence-log</a></li>
+<li><a href="/skills/root-cause/">/root-cause</a></li>
+<li><a href="/skills/proof-level/">/proof-level</a></li>
+<li><a href="/skills/severity/">/severity</a></li>
+<li><a href="/skills/summary/">/summary</a></li>
+<li><a href="/skills/detections/">/detections</a></li>
+<li><a href="/skills/retest/">/retest</a></li>
+<li><a href="/skills/dupe-check/">/dupe-check</a></li>
+<li><a href="/skills/submit/">/submit</a></li>
+<li><a href="/skills/polish/">/polish</a></li>
+<li><a href="/skills/final-check/">/final-check</a></li>
+<li><a href="/skills/redact/">redact</a></li>
+<li><a href="/skills/platform-format/">platform-format</a></li>
+</ul></details>
+<details class="nav-group" open><summary>Hunt <span class="count">12</span></summary><ul>
+<li><a href="/skills/pick-program/">/pick-program</a></li>
+<li><a href="/skills/recon/">/recon</a></li>
+<li><a href="/skills/attack-ideas/">/attack-ideas</a></li>
+<li><a href="/skills/theories/">/theories</a></li>
+<li><a href="/skills/experiment/">/experiment</a></li>
+<li><a href="/skills/coverage/" aria-current="page">/coverage</a></li>
+<li><a href="/skills/verify-controls/">/verify-controls</a></li>
+<li><a href="/skills/stuck/">/stuck</a></li>
+<li><a href="/skills/chain-bugs/">/chain-bugs</a></li>
+<li><a href="/skills/source-review/">/source-review</a></li>
+<li><a href="/skills/zero-click/">/zero-click</a></li>
+<li><a href="/skills/enumerate-first/">enumerate-first</a></li>
+</ul></details>
+<details class="nav-group"><summary>Research <span class="count">13</span></summary><ul>
+<li><a href="/skills/variants/">/variants</a></li>
+<li><a href="/skills/patch-diff/">/patch-diff</a></li>
+<li><a href="/skills/fuzz/">/fuzz</a></li>
+<li><a href="/skills/crash-triage/">/crash-triage</a></li>
+<li><a href="/skills/exploitability/">/exploitability</a></li>
+<li><a href="/skills/reverse/">/reverse</a></li>
+<li><a href="/skills/firmware/">/firmware</a></li>
+<li><a href="/skills/protocol/">/protocol</a></li>
+<li><a href="/skills/mobile/">/mobile</a></li>
+<li><a href="/skills/technique-card/">/technique-card</a></li>
+<li><a href="/skills/study/">/study</a></li>
+<li><a href="/skills/new-bug-class/">/new-bug-class</a></li>
+<li><a href="/skills/parser-differential/">parser-differential</a></li>
+</ul></details>
+<details class="nav-group"><summary>Autopilot <span class="count">4</span></summary><ul>
+<li><a href="/skills/autopilot/">/autopilot</a></li>
+<li><a href="/skills/stats/">/stats</a></li>
+<li><a href="/skills/benchmark/">/benchmark</a></li>
+<li><a href="/skills/lab/">/lab</a></li>
+</ul></details>
+<p class="nav-title">Reference</p><ul>
+<li><a href="/skills/">All skills</a></li>
+<li><a href="/plugins/">Plugins</a></li>
+<li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/guides/settings/">Settings</a></li>
+<li><a href="/changelog/">Changelog</a></li>
+</ul></nav>
+<main id="main" tabindex="-1">
+<p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-hunt/">Hunt</a></p>
+<h1><code>/coverage</code> <span class="badge badge-user">User</span></h1>
+<p class="lead">The asset x surface x class matrix with quotas, class spread and dedup; checks A to D show what was never looked at.</p>
+<h2 id="when-to-use-it">When to use it</h2>
+<p>Use when asked &quot;did we look everywhere?&quot;, at the start and end of every hunting cycle, after recon finds new assets or versions, after any confirmed finding, or before declaring a target worked. Keeps the ASSET x SURFACE x CLASS matrix, runs integrity checks A to D plus the quota, spread and sweep checks, and gives the done-enough verdict.</p>
+<h2 id="use-it">Use it</h2>
+<pre data-lang="text"><code class="language-text">/coverage [check | gaps | report | &lt;asset&gt;]</code></pre>
+<p>Typed in full it is <code>/labyrinth-hunt:coverage</code>; the short form works when no other plugin uses the same name.</p>
+<h2 id="install">Install</h2>
+<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+/plugin install labyrinth-core@labyrinth
+/plugin install labyrinth-hunt@labyrinth</code></pre>
+<p>Part of the <a href="/plugins/labyrinth-hunt/">Hunt</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+<h2 id="doctrine">Doctrine it encodes</h2>
+<ul><li><a href="/doctrine/#section-6">§6 Worst-day theory crafting</a>: Coverage, quantity and quality gates</li><li><a href="/doctrine/#section-15">§15 Coverage</a>: The coverage matrix, The matrix as a schema, Cadence and quotas, Diversity enforcement, Dedup and kill rules, What done enough means, Rails</li></ul>
+<h2 id="skill-file" class="skill-file-heading">The skill file</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-hunt/skills/coverage/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<div class="skill-body"><h2 id="coverage-empty-cells-fail-a-check-not-a-vibe">/coverage: empty cells fail a check, not a vibe</h2>
+<p>Opposes: &quot;I think we covered it&quot;, re-hunting the same favorite spot, and the SQLi-and-XSS reflex that starves every other class.</p>
+<h3 id="inputs-and-outputs">Inputs and outputs</h3>
+<ul>
+<li>Reads and writes: <code>.labyrinth/coverage.json</code> (through <code>scripts/coverage.py</code> only). This file is the matrix of record, also under autopilot; asm-db&#x27;s coverage tables are not synced with it and are used only when labyrinth-hunt is not installed.</li>
+<li>Reads: <code>.labyrinth/inventory.json</code> (assets, functions, endpoints), <code>.labyrinth/contract.json</code> (scope state, copied into each cell at fill), <code>.labyrinth/theories.json</code> (theory counts per cell are computed live from each theory&#x27;s asset, surface and class), the evidence ledger.</li>
+</ul>
+<h3 id="the-cell">The cell</h3>
+<p><code>(ASSET x SURFACE x CLASS)</code> with a status: UNTESTED, ENUMERATED, THEORIZED, TESTED-REFUTED, TESTED-CONFIRMED, BLOCKED (non-terminal, carries a reason), N/A (with justification), PARKED (with a note). Terminal: TESTED-REFUTED, TESTED-CONFIRMED, N/A, PARKED. The default class taxonomy is injection, authn, authz, memory-safety, deserialization, ssrf, race-toctou, logic, crypto-protocol, parser-differential; add classes per surface with <code>--class</code>, including any new class from <code>/new-bug-class</code>.</p>
+<h3 id="steps">Steps</h3>
+<ol>
+<li><strong>Set the bar once per target.</strong> <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/coverage.py&quot; config --hi-weight 4 --sla-days 7 --quota 10 --class-spread 3</code>. High weight means the target-profile fit (pre-auth, reachable, current, default config, high impact). The quota is the generation floor per surface (§6 sets it high); class spread is the minimum number of distinct classes before a surface counts as covered.</li>
+<li><strong>Fill.</strong> <code>coverage.py fill-from-inventory --weight &lt;profile score&gt;</code> turns every in-scope, lab and candidate asset&#x27;s functions and endpoints into cells. Add surfaces the crawl can&#x27;t see by hand: <code>coverage.py fill --asset &lt;host&gt; --surface &quot;&lt;function&gt;&quot; [--class ...] --weight W</code>. Candidate assets get cells too: coverage drives enumeration and theorizing freely, but testing only in scope.</li>
+<li><strong>Drive cells by evidence, never by assertion.</strong>
+<ul>
+<li>ENUMERATED: surface mapped, not theorized yet.</li>
+<li>THEORIZED: refused unless the cell has theories in the ledger and the surface meets the quota. Run <code>/attack-ideas</code> first.</li>
+<li>TESTED-REFUTED / TESTED-CONFIRMED: refused unless the asset is in scope or your lab. CONFIRMED needs <code>--evidence ledger:&lt;sha&gt;</code> (or <code>finding:&lt;id&gt;</code>), resolved against the ledger.</li>
+<li>N/A, BLOCKED, PARKED: refused without <code>--reason</code>. A cell with no safe test is BLOCKED, not forced.</li>
+</ul>
+<pre><code>coverage.py set --asset &lt;host&gt; --surface &quot;&lt;function&gt;&quot; --class authz TESTED-REFUTED
+coverage.py set --asset &lt;host&gt; --surface upload --class ssrf N/A --reason &quot;no URL fetch on this path; server never dereferences input&quot;</code></pre></li>
+<li><strong>Sweep every confirmed cell.</strong> A TESTED-CONFIRMED cell fires a variant sweep across sibling cells (<code>/variants</code>) before the cycle closes; then <code>coverage.py swept --asset ... --surface ... --class ... --evidence &lt;ref&gt;</code>.</li>
+<li><strong>Refresh on change.</strong> A new asset, version or endpoint from <code>/recon</code> (<code>inventory.py diff</code>) resets the relevant cells: <code>coverage.py refresh --asset &lt;host&gt; [--surface S]</code> puts them back to UNTESTED with raised weight. New surface is where fresh bugs live.</li>
+<li><strong>Run the checks.</strong> <code>coverage.py check</code> (exit 1 on any row). Every row is a defect in the hunt:
+<ul>
+<li>A: in-scope (or lab), high-weight cell still UNTESTED past its SLA window.</li>
+<li>B: N/A, BLOCKED or PARKED with no reason.</li>
+<li>C: TESTED-CONFIRMED with no evidence reference.</li>
+<li>D: THEORIZED with no theories in the ledger.</li>
+<li>Q: a surface claimed THEORIZED or TESTED-REFUTED with fewer theories than the quota.</li>
+<li>S: a surface claimed covered whose theories span fewer distinct classes than the spread minimum.</li>
+<li>V: a TESTED-CONFIRMED cell not yet variant-swept.</li>
+</ul></li>
+<li><strong>Work the queue.</strong> <code>coverage.py gaps</code> lists UNTESTED and BLOCKED cells, highest weight first. Alternate breadth passes (new cells: <code>/attack-ideas</code>) with depth passes (ladder confirmed leads: <code>/experiment</code>) on a fixed rhythm, not by whim. Spend testing effort narrowly on the top of the queue. Rotate generators: <code>theories.py stats</code> shows which sources A to N and which generators produced the theories behind each surface; force the cross-products nobody reached.</li>
+<li><strong>Report.</strong> <code>coverage.py report</code> gives weighted coverage and the done-enough verdict. <code>coverage.py matrix [--asset A]</code> shows the surface x class grid.</li>
+</ol>
+<h3 id="done-enough">Done enough</h3>
+<p>A target is responsibly worked when its surface is enumerated, every high-weight in-scope cell is in a terminal status with evidence or justification, checks A to D return nothing, confirmed cells have been variant-swept, and parked and blocked cells carry reasons and re-test conditions. That is a state you declare with evidence, not a feeling.</p>
+<h3 id="output">Output</h3>
+<pre><code>COVERAGE &lt;program&gt;  DATE: &lt;utc&gt;
+WEIGHTED: &lt;pct&gt; of in-scope weight terminal (&lt;n&gt;/&lt;n&gt; cells)
+CHECKS: A &lt;n&gt;  B &lt;n&gt;  C &lt;n&gt;  D &lt;n&gt;  Q &lt;n&gt;  S &lt;n&gt;  V &lt;n&gt;
+TOP GAPS: &lt;asset / surface / class / weight&gt;, top 10
+DONE ENOUGH: yes | no (&lt;what is still missing&gt;)</code></pre>
+<h3 id="hand-off">Hand-off</h3>
+<ul>
+<li>Gaps go to <code>/attack-ideas</code> (UNTESTED, under quota or spread) or <code>/experiment</code> (THEORIZED, highest EV first).</li>
+<li>BLOCKED cells: <code>/stuck</code> for the ones that matter; the scope questions go to the program.</li>
+<li>A confirmed cell&#x27;s finding goes to <code>/impact-check</code>, <code>/challenge</code>, then <code>/report</code>. The coverage report itself is internal: it maps unreported surface, so it never goes into a public report or a third-party service.</li>
+<li>Schedule the cycle (the autopilot plugin, or by hand) so the matrix is revisited across sessions.</li>
+</ul>
+<h3 id="doctrine-2">Doctrine</h3>
+<p><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/15-coverage.md</code> (all of it: the matrix, the schema and checks A to D, quotas and triggers, diversity, dedup and kill rules, done enough, rails), <code>14-offensive-methodology.md</code> (§1 record everything, §6 the rhythm), <code>06-worst-day.md</code> (the generation floors behind the quota), <code>10-asm.md</code> (the inventory the cells come from), <code>18-measurement.md</code> (§4 effort allocation).</p>
+</div>
+<nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/experiment/"><span>Previous</span><code>/experiment</code></a><a class="next" href="/skills/verify-controls/"><span>Next</span><code>/verify-controls</code></a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+</div>
+<footer class="site-footer">
+<p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>
+<p class="footer-links"><a href="https://github.com/Sean-McRae">GitHub</a><a href="mailto:contact@seanmcrae.com">Email</a><a href="/feed.xml">RSS</a><a href="/llms.txt">llms.txt</a><a href="/sitemap.md">Sitemap</a></p>
+</footer>
+<script src="/assets/js/theme.js"></script>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>
