@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,21 +135,185 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-hunt/">Hunt</a></p>
 <h1><code>/verify-controls</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">Enforcement per route and what catches a failed control, with checks E to H.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when a target has security controls worth testing (WAF, authn, authz, validation, sandbox, rate limits, egress), when a control &quot;blocks&quot; you, or before claiming a defense holds. Asks two questions of every control, is it enforced on every route and what catches it if it fails, and records the answers in a matrix whose weak cells fail checks E to H.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/verify-controls [control name or asset]</code></pre>
-<p>Typed in full it is <code>/labyrinth-hunt:verify-controls</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/verify-controls [control name or asset]</code></pre><p>Typed in full it is <code>/labyrinth-hunt:verify-controls</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-hunt@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-hunt/">Hunt</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-hunt@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-hunt/">Hunt</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/verify-controls</code> asks two questions of every security control on a target. <strong>Q1: is it enforced everywhere it must be?</strong> One row per route the control has to cover, marked ENFORCED, MISSING or PARTIAL only with captured evidence. <strong>Q2: if it fails, what catches it?</strong> One row per assumed failure mode (bypassed, disabled, misconfigured, logic-error), saying whether the independent layer behind it HOLDS, FAILS, or that there is NONE.</p>
+<p>The answers live in <code>.labyrinth/controls.json</code>, and <code>controls.py check</code> turns weak cells into failing rows: routes MISSING or UNKNOWN (E), preventive controls with nothing behind them (F), failure analyses not done or collapsing (G), and detect-only controls described as prevention (H). It exists because the classic failure is not a weak control but the one route where it was never wired in, and because &quot;defense in depth&quot; is often one layer with a diagram around it.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Run it when a target has controls worth testing (WAF, authn, authz, validation, sandbox, rate limits, egress), when a control blocks you, or before you claim a defense holds.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>&quot;Does this check run on every route, and what&#x27;s behind it?&quot;</td><td><strong>/verify-controls</strong></td></tr>
+<tr><td>A control keeps blocking your payloads</td><td><a href="/skills/stuck/">/stuck</a> step 3 (read, don&#x27;t spray), then here</td></tr>
+<tr><td>You want every asset, surface and class covered, not one control</td><td><a href="/skills/coverage/">/coverage</a></td></tr>
+<tr><td>A route is MISSING and you need to confirm it</td><td><a href="/skills/experiment/">/experiment</a>, then <a href="/skills/impact-check/">/impact-check</a></td></tr>
+<tr><td>You&#x27;d have to disable a control on shared or production infrastructure to test Q2</td><td>Not this. Reason it through and record <code>--analyzed</code>; simulate failures only on your own instance</td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A contract from <a href="/skills/setup/">/setup</a>. Verifying a route needs the control&#x27;s asset to be in scope or your lab.</li>
+<li>Controls registered by <a href="/skills/attack-ideas/">/attack-ideas</a> (step 2), or add them here.</li>
+<li>An inventory with the asset&#x27;s endpoints (<a href="/skills/recon/">/recon</a>), if you want <code>routes-from-inventory</code>.</li>
+<li>Evidence in the ledger for every verdict (core&#x27;s evidence logger records each command while a contract exists).</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Enumerate controls and layers.</strong> One row per control in its layer: perimeter, identity, authz, input, isolation, data, egress, monitoring. Record what it defends, and the independent layer behind it with <code>behind</code> (cycles are refused). Detect-only controls get <code>--detects</code>.</li>
+<li><strong>List the routes it must cover.</strong> <code>routes-from-inventory</code> adds every endpoint of the asset; <code>route</code> adds functions, IPC handlers or parser entries by hand. Rows start UNKNOWN. A route the control does not cover by design (sign-in for an owner check) is marked <code>set-na</code> with a reason; a row added by mistake is removed with <code>unroute</code> while it is still UNKNOWN.</li>
+<li><strong>Verify Q1 per route:</strong> every verb, version, alias, parameter and legacy path. <code>verify</code> needs <code>--evidence</code>. MISSING on an in-scope, reachable route is a finding candidate: prove it with a benign read of your own second account&#x27;s object.</li>
+<li><strong>Verify Q2 per control.</strong> Where you can safely simulate the failure on your own instance, demonstrate it with <code>--evidence</code>. Where you can&#x27;t, reason it through and record <code>--analyzed</code>: that row is analysis, never IMPACT PROVEN. FAILS needs <code>--impact</code>. NONE is refused when a layer behind is recorded.</li>
+<li><strong>Stress the usual suspects:</strong> direct origin access past the WAF, the forgotten admin verb, the API version without the check, validation at the edge but not the sink, rate limits reset by rotating identity, every outbound-fetch feature.</li>
+<li><strong>Sweep siblings</strong> with <a href="/skills/variants/">/variants</a>: missing checks travel in families.</li>
+<li><strong>Run the checks</strong> E to H; <code>check</code> exits 1 on any row.</li>
+<li><strong>Record into coverage:</strong> each verified route becomes a cell outcome with <code>coverage.py set</code>.</li>
+</ol>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/verify-controls
+/verify-controls authz:object-level
+/verify-controls api.example.com</code></pre>
+<p>The script:</p>
+<pre data-lang="bash"><code class="language-bash">K=&quot;${CLAUDE_PLUGIN_ROOT}/scripts/controls.py&quot;
+python3 &quot;$K&quot; add NAME --asset A --layer L --defends TEXT [--detects] [--behind OTHER]
+python3 &quot;$K&quot; behind NAME OTHER|none
+python3 &quot;$K&quot; route NAME ROUTE [ROUTE ...]
+python3 &quot;$K&quot; routes-from-inventory NAME
+python3 &quot;$K&quot; verify NAME ROUTE ENFORCED|MISSING|PARTIAL --evidence REF
+python3 &quot;$K&quot; set-na NAME ROUTE --reason TEXT          # the control does not apply on this route
+python3 &quot;$K&quot; unroute NAME ROUTE                       # drop an UNKNOWN row added by mistake
+python3 &quot;$K&quot; failure NAME bypassed|disabled|misconfigured|logic-error HOLDS|FAILS|NONE|UNKNOWN [--evidence REF | --analyzed] [--impact TEXT]
+python3 &quot;$K&quot; check [--only EFGH]
+python3 &quot;$K&quot; matrix [--asset A]
+python3 &quot;$K&quot; list</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Check</th><th>Fails when</th></tr></thead>
+<tbody>
+<tr><td>E</td><td>A route row is MISSING or UNKNOWN (an N/A row with its reason passes)</td></tr>
+<tr><td>F</td><td>A preventive control has no independent layer behind it</td></tr>
+<tr><td>G</td><td>A control has no failure analysis, or one says UNKNOWN, NONE or FAILS</td></tr>
+<tr><td>H</td><td>A detect-only control&#x27;s <code>--defends</code> text says it prevents</td></tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Exit code</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Done; for <code>check</code>, all four checks clean</td></tr>
+<tr><td>1</td><td><code>check</code> found rows, or <code>refused:</code> (unknown control or route, evidence not in the ledger, <code>set-na</code> on a route verified MISSING or PARTIAL, <code>unroute</code> on a row that is not UNKNOWN, an out-of-scope asset for <code>verify</code> or demonstrated <code>failure</code>, FAILS without <code>--impact</code>, NONE with a layer behind, a cycle in <code>behind</code>)</td></tr>
+<tr><td>2</td><td>Bad arguments, including <code>verify</code> without <code>--evidence</code> and <code>set-na</code> without <code>--reason</code></td></tr>
+</tbody>
+</table></div>
+<h2 id="example">Example</h2>
+<p>The notes lab on port 4310. <a href="/skills/attack-ideas/">/attack-ideas</a> registered the owner check: <code>authz:note-owner</code> on <code>127.0.0.1</code>, layer authz, defends &quot;stop one user reading another user&#x27;s notes&quot;. <a href="/skills/experiment/">/experiment</a> E-001 captured alice reading bob&#x27;s note (<code>ledger:41399d67f09a</code>).</p>
+<p>You type:</p>
+<pre data-lang="text"><code class="language-text">/verify-controls authz:note-owner</code></pre>
+<p>Claude lists the routes from the inventory and verifies them one by one. A verdict without evidence doesn&#x27;t parse:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/controls.py routes-from-inventory authz:note-owner
+6 route(s) from the inventory added to authz:note-owner
+Routes this control does not cover (sign-in, sign-up, public pages): controls.py set-na authz:note-owner &quot;&lt;route&gt;&quot; --reason &quot;&lt;why&gt;&quot;
+$ python3 plugins/labyrinth-hunt/scripts/controls.py verify authz:note-owner &quot;GET /api/notes/{id}&quot; MISSING
+usage: controls.py verify [-h] --evidence EVIDENCE name route state
+controls.py verify: error: the following arguments are required: --evidence
+$ python3 plugins/labyrinth-hunt/scripts/controls.py verify authz:note-owner &quot;GET /api/notes/{id}&quot; MISSING --evidence ledger:41399d67f09a
+authz:note-owner on GET /api/notes/{id}: MISSING
+MISSING on an in-scope route is a finding. Prove it with a benign read of your own second account&#x27;s object, then sweep sibling routes (/variants).</code></pre>
+<p>The HTML route and the list page, each with its own capture:</p>
+<pre data-lang="text"><code class="language-text">$ curl -s -b .labyrinth/tmp/alice.jar http://127.0.0.1:4310/view/102 | grep -o &#x27;owner: [a-z]*&#x27;
+owner: bob
+$ python3 plugins/labyrinth-hunt/scripts/controls.py verify authz:note-owner &quot;GET /view/{id}&quot; MISSING --evidence ledger:1e196fe98628
+authz:note-owner on GET /view/{id}: MISSING
+...
+$ curl -s -b .labyrinth/tmp/alice.jar http://127.0.0.1:4310/notes | grep -o &#x27;data-id=&quot;[0-9]*&quot;&#x27;
+data-id=&quot;101&quot;
+data-id=&quot;103&quot;
+$ python3 plugins/labyrinth-hunt/scripts/controls.py verify authz:note-owner &quot;GET /notes&quot; ENFORCED --evidence ledger:f5ef01399245
+authz:note-owner on GET /notes: ENFORCED</code></pre>
+<p>The two sign-in routes came in with <code>routes-from-inventory</code>, but there is no note object on them, so the owner check doesn&#x27;t apply. A route already verified MISSING can&#x27;t be waved away the same way:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/controls.py set-na authz:note-owner &quot;GET /login&quot; --reason &quot;sign-in form: no note object on this route&quot;
+authz:note-owner on GET /login: N/A (sign-in form: no note object on this route)
+$ python3 plugins/labyrinth-hunt/scripts/controls.py set-na authz:note-owner &quot;POST /login&quot; --reason &quot;sign-in form: no note object on this route&quot;
+authz:note-owner on POST /login: N/A (sign-in form: no note object on this route)
+$ python3 plugins/labyrinth-hunt/scripts/controls.py set-na authz:note-owner &quot;GET /view/{id}&quot; --reason x
+refused: authz:note-owner on GET /view/{id} was verified MISSING: that is a finding candidate, not N/A. If the check was wrong, verify it again with new evidence first</code></pre>
+<p>Q2: if the owner check is bypassed, nothing else in the app stands behind it (no data-layer check, no monitoring). FAILS would need an impact; NONE records that there is no next layer:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/controls.py failure authz:note-owner bypassed FAILS --analyzed
+refused: FAILS needs --impact: what a single bypass of this control reaches
+$ python3 plugins/labyrinth-hunt/scripts/controls.py failure authz:note-owner bypassed NONE
+authz:note-owner if bypassed: next layer NONE
+$ python3 plugins/labyrinth-hunt/scripts/controls.py check
+E routes where a required control is MISSING or UNKNOWN: 3 FAIL
+    authz:note-owner on GET /account: UNKNOWN (not verified yet)
+    authz:note-owner on GET /api/notes/{id}: MISSING (finding candidate: prove it on your own second account)
+    authz:note-owner on GET /view/{id}: MISSING (finding candidate: prove it on your own second account)
+F preventive controls with nothing behind them (load-bearing alone): 1 FAIL
+    authz:note-owner (authz, 127.0.0.1): nothing independent behind it; if it fails, &quot;stop one user reading another user&#x27;s notes&quot; has no second line
+G assumed-failure analyses not done, or the next layer does not hold: 1 FAIL
+    authz:note-owner if bypassed: NONE (no layer behind it)
+H detect-only controls described as prevention: ok
+$ python3 plugins/labyrinth-hunt/scripts/controls.py matrix
+authz:note-owner  [authz, prevents]  127.0.0.1  behind: NONE
+    UNKNOWN   GET /account
+    MISSING   GET /api/notes/{id}  ledger:41399d67f09a199ca935f18cf16397c0d6b42b36ee578cc3a7b4027e96794315
+    N/A       GET /login  (sign-in form: no note object on this route)
+    ENFORCED  GET /notes  ledger:f5ef013992456ecf602abb9b2e3c053ff05abebfe3f2759d6bcee5b0de38a076
+    MISSING   GET /view/{id}  ledger:1e196fe98628c7731c38a7278bf495511e6f3a4cd9c9ad4a4e17d20a71e9a91e
+    N/A       POST /login  (sign-in form: no note object on this route)
+    if bypassed      next layer NONE  (analysis)</code></pre>
+<p><em>Abridged illustration of Claude&#x27;s summary:</em></p>
+<pre data-lang="markdown"><code class="language-markdown">CONTROLS 127.0.0.1  DATE: 2026-12-14
+| Control | Layer | Routes enforced / missing / partial / unknown | Behind it | Q2 result |
+| authz:note-owner | authz | 1 / 2 / 0 / 1 (2 N/A) | none | bypassed: NONE (analysis) |
+CHECKS: E 3  F 1  G 1  H 0
+FINDINGS: MISSING on GET /api/notes/{id} (ledger:41399d67f09a) and GET /view/{id} (ledger:1e196fe98628)
+ANALYSIS ONLY: the owner check is load-bearing alone; nothing behind it
+NOT APPLICABLE: GET /login, POST /login (set-na: no note object on these routes)</code></pre>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>.labyrinth/controls.json</code></td><td>Every control: name, asset, layer, what it defends, prevents or detects, the layer behind it, one row per route (enforced state, evidence or N/A reason, time) and one row per failure mode (next layer result, impact, evidence, whether demonstrated)</td></tr>
+</tbody>
+</table></div>
+<p>The control map shows defensive gaps: it stays in <code>.labyrinth/</code>, never in a public report or a third-party service.</p>
+<h2 id="common-questions">Common questions</h2>
+<p><strong><code>routes-from-inventory</code> added routes the control doesn&#x27;t apply to.</strong>
+It adds every endpoint of the asset. Mark each route the control does not cover with <code>controls.py set-na NAME &quot;ROUTE&quot; --reason &quot;why&quot;</code>: check E then passes it and <code>matrix</code> shows the reason. set-na is refused on a route already verified MISSING or PARTIAL, which is a finding candidate. A row added by mistake (a typo) goes with <code>controls.py unroute NAME &quot;ROUTE&quot;</code>, which only removes an UNKNOWN row. For a control that covers only a few routes, you can also list them by hand with <code>controls.py route NAME &quot;GET /a&quot; &quot;GET /b&quot;</code>.</p>
+<p><strong>What evidence does <code>verify</code> want?</strong>
+A <code>ledger:</code> or <code>blob:</code> reference (12 or more hex characters) that exists in <code>.labyrinth/ledger.jsonl</code> or <code>.labyrinth/blobs/</code>. A made-up hash is refused with &quot;Evidence is captured, never reconstructed&quot;.</p>
+<p><strong>When do I use <code>--analyzed</code> instead of <code>--evidence</code>?</strong>
+When you can&#x27;t safely simulate the failure on your own instance. The row is then labelled analysis in <code>matrix</code> and <code>check</code>, and never counts as IMPACT PROVEN. Never disable or degrade a control on shared or production infrastructure to get evidence.</p>
+<p><strong>Why does F fail when I recorded the failure analysis?</strong>
+F is about structure: a preventive control with no <code>behind</code> layer is load-bearing alone, whatever the analysis says. Record the independent layer with <code>controls.py behind NAME OTHER</code> if one exists; if none does, that is a fact worth reporting.</p>
+<p><strong>What is H for?</strong>
+A monitoring or alerting control marked <code>--detects</code> whose <code>--defends</code> text says &quot;prevent&quot;. A control that only detects does not prevent, so the claim is flagged.</p>
+<p><strong>A route is MISSING. Is that the finding?</strong>
+It is a finding candidate. It becomes a theory to confirm (<a href="/skills/theories/">/theories</a>, <a href="/skills/experiment/">/experiment</a>), then goes through <a href="/skills/challenge/">/challenge</a>, <a href="/skills/impact-check/">/impact-check</a> and <a href="/skills/report/">/report</a>, naming the control that failed and the layer behind it.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li>Every control in <code>controls.py list</code> has its routes, none sits at UNKNOWN for long, and every N/A row carries its reason.</li>
+<li>Every ENFORCED or MISSING row in <code>matrix</code> carries a ledger reference.</li>
+<li>Every control has at least one failure-mode row, and analysis rows are labelled <code>(analysis)</code>.</li>
+<li><code>controls.py check</code> exits 1 while any route is MISSING or a preventive control stands alone.</li>
+<li>Verified routes show up as coverage cell outcomes in <a href="/skills/coverage/">/coverage</a>.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/attack-ideas/">/attack-ideas</a> (registers controls) → <strong>/verify-controls</strong> → <a href="/skills/experiment/">/experiment</a> → <a href="/skills/coverage/">/coverage</a></p>
+<p>It works from the controls table in the app model and feeds both the theory ledger (MISSING routes) and the coverage matrix (verified routes).</p>
+<p>Related:</p>
+<ul>
+<li><a href="/guides/hunting/">Hunting a target</a></li>
+<li><a href="/skills/variants/">/variants</a></li>
+<li><a href="/skills/stuck/">/stuck</a></li>
+<li><a href="/doctrine/#section-17">§17 Control verification</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-4">§4 Evidence standard</a>: Defenses and mitigations</li><li><a href="/doctrine/#section-6">§6 Worst-day theory crafting</a>: Generator 2: control failure modes, Generator 4: defense in depth</li><li><a href="/doctrine/#section-17">§17 Control verification</a>: Two questions for every control, Enumerate the controls and layers, The control-verification matrix, The procedure, Stress-testing specific layers, Rails</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-hunt/skills/verify-controls/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="verify-controls-a-control-is-only-as-strong-as-its-most-forgotten-route">/verify-controls: a control is only as strong as its most-forgotten route</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-hunt/skills/verify-controls/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="verify-controls-a-control-is-only-as-strong-as-its-most-forgotten-route">/verify-controls: a control is only as strong as its most-forgotten route</h2>
 <p>Opposes: crediting a control for existing, and &quot;defense in depth&quot; that is one layer with a diagram around it.</p>
 <h3 id="the-two-questions">The two questions</h3>
 <ul>
@@ -160,7 +333,7 @@
 controls.py add mon:anomaly --asset api.example.com --layer monitoring --defends &quot;detect bulk export&quot; --detects
 controls.py behind authz:object-level data:row-level-security     # the independent layer behind it, or: none</code></pre>
 Record what it defends, what it trusts, where it must run, and the independent layer behind it. Mark detect-only controls with <code>--detects</code>: a control that only detects does not prevent.</li>
-<li><strong>List the routes it must cover.</strong> <code>controls.py routes-from-inventory &lt;name&gt;</code> makes a row for every endpoint of the asset; add functions, IPC handlers or parser entries by hand with <code>controls.py route &lt;name&gt; &quot;&lt;route&gt;&quot; ...</code>. Rows start UNKNOWN.</li>
+<li><strong>List the routes it must cover.</strong> <code>controls.py routes-from-inventory &lt;name&gt;</code> makes a row for every endpoint of the asset; add functions, IPC handlers or parser entries by hand with <code>controls.py route &lt;name&gt; &quot;&lt;route&gt;&quot; ...</code>. Rows start UNKNOWN. A route the control does not cover by design (sign-in and sign-up for a session check, a public page) is marked <code>controls.py set-na &lt;name&gt; &quot;&lt;route&gt;&quot; --reason &quot;&lt;why&gt;&quot;</code>, so check E stops listing it; set-na is refused on a route verified MISSING or PARTIAL. A row added by mistake (a typo) is removed with <code>controls.py unroute &lt;name&gt; &quot;&lt;route&gt;&quot;</code>, which only removes an UNKNOWN row.</li>
 <li><strong>Verify Q1 per route.</strong> Test whether the control runs on THAT route: every verb, version, alias, parameter and legacy path, not one handler read once. Then <code>controls.py verify &lt;name&gt; &quot;&lt;route&gt;&quot; ENFORCED|MISSING|PARTIAL --evidence ledger:&lt;sha&gt;</code>. MISSING on an in-scope, reachable route is a finding: prove it with a benign demonstration on your own accounts (your second account&#x27;s object, never a real user&#x27;s).</li>
 <li><strong>Verify Q2 per control.</strong> For each failure mode (bypassed, disabled, misconfigured, logic-error), does the next layer hold?
 <ul>
@@ -178,7 +351,7 @@ Never disable or degrade a control on shared or production infrastructure.</li>
 <li>G: assumed-failure analyses not done (no row, or UNKNOWN), or where the chain collapses (NONE, FAILS).</li>
 <li>H: detect-only controls whose stated purpose is to prevent.</li>
 </ul></li>
-<li><strong>Record into coverage.</strong> Each verified route is a coverage cell outcome (<code>coverage.py set ... --class authz TESTED-REFUTED</code> or <code>TESTED-CONFIRMED --evidence &lt;ref&gt;</code>), so control work counts in &quot;did we look everywhere&quot;.</li>
+<li><strong>Record into coverage.</strong> Each verified route is a coverage cell outcome (<code>coverage.py set ... --class authz TESTED-CONFIRMED --evidence &lt;ref&gt;</code>, or <code>TESTED-REFUTED</code> once the surface meets the generation quota, which <code>coverage.py quota</code> shows), so control work counts in &quot;did we look everywhere&quot;.</li>
 </ol>
 <h3 id="output">Output</h3>
 <p><code>controls.py matrix [--asset A]</code> prints control x route and the layer chain. Summarize as:</p>
@@ -189,16 +362,16 @@ FINDINGS: &lt;MISSING routes proven, FAILS chains demonstrated, each with eviden
 ANALYSIS ONLY: &lt;load-bearing-alone controls reasoned, not demonstrated&gt;</code></pre>
 <h3 id="hand-off">Hand-off</h3>
 <ul>
-<li>A MISSING route or a demonstrated FAILS chain becomes a theory to confirm (<code>/theories</code>, <code>/experiment</code>), then <code>/impact-check</code>, <code>/challenge</code> and <code>/report</code>. Name the control that failed and the layer behind it in the report.</li>
+<li>A MISSING route or a demonstrated FAILS chain becomes a theory to confirm (<code>/theories</code>, <code>/experiment</code>), then <code>/challenge</code>, <code>/impact-check</code> and <code>/report</code>. Name the control that failed and the layer behind it in the report.</li>
 <li>A control that keeps holding goes into the post-mortem notes (<code>/theories</code> step 9): it is a strength, and it redirects theory generation.</li>
 <li>The control map shows defensive gaps: keep it in <code>.labyrinth/</code>, never in a public report or a third-party service.</li>
 </ul>
 <h3 id="doctrine-2">Doctrine</h3>
 <p><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/17-control-verification.md</code> (all of it: the two questions, layers, the matrix and checks E to H, the procedure, stress tests, rails), <code>06-worst-day.md</code> (Generator 2 failure modes, Generator 4 defense in depth), <code>08-technique-library.md</code> (cases D and F: control placement), <code>15-coverage.md</code> (§1 recording into the matrix), <code>04-evidence-standard.md</code>.</p>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/coverage/"><span>Previous</span><code>/coverage</code></a><a class="next" href="/skills/stuck/"><span>Next</span><code>/stuck</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

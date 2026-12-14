@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,25 +135,187 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-report/">Report</a></p>
 <h1><code>/final-check</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">The pre-ship checklist; blocks the report until every box is true.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use before any report leaves your hands, after /report builds it, and again after every fix. Runs the machine checklist and the triager&#x27;s cold read; ready or not ready, nothing in between.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/final-check &lt;finding folder&gt;</code></pre>
-<p>Typed in full it is <code>/labyrinth-report:final-check</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/final-check &lt;finding folder&gt;</code></pre><p>Typed in full it is <code>/labyrinth-report:final-check</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-report@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-report/">Report</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-report@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-report/">Report</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/final-check</code> is the gate between a built report and the outside world. It runs <code>check-report.py</code>, which checks 25 machine-checkable boxes (report.md built from the current sections, sections in order, labels, scope, <code>file:line</code> references, hashes, redaction, secrets, replay, controls, CVSS and more) and writes them into <code>qa.md</code>. Then a triager agent, started as a subagent with nothing but the finding folder&#x27;s path, reads the bundle cold and answers PASS, PASS-with-gaps or BLOCK.</p>
+<p>The result is one of three words. READY (exit 0) needs every box checked and a triager PASS of the current <code>report.md</code>. NOT READY (exit 1) means a box is unchecked. OPEN (exit 3) means every box is checked but the triager&#x27;s read is missing, stale or not PASS. There is no &quot;close enough&quot;: the skill exists so the gap a real triager would find is found by you first.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Run it after <a href="/skills/report/">/report</a> builds the bundle, and again after every fix and every rebuild. A rebuild changes <code>report.md</code>, so the triager&#x27;s read goes stale and has to be done again.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>The report is built and you want to know if it can go out</td><td><strong>/final-check</strong></td></tr>
+<tr><td>A box failed on the summary&#x27;s wording</td><td><a href="/skills/polish/">/polish</a>, rebuild, then <strong>/final-check</strong></td></tr>
+<tr><td>The prior art box failed</td><td><a href="/skills/dupe-check/">/dupe-check</a>, rebuild, then <strong>/final-check</strong></td></tr>
+<tr><td>You want a skeptic to question the claim before any report exists</td><td><a href="/skills/challenge/">/challenge</a></td></tr>
+<tr><td>It says READY and you want to send it</td><td><a href="/skills/submit/">/submit</a></td></tr>
+<tr><td>The finding is a LEAD or not yet built</td><td>Not this. <a href="/skills/impact-check/">/impact-check</a> first, then <a href="/skills/report/">/report</a></td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A finding folder built by <a href="/skills/report/">/report</a>: <code>report.md</code>, <code>submission.md</code>, <code>poc.sh</code>, <code>bundle.json</code>, the evidence folder and its zip.</li>
+<li>A clean-room replay of the current <code>poc.sh</code> (<code>replay-result.json</code>).</li>
+<li>The engagement contract at <code>.labyrinth/contract.json</code>.</li>
+<li>The ability to start a subagent for the triager&#x27;s read. Without one, Claude does the read itself and marks it as not a cold read.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Run the machine check.</strong> <code>check-report.py &lt;finding&gt; --qa</code> reads the plan and evidence folder from <code>bundle.json</code> (or <code>--plan</code> and <code>--evidence</code>) and checks every box in the final checklist. <code>--qa</code> writes the checklist into <code>qa.md</code> and, under <code>## Triager</code>, a placeholder plus a <code>report.md sha256: &lt;hex&gt;</code> line naming the exact report the triager must read.</li>
+<li><strong>Fix at the source.</strong> Each unchecked box is fixed where it comes from: <code>sections/</code>, <code>finding.json</code>, the plan or the evidence. Then the report is rebuilt. Claude never edits <code>report.md</code> to make a check pass. If a box cannot be fixed, the claim is downgraded instead.</li>
+<li><strong>Get the cold read.</strong> Once every box is checked, the last line says OPEN. Claude starts the triager agent as a subagent and gives it only the finding folder&#x27;s absolute path, not its own conclusions. The agent finds the project, plan, evidence and doctrine itself. Claude pastes its whole answer under <code>## Triager</code> in place of the placeholder, keeping the sha256 line, and reruns check-report.</li>
+<li><strong>No subagent?</strong> Claude does the read itself with the triager&#x27;s instructions and starts the section with <code>Not a cold read: &lt;why&gt;</code>. It counts only with PASS, and check-report keeps it visible as a NOTE that you must mention when you hand the report over.</li>
+<li><strong>Act on the verdict.</strong> PASS-with-gaps: fix each gap or write it into Limitations, rebuild, read again. BLOCK: do not submit; fix the blocking item or downgrade, rebuild, read again. Every rebuild makes the read stale (OPEN) until the triager reads the new report.</li>
+</ol>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/final-check &lt;finding folder&gt;</code></pre>
+<p>The script Claude runs:</p>
+<pre data-lang="bash"><code class="language-bash">python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/check-report.py&quot; &lt;finding&gt; --qa
+python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/check-report.py&quot; &lt;finding&gt; --plan &lt;finding&gt;/replay-api.json --evidence &lt;finding&gt;/evidence-api --qa</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Flag</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>--qa</code></td><td>Also write the checklist into <code>qa.md</code>, and the <code>## Triager</code> placeholder with the report&#x27;s sha256 when there is none. Keeps the triager&#x27;s section</td></tr>
+<tr><td><code>--plan PLAN</code></td><td>The replay plan (default: the one <code>bundle.json</code> names, else <code>replay.json</code>)</td></tr>
+<tr><td><code>--evidence DIR</code></td><td>The evidence folder (default: from <code>bundle.json</code>, else <code>evidence/</code>)</td></tr>
+<tr><td><code>--source-root DIR</code></td><td>Another folder where cited source files live (repeatable). The project and the plan&#x27;s <code>source_root</code> (relative to the plan&#x27;s folder, else the project) are always searched</td></tr>
+<tr><td><code>--mode strict|standard</code></td><td>Redaction strictness for the secret scan (default: the plugin setting, else strict)</td></tr>
+<tr><td><code>--json</code></td><td>Machine-readable result: <code>finding</code>, <code>folder</code>, <code>state</code>, <code>ready</code>, <code>boxes_checked</code>, <code>open</code>, <code>notes</code>, <code>triager</code>, <code>report_sha256</code>, <code>checks</code></td></tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Exit</th><th>Verdict</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>READY</td><td>Every box checked and a triager PASS of the current report.md</td></tr>
+<tr><td>1</td><td>NOT READY</td><td>At least one box is unchecked</td></tr>
+<tr><td>3</td><td>OPEN</td><td>Every box checked, but the triager&#x27;s read is missing, stale, not PASS, or does not name the report it read</td></tr>
+<tr><td>2</td><td>(none)</td><td>Bad input, for example no <code>finding.json</code> in the folder</td></tr>
+</tbody>
+</table></div>
+<p>CI and scripts can tell OPEN from READY by the exit code alone.</p>
+<h2 id="example">Example</h2>
+<p>The zip slip lab&#x27;s finding (<code>labs/zipslip-cli/finding</code>), built by <a href="/skills/report/">/report</a> into <code>.labyrinth/findings/unpack-zipslip</code>. Paths are relative to the repository root, which is the project folder in this run.</p>
+<p>First, a draft copy where a <code>[NEEDS: ...]</code> marker was left in <code>sections/limitations.md</code>:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-report/scripts/check-report.py .labyrinth/findings/zipslip-draft
+FINAL CHECK  unpack-zipslip  (.labyrinth/findings/zipslip-draft)
+
+[x] Verdict is IMPACT PROVEN
+[x] report.md exists
+[x] report.md is built from the current sections/
+[x] All 15 sections present, in order
+...
+[x] No impact words below IMPACT PROVEN: verdict is IMPACT PROVEN
+[ ] No [NEEDS: ...] markers left: 1 left (report.md:461)
+[x] Every referenced image exists
+...
+[x] CVSS score matches its vector: 5.5
+[x] poc.sh exists
+
+NOT READY: 1 of 25 boxes unchecked. Fix each one, or downgrade the claim.
+exit 1</code></pre>
+<p>The title names the finding id and the folder it checked. The fix goes into <code>sections/limitations.md</code>. Run the check again before the rebuild, and a second box says the report is behind its sources:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-report/scripts/check-report.py .labyrinth/findings/zipslip-draft
+FINAL CHECK  unpack-zipslip  (.labyrinth/findings/zipslip-draft)
+
+[ ] report.md is built from the current sections/: sections/limitations.md changed after report.md was built: run build-report.py again
+[ ] No [NEEDS: ...] markers left: 1 left (report.md:461)
+...
+NOT READY: 2 of 25 boxes unchecked. Fix each one, or downgrade the claim.</code></pre>
+<p>(Only the unchecked boxes are shown.) Then the rebuild. On the finished finding, you type:</p>
+<pre data-lang="text"><code class="language-text">/final-check .labyrinth/findings/unpack-zipslip</code></pre>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-report/scripts/check-report.py .labyrinth/findings/unpack-zipslip --qa
+FINAL CHECK  unpack-zipslip  (.labyrinth/findings/unpack-zipslip)
+
+[x] Verdict is IMPACT PROVEN
+...
+[x] Target is in scope: DECLARED_IN_SCOPE (contract entry `labs/zipslip-cli/unpack.py`)
+[x] Every file:line reference is inside its file: 13 reference(s) checked
+...
+[x] Clean-room replay passed: 3/3 runs, threshold 100%
+[x] Fixed-build replay is current and shows the fix: 3 run(s), all exit 1
+...
+
+Every box is checked, but the report is not ready yet:
+OPEN: the triager&#x27;s cold read is not in qa.md yet (## Triager still holds the placeholder). Run the triager agent as a subagent with the finding folder path (final-check step 3) and paste its answer under ## Triager in qa.md; do not submit before it is there.
+exit 3</code></pre>
+<p><code>qa.md</code> now ends with the placeholder and the hash of the report to read:</p>
+<pre data-lang="markdown"><code class="language-markdown">## Triager
+
+report.md sha256: f7bfa3d1bd2c020d9e4442e2356f88c358c5ed4e3ea63426458d225ffb29da0a
+
+Run the triager agent as a subagent on this folder and paste its answer in place of this line. Keep the report.md sha256 line above it: it names the report.md the triager read.</code></pre>
+<p>Claude starts the triager agent with the folder&#x27;s absolute path. Its answer follows the agent&#x27;s fixed format:</p>
+<p><em>Abridged illustration of the triager&#x27;s answer:</em></p>
+<pre data-lang="text"><code class="language-text">PASS-with-gaps
+report.md sha256: f7bfa3d1bd2c020d9e4442e2356f88c358c5ed4e3ea63426458d225ffb29da0a
+1. Section 3 claims tar archives are affected (IMPLIED, not tested). Capture a tar case, or keep it
+   IMPLIED and say so in Limitations.
+Triager&#x27;s likely response: triaged at Medium.
+What would convince me: the same PoC with a tar archive, against the vulnerable and the fixed build.</code></pre>
+<p>PASS-with-gaps still counts as OPEN (exit 3). After the gap is closed, the report rebuilt and a new read returns PASS, check-report says READY. This is the READY output from <code>labs/run-e2e.sh</code> on the notes lab, where the script stands in for the triager with a scripted read (so it is, correctly, flagged as not a cold read):</p>
+<pre data-lang="text"><code class="language-text">FINAL CHECK  notes-idor  (.labyrinth/findings/notes-idor)
+...
+READY: every box is checked.
+Triager: PASS (not a cold read) of report.md sha256 4fb982c14a3f…
+NOTE: the triager section says it is not a cold read (scripted end-to-end run, no agent.). Say so when you hand the report over.</code></pre>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>qa.md</code></td><td>The checklist between markers, rewritten on every <code>--qa</code> run, and the <code>## Triager</code> section: the <code>report.md sha256:</code> line and the triager&#x27;s answer</td></tr>
+<tr><td>Console output</td><td>The checklist, the verdict line (READY, OPEN or NOT READY) and what is left</td></tr>
+<tr><td>Exit code</td><td>0, 1, 3 or 2, for scripts and CI</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>It says OPEN with every box checked. What is missing?</strong>
+The triager&#x27;s read. OPEN means the <code>## Triager</code> section still holds the placeholder, the verdict is PASS-with-gaps or BLOCK, or the report changed since the read. Start the triager agent on the folder, paste its whole answer under <code>## Triager</code> keeping the sha256 line, and rerun.</p>
+<p><strong>I rebuilt the report and READY turned into OPEN.</strong>
+Expected. Every rebuild changes <code>report.md</code>, so its sha256 no longer matches the one the triager read, and check-report calls the read stale. Run the triager again on the new report.</p>
+<p><strong>&quot;report.md is built from the current sections/&quot; fails.</strong>
+A file in <code>sections/</code> was edited, added or removed after the last build, so report.md does not hold it yet. Rebuild with <code>build-report.py</code>. The check compares each section&#x27;s sha256 with the ones the build recorded in <code>bundle.json</code>; a bundle from before that record compares file times instead.</p>
+<p><strong>Can I edit report.md to make a box pass?</strong>
+No. The next build overwrites it, and the evidence parts must stay verbatim. Fix the source in <code>sections/</code>, <code>finding.json</code>, the plan or the evidence, and rebuild. If a box cannot be satisfied, downgrade the claim.</p>
+<p><strong>&quot;Every file:line reference is inside its file&quot; fails for code outside the project.</strong>
+check-report searches the project and the plan&#x27;s <code>source_root</code>, read from the plan&#x27;s folder, else from the project. Point the plan&#x27;s <code>source_root</code> at the source tree, or pass <code>--source-root &lt;dir&gt;</code> (repeatable); the box&#x27;s own text says the same.</p>
+<p><strong>What does &quot;Every impact claim&#x27;s evidence is in the bundle&quot; mean?</strong>
+A claim in <code>finding.json</code> points at a file the reader will not get, such as <code>notes.md</code>, <code>qa.md</code>, <code>sections/</code> or the unredacted plan. Point it at a captured step, an evidence file or a source line instead.</p>
+<p><strong>Can I do the triager&#x27;s read myself?</strong>
+Only when no subagent can be started. Start the section with <code>Not a cold read: &lt;why&gt;</code>, then the verdict. It counts only as PASS, it shows as a NOTE in <code>qa.md</code>, and you must say so when you hand the report over.</p>
+<p><strong>How is this different from /challenge?</strong>
+<a href="/skills/challenge/">/challenge</a> questions the claim before any report exists and can downgrade the verdict. <code>/final-check</code> checks the finished bundle: what a triager receives, byte for byte.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li>The console ends with exactly one of READY, OPEN or NOT READY, and the exit code matches (0, 3 or 1).</li>
+<li><code>qa.md</code> holds the same checklist, with no <code>[ ]</code> line once you are done.</li>
+<li>The <code>report.md sha256:</code> line under <code>## Triager</code> equals <code>sha256sum report.md</code>.</li>
+<li>The triager&#x27;s answer starts with PASS, PASS-with-gaps or BLOCK on its own line.</li>
+<li>A rebuild after the read turns READY into OPEN with the word &quot;stale&quot;.</li>
+<li>A read you did yourself shows up as a NOTE.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/report/">/report</a> → <a href="/skills/polish/">/polish</a> → <strong>/final-check</strong> → <a href="/skills/submit/">/submit</a></p>
+<p>Nothing goes to <a href="/skills/submit/">/submit</a> without READY from this skill, and <a href="/skills/submit/">/submit</a> checks it again before preparing anything.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/skills/report/">/report</a>: builds the bundle this skill checks</li>
+<li><a href="/skills/dupe-check/">/dupe-check</a>, <a href="/skills/detections/">/detections</a>, <a href="/skills/polish/">/polish</a>: the usual fixes for an unchecked box</li>
+<li><a href="/guides/first-report/">Your first report</a>: step 5, QA</li>
+<li><a href="/doctrine/#section-4">Evidence standard</a>: final check</li>
+<li><a href="/doctrine/#section-1">Impact discipline</a>: hard rules on language</li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-1">§1 Impact discipline</a>: Hard rules on language</li><li><a href="/doctrine/#section-4">§4 Evidence standard</a>: Final check</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-report/skills/final-check/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="final-check-every-box-or-it-does-not-ship">/final-check: every box, or it does not ship</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-report/skills/final-check/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="final-check-every-box-or-it-does-not-ship">/final-check: every box, or it does not ship</h2>
 <p>Opposes: &quot;close enough&quot; and the triager who finds the gap you skipped.</p>
 <h3 id="steps">Steps</h3>
 <ol>
-<li>Run <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/check-report.py&quot; &lt;finding&gt; --qa</code>. It reads the plan and evidence folder from bundle.json; pass <code>--plan &lt;plan&gt; --evidence &lt;ev&gt;</code> to name them (and <code>--source-root &lt;dir&gt;</code> for cited code outside the project and the plan&#x27;s <code>source_root</code>). It checks the boxes in <code>${CLAUDE_PLUGIN_ROOT}/references/final-checklist.md</code> (sections in order, summary words against DEMONSTRATED claims, scope, file:line references, every claim&#x27;s evidence in the bundle, prior art, labels, no NEEDS markers, hashes, redaction, no secret anywhere in the bundle or the evidence zip, curl and raw HTTP per request, clean-room replay for this exact poc.sh, fixed-build replay, controls, CVSS) and writes them into <code>qa.md</code>. Under <code>## Triager</code> it writes the placeholder and a <code>report.md sha256: &lt;hex&gt;</code> line naming the report.md the triager is to read.</li>
+<li>Run <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/check-report.py&quot; &lt;finding&gt; --qa</code>. It reads the plan and evidence folder from bundle.json; pass <code>--plan &lt;plan&gt; --evidence &lt;ev&gt;</code> to name them (and <code>--source-root &lt;dir&gt;</code> for cited code outside the project and the plan&#x27;s <code>source_root</code>, which is read from the plan&#x27;s folder, else the project). Its title names the finding and its folder. It checks the boxes in <code>${CLAUDE_PLUGIN_ROOT}/references/final-checklist.md</code> (report.md built from the current sections/, so an edit after the build fails until you rebuild; sections in order, summary words against DEMONSTRATED claims, scope, file:line references, every claim&#x27;s evidence in the bundle, prior art, labels, no NEEDS markers, hashes, redaction (variant evidence folders too), no secret anywhere in the bundle or the evidence zips, curl and raw HTTP per request, clean-room replay for this exact poc.sh, fixed-build replay, controls, CVSS) and writes them into <code>qa.md</code>. Under <code>## Triager</code> it writes the placeholder and a <code>report.md sha256: &lt;hex&gt;</code> line naming the report.md the triager is to read.</li>
 <li>Fix each unchecked box at its source (<code>sections/</code>, <code>finding.json</code>, the plan, the evidence) and rebuild. Never edit report.md to make a check pass. If a box cannot be fixed, downgrade the claim.</li>
 <li>When every box is checked, the last line says OPEN until a current PASS read is in qa.md. Start the triager agent as a subagent (Agent tool) and give it only the finding folder&#x27;s absolute path, nothing else (not your conclusions). It finds the rest itself: the project root by walking up to the folder that holds <code>.labyrinth/</code>, the plan and evidence folder from the finding&#x27;s <code>bundle.json</code> (<code>plan</code>, <code>poc_plan</code>, <code>evidence</code>), and the plugin&#x27;s doctrine and scripts from <code>${CLAUDE_PLUGIN_ROOT}</code>. Paste its whole answer under <code>## Triager</code> in qa.md in place of the placeholder line, keeping the <code>report.md sha256:</code> line, and rerun check-report.
 <ul>
@@ -166,10 +337,10 @@
 <li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/01-impact-discipline.md</code>: Hard rules on language.</li>
 <li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/04-evidence-standard.md</code>: Final check.</li>
 </ul>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/polish/"><span>Previous</span><code>/polish</code></a><a class="next" href="/skills/redact/"><span>Next</span><code>redact</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

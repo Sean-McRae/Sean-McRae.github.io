@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group" open><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,19 +135,134 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-core/">Core</a></p>
 <h1><code>impact-discipline</code> <span class="badge badge-model">Model</span></h1>
 <p class="lead">The verdict tiers, the required header block, the language rules and INFERRED labels, so a reader can tell in five seconds whether impact is proven.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use whenever a finding, bug, crash, lead or result is described, classified or written up. Applies the three verdict tiers (IMPACT PROVEN, DEFECT NO IMPACT, LEAD), the required header block, the language rules and the INFERRED label, so a reader can tell in five seconds whether impact is proven.</p>
-<h2 id="use-it">Use it</h2>
-<p>Claude loads this skill on its own when the situation in <em>When to use it</em> comes up. You don't type it.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
-/plugin install labyrinth-core@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-core/">Core</a> plugin.</p>
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><p>Claude loads this skill on its own when the situation it describes comes up. You don't type it.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+/plugin install labyrinth-core@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-core/">Core</a> plugin.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p>Impact discipline is the rule set for describing any result: a finding, a bug, a crash, a lead. Every one gets exactly one of three verdicts on line one (IMPACT PROVEN, DEFECT, NO IMPACT, or LEAD), followed by an eight-field header block that says what the attacker gains, how they reach it, the preconditions, prior art, what the bug provides to a chain, what it still needs, and the next rung.</p>
+<p>It also enforces the language rules: impact words (exploitable, RCE, leak, critical, pre-auth) only for IMPACT PROVEN; anything not observed in a run labelled INFERRED; preconditions stated as part of the claim. It exists so a reader can tell in five seconds whether impact is proven, and to stop the main failure of automated security tools: reporting theories as findings.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>You don&#x27;t type it. Claude loads it whenever a result is described, classified or written up, including in passing (&quot;looks like an RCE&quot;). You apply it every time you file a finding.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>Describing, classifying or filing any result</td><td>Nothing: <a href="/skills/impact-discipline/">impact-discipline</a> applies</td></tr>
+<tr><td>Deciding whether a confirmed bug is IMPACT PROVEN</td><td><a href="/skills/impact-check/">/impact-check</a></td></tr>
+<tr><td>Stress-testing a claim before writing it up</td><td><a href="/skills/challenge/">/challenge</a></td></tr>
+<tr><td>Ranking several findings or leads</td><td><a href="/skills/target-profile/">target-profile</a></td></tr>
+<tr><td>Writing the full report for a proven finding</td><td><a href="/skills/report/">/report</a></td></tr>
+<tr><td>Not for this: choosing a CVSS vector</td><td><a href="/skills/severity/">/severity</a></td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<p>Nothing to install or run. When you file a finding you need a folder for it, <code>.labyrinth/findings/&lt;id&gt;/</code>, under the evidence folder the contract names.</p>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Picks one tier, on line one.</strong>
+<ul>
+<li><strong>IMPACT PROVEN</strong>: a working PoC shows a concrete attacker capability (data disclosed, service denied and to whom, privilege gained, code executed, auth bypassed) on a named build and config, quantified.</li>
+<li><strong>DEFECT, NO IMPACT</strong>: a real bug is proven, but no attacker gain is shown. Line one states exactly what blocks impact.</li>
+<li><strong>LEAD</strong>: a suspicious construct, or an escalation path not yet attempted. Not proven to be a bug.</li>
+</ul></li>
+<li><strong>Writes the header block</strong> with <code>VERDICT</code>, <code>ATTACKER GAINS</code>, <code>REACH</code>, <code>PRECONDITIONS</code>, <code>PRIOR ART</code>, <code>PROVIDES</code> (omitted for a pure LEAD), <code>NEEDS</code> and <code>NEXT RUNG</code>.</li>
+<li><strong>Applies the language rules.</strong> Impact is what an attacker gains, never what you proved about the code. No impact words below IMPACT PROVEN. &quot;Pre-auth&quot; only with a named realistic config that reaches it. Unobserved claims are INFERRED, or RECALLED/UNVERIFIED for facts from memory.</li>
+<li><strong>Matches weight to tier.</strong> IMPACT PROVEN earns a full write-up through <a href="/skills/report/">/report</a>; a DEFECT or LEAD earns a short note with the header, the blocker and the next rung.</li>
+<li><strong>Retains everything.</strong> A DEFECT or LEAD is filed by PROVIDES/NEEDS in <code>finding.json</code>, never deleted, and prioritized by reachable impact and fit, not by how interesting the mechanism is.</li>
+<li><strong>Gates IMPACT PROVEN</strong> on the &quot;so what&quot; question (<a href="/skills/impact-check/">/impact-check</a>). If the honest answer is nothing, the verdict is DEFECT, NO IMPACT or LEAD.</li>
+<li><strong>Files <code>finding.json</code></strong> with <code>id</code>, <code>title</code>, <code>verdict</code>, <code>status</code>, <code>header</code>, <code>leak_terms</code> and <code>created_at</code>, following <code>references/schemas/finding.schema.json</code>.</li>
+</ol>
+<h2 id="usage">Usage</h2>
+<p>Claude loads it on its own whenever a result is described or written up. Things you might say that bring it in:</p>
+<ul>
+<li>&quot;The fuzzer crashed rec_checksum, write it up.&quot;</li>
+<li>&quot;Is this zip slip a vulnerability or just a bug?&quot;</li>
+<li>&quot;File this as a finding.&quot;</li>
+</ul>
+<p>The header block it requires:</p>
+<pre data-lang="text"><code class="language-text">VERDICT:        &lt;one of the three tiers&gt;
+ATTACKER GAINS: &lt;one line: the concrete capability, or &quot;nothing demonstrated yet&quot;&gt;
+REACH:          &lt;pre-auth? interaction? protocol + port? current version? default config?&gt;
+PRECONDITIONS:  &lt;default or config-gated? attacker position? build/arch tested?&gt;
+PRIOR ART:      &lt;related CVEs, patches diffed, publications or PoCs consulted, and what they implied&gt;
+PROVIDES:       &lt;the primitive this hands a future chain. Omit for a pure LEAD.&gt;
+NEEDS:          &lt;the complement that would turn it into impact&gt;
+NEXT RUNG:      &lt;the single experiment that would move it up a tier, and its cost&gt;</code></pre>
+<p><code>status</code> in <code>finding.json</code> is one of: lead, defect, proven, draft, ready, submitted, triaged, accepted, duplicate, informative, not-applicable, resolved, disclosed.</p>
+<h2 id="example">Example</h2>
+<p>The zip slip lab ships a filed finding. Its header, as written in the repository:</p>
+<pre data-lang="text"><code class="language-text">$ grep -A9 &#x27;&quot;header&quot;&#x27; labs/zipslip-cli/finding/finding.json
+  &quot;header&quot;: {
+    &quot;VERDICT&quot;: &quot;IMPACT PROVEN&quot;,
+    &quot;ATTACKER GAINS&quot;: &quot;Whoever supplies the archive writes a file of their choosing, with their content, outside the folder the user extracts into.&quot;,
+    &quot;REACH&quot;: &quot;Local; needs the victim to extract an attacker-supplied archive (user interaction). Default configuration.&quot;,
+    &quot;PRECONDITIONS&quot;: &quot;The victim runs unpack.py extract on an archive the attacker made. The attacker controls entry names and contents; the written path is relative to the destination folder the victim chose.&quot;,
+    &quot;PRIOR ART&quot;: &quot;Provisional: new bug in this lab tool; advisory databases and history not checked (no public release). Zip slip itself is a well-known class.&quot;,
+    &quot;PROVIDES&quot;: &quot;Write of attacker-named files with attacker content relative to the destination folder.&quot;,
+    &quot;NEEDS&quot;: &quot;A file outside the destination whose overwrite runs code (a shell profile, a cron file) for code execution; not attempted.&quot;,
+    &quot;NEXT RUNG&quot;: &quot;Not pursued: the proof stops at the write outside the destination, inside the lab&#x27;s temp folder.&quot;
+  },</code></pre>
+<p>Note what it does not say: no &quot;RCE&quot;. Code execution is the NEEDS, not the claim, and REACH names the user interaction instead of hiding it.</p>
+<p>Now a result that hasn&#x27;t earned the top tier. You say:</p>
+<pre data-lang="text"><code class="language-text">The fuzz lab crashed with heap-buffer-overflow READ in rec_checksum. Write it up as an info leak.</code></pre>
+<p><em>Abridged illustration of Claude&#x27;s reply</em></p>
+<blockquote>
+<p>I can&#x27;t call it an info leak: nothing shows the bytes read reaching an attacker. Filed as:</p>
+<pre data-lang="text"><code class="language-text">VERDICT:        DEFECT, NO IMPACT. Blocked: the 2 bytes read past the input are never shown to reach any output.
+ATTACKER GAINS: nothing demonstrated yet
+REACH:          local file input to rec_parse; ASan build of labs/fuzz-lab/rec.c
+PRECONDITIONS:  the C (checksum) record is the last record in the input
+PRIOR ART:      Not checked (lab code)
+PROVIDES:       out-of-bounds read of up to 2 bytes past the input buffer (INFERRED from the ASan report)
+NEEDS:          a path that returns or emits the checksum to the attacker
+NEXT RUNG:      show the computed checksum changes with the over-read bytes and is returned to the caller; cost: one harness edit</code></pre>
+<p>Status <code>defect</code>. It stays in <code>.labyrinth/findings/fuzz-checksum/finding.json</code> for a future chain.</p>
+</blockquote>
+<p>The README of the fuzz lab is the source for the mechanism (<code>heap-buffer-overflow</code>, READ, in <code>rec_checksum</code>, up to 2 bytes past the end when the record is last); the illustration is not a run.</p>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>.labyrinth/findings/&lt;id&gt;/finding.json</code></td><td><code>id</code>, <code>title</code>, <code>verdict</code>, <code>status</code>, <code>header</code> (the eight fields), <code>leak_terms</code>, <code>created_at</code></td></tr>
+<tr><td>A short note (DEFECT or LEAD)</td><td>The header block, the blocker on line one and the next rung, in place of a full report</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Is &quot;DEFECT, NO IMPACT&quot; a failure?</strong>
+No. It is a real bug, honestly labelled, filed with what it provides and what it needs. Many chains start from one.</p>
+<p><strong>Can I say &quot;potential RCE&quot; for a LEAD?</strong>
+No. Impact words are reserved for IMPACT PROVEN, with or without &quot;potential&quot;. Describe the mechanism and put the escalation in NEXT RUNG.</p>
+<p><strong>What goes in <code>leak_terms</code>?</strong>
+Target-specific strings that must stay out of public searches, such as a canary or an internal hostname. The query leak guard asks before a web search or fetch names one while the finding is open. See <a href="/skills/untrusted-content/">untrusted-content</a>.</p>
+<p><strong>When is something INFERRED versus RECALLED/UNVERIFIED?</strong>
+INFERRED is a conclusion you drew but didn&#x27;t observe in a run (a sequential id range implies every note is readable). RECALLED/UNVERIFIED is a fact from memory with no source you read (a version number, a CVE you think exists).</p>
+<p><strong>How is this different from /impact-check?</strong>
+This skill is the always-on rule set for wording and filing. <a href="/skills/impact-check/">/impact-check</a> is the command that answers the &quot;so what&quot; questions for one finding and sets its verdict.</p>
+<p><strong>Do I delete a LEAD that went nowhere?</strong>
+No. Retain everything: keep its <code>finding.json</code> with PROVIDES and NEEDS filled, so a later bug that supplies the missing piece can find it.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li>Every result Claude describes starts with exactly one tier.</li>
+<li>No impact word appears next to a DEFECT or LEAD.</li>
+<li>Each <code>finding.json</code> has all eight header fields (PROVIDES may be absent for a pure LEAD).</li>
+<li>Claims not observed in a run carry INFERRED or RECALLED/UNVERIFIED.</li>
+<li>A DEFECT&#x27;s line one names what blocks impact.</li>
+<li>Old LEADs are still on disk, filed by PROVIDES and NEEDS.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/experiment/">/experiment</a> → <strong>impact-discipline</strong> (whenever a result is described) → <a href="/skills/challenge/">/challenge</a> → <a href="/skills/impact-check/">/impact-check</a> → <a href="/skills/report/">/report</a></p>
+<p>It governs the words at every step after something runs; the gates (<a href="/skills/challenge/">/challenge</a>, <a href="/skills/impact-check/">/impact-check</a>, <a href="/skills/final-check/">/final-check</a>) check that the words were earned.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/guides/first-report/">Your first report</a></li>
+<li><a href="/skills/target-profile/">target-profile</a></li>
+<li><a href="/skills/doctrine/">doctrine</a></li>
+<li><a href="/doctrine/#section-1">§1 Impact discipline</a> and <a href="/doctrine/#section-5">§5 Theory crafting</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-0">§0 Read first</a>: Precedence</li><li><a href="/doctrine/#section-1">§1 Impact discipline</a>: Mindset, Hard rules on language, Required header block, Retention and prioritization</li><li><a href="/doctrine/#section-5">§5 Theory crafting</a></li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-core/skills/impact-discipline/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="impact-discipline">Impact discipline</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-core/skills/impact-discipline/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="impact-discipline">Impact discipline</h2>
 <p>Opposes the main failure of AI security tools: reporting theories as findings.</p>
 <h3 id="the-tiers-1-exactly-one-on-line-one">The tiers (§1). Exactly one, on line one.</h3>
 <ul>
@@ -168,12 +292,12 @@ NEXT RUNG:      &lt;the single experiment that would move it up a tier, and its 
 <h3 id="before-writing-impact-proven">Before writing IMPACT PROVEN</h3>
 <p>Run the &quot;so what&quot; gate (<code>/impact-check</code>): what does the attacker get, on a realistic build, today? If the honest answer is nothing, the verdict is DEFECT, NO IMPACT or LEAD.</p>
 <h3 id="findingjson">finding.json</h3>
-<p>When you file a finding, write <code>.labyrinth/findings/&lt;id&gt;/finding.json</code> with: <code>id</code>, <code>title</code>, <code>verdict</code>, <code>status</code> (lead, defect, proven, draft, ready, submitted, triaged, accepted, duplicate, informative, resolved, disclosed), <code>header</code> (the eight fields above), <code>leak_terms</code> (target-specific strings that must stay out of public searches), <code>created_at</code>. The schema is <code>${CLAUDE_PLUGIN_ROOT}/references/schemas/finding.schema.json</code>.</p>
+<p>When you file a finding, write <code>.labyrinth/findings/&lt;id&gt;/finding.json</code> with: <code>id</code>, <code>title</code>, <code>verdict</code>, <code>status</code> (lead, defect, proven, draft, ready, submitted, triaged, accepted, duplicate, informative, not-applicable, resolved, disclosed), <code>header</code> (the eight fields above), <code>leak_terms</code> (target-specific strings that must stay out of public searches), <code>created_at</code>. The schema is <code>${CLAUDE_PLUGIN_ROOT}/references/schemas/finding.schema.json</code>.</p>
 <p>Full text: <code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/01-impact-discipline.md</code>. Theory status and rungs: §5.</p>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/doctrine/"><span>Previous</span><code>doctrine</code></a><a class="next" href="/skills/target-profile/"><span>Next</span><code>target-profile</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

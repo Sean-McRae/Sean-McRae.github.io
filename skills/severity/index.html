@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,21 +135,136 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-report/">Report</a></p>
 <h1><code>/severity</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">CVSS vector plus the program&#x27;s rubric, each factor justified in one line.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when scoring a finding, writing its CVSS vector or the Exposure detail section, or when a severity looks inflated. Scores what was demonstrated, one justified line per metric.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/severity &lt;finding folder&gt;</code></pre>
-<p>Typed in full it is <code>/labyrinth-report:severity</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/severity &lt;finding folder&gt;</code></pre><p>Typed in full it is <code>/labyrinth-report:severity</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-report@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-report/">Report</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-report@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-report/">Report</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/severity</code> scores what you demonstrated, not what you suspect. It writes the CVSS 3.1 vector (or 4.0 if the program wants it) with one line per metric saying why, computes the 3.1 score with <code>cvss.py</code> instead of estimating it, adds the program&#x27;s own rating when it has one, and writes the Exposure detail section: what data, how it is reached, how many records or accounts are reachable and how you know that without bulk access, and what you did not do.</p>
+<p>It exists because inflated severity is the quickest way to lose a triager. IMPLIED claims never move the score, and <code>check-report.py</code> recomputes the score from the vector, so a number typed by hand fails the final check.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Use it when you score a finding, write its vector or the Exposure detail section, or when a severity looks inflated. Run it after the impact claims in <code>finding.json</code> are labelled DEMONSTRATED or IMPLIED, because it starts from them.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>The finding is proven and needs a score and Exposure detail</td><td><strong>/severity</strong> <code>&lt;finding&gt;</code></td></tr>
+<tr><td>You don&#x27;t know yet what the attacker really gains</td><td><a href="/skills/impact-check/">/impact-check</a></td></tr>
+<tr><td>You need to decide how far the PoC goes before scoring</td><td><a href="/skills/proof-level/">/proof-level</a></td></tr>
+<tr><td>A memory bug&#x27;s reach (crash, primitive, code execution) is unclear</td><td><a href="/skills/exploitability/">/exploitability</a></td></tr>
+<tr><td>You only need the score of a vector</td><td><code>cvss.py &quot;&lt;vector&gt;&quot;</code></td></tr>
+<tr><td>Not for this: raising the score for an impact you only implied</td><td>Prove it first, or leave it IMPLIED and out of the vector</td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A finding folder whose <code>finding.json</code> has impact claims labelled DEMONSTRATED or IMPLIED.</li>
+<li>The program&#x27;s severity rules if it has them (a VRT entry, an internal rubric), and whether it wants CVSS 3.1 or 4.0.</li>
+<li><code>python3</code> for <code>cvss.py</code>.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Starts from the DEMONSTRATED claims</strong> in <code>finding.json</code> impact. IMPLIED claims do not move the score.</li>
+<li><strong>Writes the vector</strong> and one justification line per metric in <code>finding.json</code> <code>severity.justification</code>, computes the 3.1 score with <code>cvss.py</code>, and puts score and rating in <code>severity</code>. <code>check-report.py</code> recomputes it later.</li>
+<li><strong>Adds the program&#x27;s rating</strong> in <code>severity.program_rating</code> when the program has one, and says why it fits.</li>
+<li><strong>Writes <code>sections/exposure.md</code></strong> with four parts: <strong>What</strong> (data type, fields, classification), <strong>How</strong> (endpoint or code path, authentication state, conditions), <strong>Scale</strong> (how many records or accounts are reachable, established without bulk access: ID ranges, pagination metadata, two of your own accounts) and <strong>What we did not do</strong> (no data kept, no third-party data beyond the minimum, real data redacted).</li>
+</ol>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/severity &lt;finding folder&gt;
+/severity .labyrinth/findings/unpack-zipslip</code></pre>
+<p>The calculator:</p>
+<pre data-lang="text"><code class="language-text">python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/cvss.py&quot; &quot;CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:N/A:N&quot;</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Input</th><th>Result</th><th>Exit code</th></tr></thead>
+<tbody>
+<tr><td>A complete CVSS 3.1 vector</td><td>Score and rating, such as <code>4.3 Medium</code></td><td>0</td></tr>
+<tr><td>A complete CVSS 3.0 vector</td><td>Score and rating with 3.0&#x27;s rounding, and it says so: <code>5.5 Medium (CVSS 3.0 vector, scored with 3.0&#x27;s rounding)</code></td><td>0</td></tr>
+<tr><td>A CVSS 4.0 vector</td><td><code>valid CVSS 4.0 vector (score it with the FIRST calculator)</code>: shape only</td><td>0</td></tr>
+<tr><td>A malformed vector, or no argument</td><td>What is wrong (or the help text)</td><td>2</td></tr>
+</tbody>
+</table></div>
+<p>A 4.0 score needs FIRST&#x27;s lookup tables, which <code>cvss.py</code> does not carry: take it from the FIRST calculator and record it.</p>
+<h2 id="example">Example</h2>
+<p>The zip slip lab&#x27;s finding, copied to <code>.labyrinth/findings/unpack-zipslip/</code>. You type:</p>
+<pre data-lang="text"><code class="language-text">/severity .labyrinth/findings/unpack-zipslip</code></pre>
+<p>The one DEMONSTRATED claim is the write of <code>run/escaped.txt</code> one level above the destination. Deeper traversal and tar archives are IMPLIED, so they stay out of the vector. Claude writes the vector with a line per metric, as it stands in the lab&#x27;s <code>finding.json</code>:</p>
+<pre data-lang="json"><code class="language-json">&quot;vector&quot;: &quot;CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:H/A:N&quot;,
+&quot;justification&quot;: [
+  &quot;AV:L: the archive reaches the tool as a local file.&quot;,
+  &quot;AC:L: one crafted entry name; no race or special state.&quot;,
+  &quot;PR:N: the attacker needs no account on the victim&#x27;s machine.&quot;,
+  &quot;UI:R: the victim has to run the extraction.&quot;,
+  &quot;S:U: the write happens with the victim&#x27;s own permissions.&quot;,
+  &quot;C:N: nothing is read back to the attacker.&quot;,
+  &quot;I:H: the attacker chooses the file name and its full content outside the destination.&quot;,
+  &quot;A:N: no availability effect was shown.&quot;
+]</code></pre>
+<p>and computes the score instead of guessing it:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-report/scripts/cvss.py &quot;CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:H/A:N&quot;
+5.5 Medium</code></pre>
+<p>So <code>severity</code> gets <code>&quot;score&quot;: 5.5, &quot;rating&quot;: &quot;Medium&quot;</code> and the program rating <code>Internal lab rubric: Medium (arbitrary file write relative to the destination, needs the victim to extract the archive).</code> Then <code>sections/exposure.md</code>:</p>
+<pre data-lang="markdown"><code class="language-markdown">- **What:** file-system integrity of the user who runs the extraction. The attacker controls the file name (relative to the destination) and the full file content.
+- **How:** `unpack.py extract &lt;archive&gt; &lt;dest&gt;` on a zip archive whose entry names contain `../`. No other condition: default options. Tar archives take the same code path (`unpack.py:48`) but were not tested.
+- **Scale:** one crafted entry per file to write; any number of entries per archive. Demonstrated one level up only.
+- **What we did not do:** every write stayed inside the lab&#x27;s temp folder (`.labyrinth/tmp/zipslip`). No file outside it was touched, no existing file was overwritten, and no code was run through the write.</code></pre>
+<p>The final check recomputes the score: <code>[x] CVSS score matches its vector: 5.5</code>. On a copy (<code>t-sev</code>) where the score was raised by hand to 7.8 High, it fails:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-report/scripts/check-report.py .labyrinth/findings/t-sev
+...
+[ ] CVSS score matches its vector: stated 7.8, vector computes 5.5
+...
+NOT READY: 1 of 25 boxes unchecked. Fix each one, or downgrade the claim.</code></pre>
+<p>The calculator&#x27;s other answers, for comparison:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-report/scripts/cvss.py &quot;CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:N/A:N&quot;
+4.3 Medium
+$ python3 plugins/labyrinth-report/scripts/cvss.py &quot;CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N&quot;
+valid CVSS 4.0 vector (score it with the FIRST calculator)
+$ python3 plugins/labyrinth-report/scripts/cvss.py &quot;CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:N&quot;
+vector is missing A
+[exit 2]</code></pre>
+<p>The first is the notes lab&#x27;s IDOR: confidentiality Low, because note titles and bodies are read but no credentials or keys. Had the vector said <code>C:H</code> for &quot;all user data&quot;, <code>cvss.py</code> would print <code>6.5 Medium</code>, and the claim behind it would be IMPLIED.</p>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>finding.json</code> <code>severity</code></td><td><code>cvss_version</code>, <code>vector</code>, <code>score</code>, <code>rating</code>, <code>program_rating</code>, one <code>justification</code> line per metric</td></tr>
+<tr><td><code>sections/exposure.md</code></td><td>What, How, Scale, What we did not do</td></tr>
+</tbody>
+</table></div>
+<p><code>build-report.py</code> puts the score in the finding card and Exposure detail in section 11.</p>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Why not score the implied impact? The code clearly allows it.</strong>
+Because the vector is a claim, and the report only claims what it shows. Put the wider reach in the impact list as IMPLIED, with its evidence; the reader can weigh it. The score stays on the demonstrated rung.</p>
+<p><strong>check-report says &quot;stated X, vector computes Y&quot;.</strong>
+Someone typed the score. Run <code>cvss.py</code> on the vector and copy its result, or fix the vector if it is the vector that is wrong.</p>
+<p><strong>The program uses CVSS 4.0. Can cvss.py score it?</strong>
+No, it only checks the vector&#x27;s shape. Score it with FIRST&#x27;s calculator and record the number; check-report&#x27;s recompute covers 3.x vectors only.</p>
+<p><strong>The program has its own rating (a VRT entry). Which wins?</strong>
+Report both: the program&#x27;s rating in <code>program_rating</code> with why it fits, and the CVSS vector with its justification. The program decides; your job is to make both honest.</p>
+<p><strong>How do I state scale without enumerating?</strong>
+From the source, from ID patterns in your own objects, from pagination metadata, or from two of your own accounts, as the notes lab does (&quot;ids are sequential integers (101, 102 and 103 seen) ... only note 102 (our own test account bob) was read&quot;). Never by pulling other people&#x27;s records.</p>
+<p><strong>Where does Exposure detail differ from Impact?</strong>
+Impact lists the claims, each labelled. Exposure detail describes the data itself, how it is reached, how far it extends and what you deliberately did not touch.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li>Every metric in the vector has one justification line that points at what was shown.</li>
+<li>No metric rests only on an IMPLIED claim.</li>
+<li>The score is the one <code>cvss.py</code> printed, and check-report shows <code>[x] CVSS score matches its vector</code>.</li>
+<li><code>sections/exposure.md</code> has all four parts, and Scale says how you know without bulk access.</li>
+<li>What we did not do names the data you deliberately left alone.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/impact-check/">/impact-check</a> → <a href="/skills/proof-level/">/proof-level</a> → <strong>/severity</strong> → <a href="/skills/summary/">/summary</a> → <a href="/skills/report/">/report</a></p>
+<p><code>/severity</code> turns the labelled claims into a number and an exposure statement; <a href="/skills/summary/">/summary</a> then says &quot;how bad&quot; in words that match it.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/guides/first-report/">Your first report</a></li>
+<li><a href="/skills/root-cause/">/root-cause</a> and <a href="/skills/detections/">/detections</a></li>
+<li><a href="/doctrine/#section-1">§1 Impact discipline</a> and <a href="/doctrine/#section-4">§4 Evidence standard</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-4">§4 Evidence standard</a>: Exposure detail</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-report/skills/severity/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="severity-score-what-you-showed">/severity: score what you showed</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-report/skills/severity/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="severity-score-what-you-showed">/severity: score what you showed</h2>
 <p>Opposes: a CVSS vector built on implied impact, and exposure stated as &quot;all user data&quot;.</p>
 <h3 id="steps">Steps</h3>
 <ol>
@@ -161,10 +285,10 @@
 <ul>
 <li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/04-evidence-standard.md</code>: Exposure detail.</li>
 </ul>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/proof-level/"><span>Previous</span><code>/proof-level</code></a><a class="next" href="/skills/summary/"><span>Next</span><code>/summary</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

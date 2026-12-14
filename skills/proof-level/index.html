@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,21 +135,112 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-report/">Report</a></p>
 <h1><code>/proof-level</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">States the rung proven (R0 to R7, or the auth, injection, crypto and race ladders), its reliability, the mitigations it ran against, and what the next rung would need.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when deciding how far to take a proof of concept, when tempted to build a full exploit, or when a PoC would go beyond proving impact. Sets the rung on the weaponization ladder that the report needs and no further.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/proof-level &lt;finding folder&gt;</code></pre>
-<p>Typed in full it is <code>/labyrinth-report:proof-level</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/proof-level &lt;finding folder&gt;</code></pre><p>Typed in full it is <code>/labyrinth-report:proof-level</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-report@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-report/">Report</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-report@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-report/">Report</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/proof-level</code> decides how far a proof of concept goes: far enough to demonstrate the impact the report claims, and no further. It names the claim in one sentence, picks the lowest rung on the weaponization ladder that shows it (one benign record, one marker value, <code>id</code> or a marker file, a controlled crash, a canary in your own second browser profile), and writes down what the PoC deliberately does not do.</p>
+<p>It exists to stop two opposite mistakes. Under-proving sells a mechanism as impact. Over-proving builds a working weapon where a canary would do, which costs time, risks real data and makes a program nervous. The result is a three-line answer (CLAIM, RUNG, NOT DONE) and a <code>sections/limitations.md</code> the report quotes.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Reach for it before you write the exploit step of a replay plan, when you are tempted to go further than the claim needs, and when a reviewer asks why the PoC stops where it does. It does not decide the verdict; <a href="/skills/impact-check/">/impact-check</a> does that.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>You know the bug is real and need to decide what the PoC shows</td><td><strong>/proof-level</strong> <code>&lt;finding&gt;</code></td></tr>
+<tr><td>You are not sure the claimed impact is real at all</td><td><a href="/skills/impact-check/">/impact-check</a></td></tr>
+<tr><td>A crash or memory bug needs its place on the R0 to R7 ladder</td><td><a href="/skills/exploitability/">/exploitability</a></td></tr>
+<tr><td>You need to design the next experiment toward a rung</td><td><a href="/skills/experiment/">/experiment</a></td></tr>
+<tr><td>The PoC is settled and should become evidence</td><td><a href="/skills/screenshots/">/screenshots</a></td></tr>
+<tr><td>Not for this: building a full chain, persistence or a mitigation bypass the program did not ask for</td><td>Nothing. The skill exists to stop that</td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A finding folder with <code>finding.json</code>, whose header has ATTACKER GAINS filled in.</li>
+<li>Test accounts or objects of your own for the rung you pick (listed in the contract&#x27;s <code>accounts</code> for cross-account work).</li>
+<li>Nothing to install: this skill runs no script.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Names the claim</strong> in one sentence, from the <code>finding.json</code> header ATTACKER GAINS.</li>
+<li><strong>Picks the lowest rung</strong> that demonstrates it:
+<ul>
+<li>read across a boundary: one benign record, or a planted canary from your own second account;</li>
+<li>write across a boundary: one marker value written to your own test object, then removed;</li>
+<li>code execution: a benign command (<code>id</code>, a marker file in a temp folder), never a shell left behind;</li>
+<li>memory corruption: a controlled crash with the register or value you control shown, a primitive and not a full chain, unless the program asks for one;</li>
+<li>client-side: the victim&#x27;s view in your own second browser profile, with a canary.</li>
+</ul></li>
+<li><strong>Writes down what the PoC does not do</strong> (no persistence, no lateral movement, no real user data, no mitigation bypass kit) in <code>sections/limitations.md</code>.</li>
+<li><strong>Downgrades when the rung is out of reach.</strong> If the impact needs a rung you cannot reach in scope, the verdict is DEFECT, NO IMPACT (or LEAD if the bug itself is not shown), not IMPACT PROVEN. The impact you can only reason to is an IMPLIED claim, not a verdict. It writes NEEDS and NEXT RUNG in <code>finding.json</code> and stops. <a href="/skills/report/">/report</a> will then only produce the short note.</li>
+</ol>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/proof-level &lt;finding folder&gt;
+/proof-level .labyrinth/findings/unpack-zipslip</code></pre>
+<p>It runs no script. Its output is three lines:</p>
+<pre data-lang="text"><code class="language-text">CLAIM: &lt;one sentence&gt;
+RUNG: &lt;the rung, and the artifact that shows it&gt;
+NOT DONE: &lt;what the PoC deliberately does not do&gt;</code></pre>
+<h2 id="example">Example</h2>
+<p>The zip slip lab&#x27;s finding, copied to <code>.labyrinth/findings/unpack-zipslip/</code>. You type:</p>
+<pre data-lang="text"><code class="language-text">/proof-level .labyrinth/findings/unpack-zipslip</code></pre>
+<p>Claude reads the header in <code>finding.json</code>:</p>
+<pre data-lang="json"><code class="language-json">&quot;ATTACKER GAINS&quot;: &quot;Whoever supplies the archive writes a file of their choosing, with their content, outside the folder the user extracts into.&quot;,
+&quot;NEEDS&quot;: &quot;A file outside the destination whose overwrite runs code (a shell profile, a cron file) for code execution; not attempted.&quot;,
+&quot;NEXT RUNG&quot;: &quot;Not pursued: the proof stops at the write outside the destination, inside the lab&#x27;s temp folder.&quot;</code></pre>
+<p>The claim is a write across a boundary (the destination folder), so the rung is one marker file written outside it. Code execution through an overwritten shell profile would be a higher rung the claim does not need. The plan&#x27;s exploit step already does exactly the lowest rung: an archive entry named <code>../escaped.txt</code> carrying the canary <code>LAB-CANARY-ZIPSLIP-7731</code>, written under <code>.labyrinth/tmp/zipslip</code>, which the capture deletes afterwards.</p>
+<p><em>Abridged illustration of Claude&#x27;s reply</em></p>
+<pre data-lang="text"><code class="language-text">CLAIM: Whoever supplies the archive writes a file of their choosing, with their content, outside the folder the user extracts into.
+RUNG: Write across a boundary: one marker file, run/escaped.txt holding LAB-CANARY-ZIPSLIP-7731, one level above the destination run/out (step 03, step-03-terminal.txt).
+NOT DONE: no code execution through the write, no overwrite of an existing file, nothing written outside .labyrinth/tmp/zipslip, tar, absolute and symlink entries not tested.</code></pre>
+<p>The NOT DONE line matches the finding&#x27;s <code>sections/limitations.md</code>, which the report quotes in section 15:</p>
+<pre data-lang="markdown"><code class="language-markdown">- Only zip archives and one level of `../` were tested. Tar archives, absolute entry names and symlink entries were not tested and are not claimed.
+- No code execution through the write is claimed; overwriting a file that runs code was not attempted.
+- Tested only the lab build in this repository, on Linux.</code></pre>
+<p>Had the claim been &quot;code execution&quot;, this rung would not reach it. Step 4 would then set the verdict to DEFECT, NO IMPACT with that NEEDS line, and <code>/report</code> would refuse. <code>build-report.py</code> does refuse a copy of this finding with a lower verdict, and prints the same NEEDS and NEXT RUNG lines back (see the example on <a href="/skills/report/">/report</a>).</p>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>sections/limitations.md</code></td><td>What the PoC deliberately does not do, quoted in the report&#x27;s Limitations and non-claims</td></tr>
+<tr><td><code>finding.json</code></td><td>NEEDS and NEXT RUNG, and a lower verdict when the rung is out of reach</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>The program pays more for RCE. Should I go further?</strong>
+Only if the program asks for it and the scope allows it. Otherwise prove the rung the claim needs and put the next rung in NEEDS and NEXT RUNG. An implied higher impact goes in the report labelled IMPLIED; it does not move the score.</p>
+<p><strong>Is a canary really enough to prove a cross-account read?</strong>
+Yes, when both accounts are yours. A planted value from your second account, read back by your first, shows the boundary was crossed without touching anyone else&#x27;s data.</p>
+<p><strong>What if the only proof touches real user data?</strong>
+Then you cannot reach that rung in scope. Show the shape of the data at most, say so in Exposure detail, and set the verdict to DEFECT, NO IMPACT (or LEAD).</p>
+<p><strong>How does this differ from /exploitability?</strong>
+<a href="/skills/exploitability/">/exploitability</a> places a memory-safety, auth, injection, crypto or race bug on the R0 to R7 ladder with mitigation status and reliability. <code>/proof-level</code> is the report-side question: which rung does this report&#x27;s claim need, and what does the PoC leave undone.</p>
+<p><strong>Does anything check this automatically?</strong>
+Partly. <code>check-report.py</code> fails a summary impact word that no DEMONSTRATED claim carries, and <code>build-report.py</code> refuses a verdict below IMPACT PROVEN. The choice of rung itself is yours.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li>The CLAIM line is the ATTACKER GAINS sentence, not a bigger one.</li>
+<li>The RUNG names one artifact from the capture that shows it.</li>
+<li>The PoC leaves nothing behind: no shell, no account, no file outside the plan&#x27;s <code>cleanup_paths</code>.</li>
+<li><code>sections/limitations.md</code> lists what was not done, in plain words.</li>
+<li>When the rung was out of reach, <code>finding.json</code> has NEEDS and NEXT RUNG and no PROVEN verdict.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/experiment/">/experiment</a> → <a href="/skills/impact-check/">/impact-check</a> → <strong>/proof-level</strong> → <a href="/skills/screenshots/">/screenshots</a> → <a href="/skills/report/">/report</a></p>
+<p><code>/proof-level</code> sets the size of the proof before you capture it, so the evidence shows the claim and nothing more.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/skills/exploitability/">/exploitability</a></li>
+<li><a href="/skills/severity/">/severity</a></li>
+<li><a href="/guides/hunting/">Hunting a target</a></li>
+<li><a href="/doctrine/#section-1">§1 Impact discipline</a>, <a href="/doctrine/#section-9">§9 Zero-click</a> and <a href="/doctrine/#section-11">§11 Exploit development</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-1">§1 Impact discipline</a>: Weaponization</li><li><a href="/doctrine/#section-5">§5 Theory crafting</a>: Weaponization is part of the experiment</li><li><a href="/doctrine/#section-9">§9 Zero-click</a>: The weaponization ladder</li><li><a href="/doctrine/#section-11">§11 Exploit development</a>: The boundary, The ladder, Logic, web and crypto exploitability</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-report/skills/proof-level/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="proof-level-prove-impact-stop-there">/proof-level: prove impact, stop there</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-report/skills/proof-level/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="proof-level-prove-impact-stop-there">/proof-level: prove impact, stop there</h2>
 <p>Opposes: under-proving (a mechanism sold as impact) and over-proving (a working weapon where a canary would do).</p>
 <h3 id="steps">Steps</h3>
 <ol>
@@ -154,7 +254,7 @@
 <li>Client-side: the victim&#x27;s view in your own second browser profile, with a canary.</li>
 </ul></li>
 <li>Write down what the PoC does not do: no persistence, no lateral movement, no real user data, no bypass kit for mitigations. Put that in <code>sections/limitations.md</code>.</li>
-<li>If impact needs a rung you cannot reach in scope, the verdict is IMPACT IMPLIED or DEFECT, not PROVEN. Write NEEDS and NEXT RUNG in <code>finding.json</code> and stop.</li>
+<li>If impact needs a rung you cannot reach in scope, the verdict is DEFECT, NO IMPACT (or LEAD if the bug itself is not shown), not IMPACT PROVEN. The impact you can only reason to is an IMPLIED claim, not a verdict. Write NEEDS and NEXT RUNG in <code>finding.json</code> and stop.</li>
 </ol>
 <h3 id="output">Output</h3>
 <pre data-lang="text"><code class="language-text">CLAIM: &lt;one sentence&gt;
@@ -167,10 +267,10 @@ NOT DONE: &lt;what the PoC deliberately does not do&gt;</code></pre>
 <li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/09-zero-click.md</code>: The weaponization ladder.</li>
 <li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/11-exploit-development.md</code>: The boundary, The ladder, Logic, web and crypto exploitability.</li>
 </ul>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/root-cause/"><span>Previous</span><code>/root-cause</code></a><a class="next" href="/skills/severity/"><span>Next</span><code>/severity</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

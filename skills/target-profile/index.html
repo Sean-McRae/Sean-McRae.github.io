@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group" open><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,19 +135,121 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-core/">Core</a></p>
 <h1><code>target-profile</code> <span class="badge badge-model">Model</span></h1>
 <p class="lead">Scores a target or lead on pre-auth, zero interaction, remote, current version, default config and impact; each precondition is a demerit.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when choosing what to work on next, comparing targets, leads or findings, or ranking open work. Scores each against the target profile (pre-auth, zero interaction, remote, current version, default config, significant impact) and treats every precondition as a demerit.</p>
-<h2 id="use-it">Use it</h2>
-<p>Claude loads this skill on its own when the situation in <em>When to use it</em> comes up. You don't type it.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
-/plugin install labyrinth-core@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-core/">Core</a> plugin.</p>
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><p>Claude loads this skill on its own when the situation it describes comes up. You don't type it.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+/plugin install labyrinth-core@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-core/">Core</a> plugin.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p>Target profile ranks work by how close it is to the ideal bug: pre-auth, zero interaction, remote, present on the current version, reachable in the default config, and with significant impact. Each target, lead or finding gets a 1, 0 or ? on those six properties, the sum is its score, and bounty work gets one point up or down for how the program rewards that class.</p>
+<p>The output is a ranked table with every demerit named (&quot;needs auth: any user&quot;, &quot;non-default: <code>enable_legacy_import</code>&quot;) and the unknowns listed as the first thing to check. It exists to stop the classic waste: a week on an elegant bug behind three non-default toggles while a plain one sits on the default wire path.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>You don&#x27;t type it. Claude loads it when you choose what to work on next, compare targets, leads or findings, or rank open work. It ranks; it doesn&#x27;t prove anything.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>Several leads or findings, unsure which to push</td><td>Ask to rank them: <a href="/skills/target-profile/">target-profile</a></td></tr>
+<tr><td>Choosing between bounty programs</td><td><a href="/skills/pick-program/">/pick-program</a> (uses the same profile)</td></tr>
+<tr><td>Deciding the verdict for one finding</td><td><a href="/skills/impact-check/">/impact-check</a></td></tr>
+<tr><td>Unsure which skill to run at all</td><td><a href="/skills/next/">/next</a></td></tr>
+<tr><td>Ranking theories inside one target</td><td><a href="/skills/theories/">/theories</a></td></tr>
+<tr><td>Not for this: deciding whether something is in scope</td><td><a href="/skills/scope-gate/">scope-gate</a>. Scope is not a score</td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>Something to compare: targets, leads in <code>.labyrinth/theories.json</code>, or findings in <code>.labyrinth/findings/*/finding.json</code>.</li>
+<li>For the bounty adjustment, the program&#x27;s reward table and exclusions (recorded by <a href="/skills/setup/">/setup</a> as excluded classes).</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><p><strong>Marks each property</strong> for each item: 1 (yes), 0 (no), ? (unknown, counted as 0 until checked).</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Property</th><th>Yes means</th></tr></thead>
+<tbody>
+<tr><td>Pre-auth</td><td>no credential, session or prior access</td></tr>
+<tr><td>Zero interaction</td><td>nothing waits on a victim to click, open or misconfigure</td></tr>
+<tr><td>Remote</td><td>reachable over the network on a listening surface</td></tr>
+<tr><td>Current version</td><td>present on the latest release or HEAD</td></tr>
+<tr><td>Default config</td><td>reachable in a default or near-default build</td></tr>
+<tr><td>Significant impact</td><td>memory corruption that ladders, RCE, auth bypass, secret disclosure, service-wide DoS, cross-tenant access</td></tr>
+</tbody>
+</table></div></li>
+<li><p><strong>Sums the score.</strong> For bounty work, adds one when the program&#x27;s top reward band names the class and subtracts one when the program excludes or discounts it.</p></li>
+<li><p><strong>Ranks</strong> by score, then by expected impact per unit of effort.</p></li>
+<li><p><strong>Names every demerit</strong> for each row, and lists the unknowns as the first thing to check.</p></li>
+<li><p><strong>Re-scores</strong> when a new finding adds or removes a precondition (a chain can turn an auth-gated bug into a pre-auth one).</p></li>
+</ol>
+<p>It refuses to hide a precondition to raise a score, and ranks by fit, not by how interesting the mechanism is.</p>
+<h2 id="usage">Usage</h2>
+<p>Claude loads it on its own. Things you might say that bring it in:</p>
+<ul>
+<li>&quot;Rank the open findings.&quot;</li>
+<li>&quot;Which of these three leads should I spend tomorrow on?&quot;</li>
+<li>&quot;Is this worth more time than the SSRF lead?&quot;</li>
+</ul>
+<p>No command and no script. The output is a table in the conversation.</p>
+<h2 id="example">Example</h2>
+<p>The three labs each have a known bug. Their facts come from the lab READMEs and the filed findings in <code>labs/notes-app/finding/finding.json</code> and <code>labs/zipslip-cli/finding/finding.json</code>. You type:</p>
+<pre data-lang="text"><code class="language-text">Rank the notes IDOR, the zip slip and the two fuzz-lab bugs by target profile.</code></pre>
+<p><em>Abridged illustration of Claude&#x27;s reply</em></p>
+<blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>Rank</th><th>Item</th><th>Pre-auth</th><th>Zero int.</th><th>Remote</th><th>Current</th><th>Default</th><th>Impact</th><th>Score</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>notes-idor (CWE-639)</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>5</td></tr>
+<tr><td>2</td><td>unpack-zipslip (CWE-22)</td><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>?</td><td>3</td></tr>
+<tr><td>3</td><td>fuzz-lab use after free (CWE-416)</td><td>?</td><td>?</td><td>0</td><td>1</td><td>1</td><td>?</td><td>2</td></tr>
+<tr><td>4</td><td>fuzz-lab heap over-read (CWE-125)</td><td>?</td><td>?</td><td>0</td><td>1</td><td>1</td><td>0</td><td>2</td></tr>
+</tbody>
+</table></div>
+<p>Demerits:</p>
+<ul>
+<li>notes-idor: needs auth (any user, finding.json PRECONDITIONS). Impact counted as cross-tenant access: one user reads another user&#x27;s notes.</li>
+<li>unpack-zipslip: needs interaction (the victim extracts an attacker&#x27;s archive); local. Impact ?: the proven gain is a file write outside the destination; code execution is only in NEEDS, not attempted.</li>
+<li>fuzz-lab UAF: local file parser; impact ?: whether it ladders is unknown.</li>
+<li>fuzz-lab over-read: local; up to 2 bytes read past the input, no disclosure shown.</li>
+</ul>
+<p>Check first: how rec_parse gets its input in any real caller (decides pre-auth, interaction and remote for both fuzz-lab bugs), then whether the UAF ladders (<a href="/skills/exploitability/">/exploitability</a>).</p>
+<p>Notes-idor ranks first and is already IMPACT PROVEN, so the next step there is <a href="/skills/report/">/report</a>, not more research.</p>
+</blockquote>
+<p>The two fuzz-lab rows tie on score, and the UAF ranks above the over-read on expected impact per unit of effort, which is the stated tie-breaker.</p>
+<h2 id="what-you-get">What you get</h2>
+<p>A ranked table in the conversation, with each row&#x27;s demerits by name and a short &quot;check first&quot; list for the unknowns. No files are written.</p>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Why does an unknown count as 0?</strong>
+So that guessing can&#x27;t raise a score. A <code>?</code> is listed as the first thing to check; once checked it becomes 1 or 0 and the item is re-scored.</p>
+<p><strong>The IDOR needs a login. Why does it still rank first?</strong>
+Because it scores on every other property and is proven. Pre-auth is one property out of six; the demerit is named (&quot;needs auth: any user&quot;) so you can weigh it.</p>
+<p><strong>How does the bounty adjustment work?</strong>
+Plus one when the program&#x27;s top reward band names the class, minus one when the program excludes or discounts it. Excluded classes come from the contract (<code>contract.py exclude-class</code>).</p>
+<p><strong>Can a chain change the ranking?</strong>
+Yes. A second bug that removes a precondition (for example an auth bypass in front of an auth-gated bug) changes that property to 1. Re-score whenever a finding adds or removes one.</p>
+<p><strong>How is this different from /pick-program?</strong>
+<a href="/skills/pick-program/">/pick-program</a> chooses a program to hunt. Target profile scores targets, leads and findings within the work you already have; <code>/pick-program</code> uses the same profile as one of its inputs.</p>
+<p><strong>Does a high score mean it&#x27;s IMPACT PROVEN?</strong>
+No. The score is fit, not proof. The verdict comes from <a href="/skills/impact-check/">/impact-check</a>.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li>Every row has six marks and a score that is their sum (plus or minus the bounty point).</li>
+<li>Every 0 and every ? is named as a demerit or an unknown.</li>
+<li>Unknowns appear as the first things to check.</li>
+<li>The ranking puts plain, default-path bugs above clever ones behind toggles.</li>
+<li>After a new finding removes a precondition, the affected row is re-scored.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/pick-program/">/pick-program</a> → <a href="/skills/recon/">/recon</a> → <a href="/skills/theories/">/theories</a> → <strong>target-profile</strong> (whenever you choose) → <a href="/skills/experiment/">/experiment</a></p>
+<p>It is the tie-breaker every time there is more open work than time, from choosing a program to choosing which lead to push today.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/guides/hunting/">Hunting a target</a></li>
+<li><a href="/skills/impact-discipline/">impact-discipline</a></li>
+<li><a href="/skills/chain-bugs/">/chain-bugs</a></li>
+<li><a href="/doctrine/#section-1">§1 Impact discipline</a> and <a href="/doctrine/#section-3">§3 Bounty hunting</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-1">§1 Impact discipline</a>: Target profile, Retention and prioritization</li><li><a href="/doctrine/#section-2">§2 Autonomy and operations</a>: Target the current release</li><li><a href="/doctrine/#section-3">§3 Bounty hunting</a>: Reward-weighted prioritization</li><li><a href="/doctrine/#section-5">§5 Theory crafting</a>: Search strategy</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-core/skills/target-profile/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="target-profile">Target profile</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-core/skills/target-profile/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="target-profile">Target profile</h2>
 <p>Opposes: spending a week on an elegant bug behind three non-default toggles while a plain one sits on the default wire path.</p>
 <h3 id="score">Score</h3>
 <p>For each target, lead or finding, mark each property 1 (yes), 0 (no) or ? (unknown, counts as 0 until checked):</p>
@@ -163,10 +274,10 @@
 <li>Re-score when a precondition is removed or added by a new finding (a chain can turn an auth-gated bug into a pre-auth one).</li>
 </ul>
 <p>Full text: <code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/01-impact-discipline.md</code> (TARGET PROFILE) and <code>03-bounty-hunting.md</code> (REWARD-WEIGHTED PRIORITIZATION).</p>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/impact-discipline/"><span>Previous</span><code>impact-discipline</code></a><a class="next" href="/skills/challenge/"><span>Next</span><code>/challenge</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

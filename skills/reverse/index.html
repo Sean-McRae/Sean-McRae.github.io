@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,21 +135,174 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-research/">Research</a></p>
 <h1><code>/reverse</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">Binary triage, decompiler workflow, type and symbol recovery, and tracing both sides of a boundary.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when an in-scope target ships without source (an app, library, driver, service or binary pulled from firmware), when a binary patch needs mapping back to behavior, or when a fuzz harness needs a real entry point. Triages the binary, recovers structure, types and symbols in a decompiler, confirms the model dynamically in the lab rig, and routes what it learns to fuzzing, queries and exploitability.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/reverse &lt;binary path&gt; [focus: parser, handler or function]</code></pre>
-<p>Typed in full it is <code>/labyrinth-research:reverse</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/reverse &lt;binary path&gt; [focus: parser, handler or function]</code></pre><p>Typed in full it is <code>/labyrinth-research:reverse</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-research@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-research/">Research</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-research@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-research/">Research</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/reverse</code> works out what a binary does when you have no source. It triages the file (type, architecture, protections, strings, imports and exports), maps which code handles untrusted input, loads it correctly in your decompiler, recovers structure, types and symbols starting from dangerous imports and cross-referenced strings, writes a source to sink skeleton with addresses, and then confirms the model dynamically inside the lab rig. Everything goes into <code>.labyrinth/re/&lt;target&gt;/</code> with the binary&#x27;s provenance and a filled reverse-engineering checklist, plus decompiler scripts that replay the recovery on the next release. The output is understanding and leads: field layouts and entry points for fuzzing, patterns for queries, protections for exploitability. A bug you only read in decompiler output is never a finding.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Reach for it when an in-scope target ships without source (an app, library, driver, service, or a binary pulled from firmware), when a binary patch needs mapping back to behavior, or when a fuzz harness needs a real entry point.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>You have a binary and no source</td><td><strong>/reverse</strong> <code>&lt;binary path&gt;</code></td></tr>
+<tr><td>You know the interesting part already</td><td><strong>/reverse</strong> <code>&lt;binary path&gt; &lt;parser, handler or function&gt;</code></td></tr>
+<tr><td>You have a firmware image, not a single binary</td><td><a href="/skills/firmware/">/firmware</a> first, then <strong>/reverse</strong> on what it unpacks</td></tr>
+<tr><td>The binary talks an undocumented wire format</td><td><a href="/skills/protocol/">/protocol</a>, with <strong>/reverse</strong> to tie fields to code</td></tr>
+<tr><td>You have an APK or IPA</td><td><a href="/skills/mobile/">/mobile</a></td></tr>
+<tr><td>You have the source</td><td>Don&#x27;t reverse it. Use <a href="/skills/source-review/">/source-review</a> or <a href="/skills/patch-diff/">/patch-diff</a></td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A binary you may reverse: open source, your own, an in-scope program artifact or a lawfully obtained file. If access would need unlawful circumvention, the skill stops and records the gap.</li>
+<li>The binary in <code>.labyrinth/quarantine/&lt;name&gt;/</code> if you downloaded it.</li>
+<li>The read-only tools: <code>file</code>, <code>sha256sum</code>, <code>strings</code>, <code>readelf</code>, <code>objdump</code>, <code>nm</code> (or <code>otool</code> and <code>codesign</code> on macOS).</li>
+<li>A decompiler, set by the <code>decompiler</code> setting: <code>ghidra</code> (default), <code>ida</code>, <code>binaryninja</code> or <code>rizin</code>.</li>
+<li>A lab rig for the dynamic steps (see <a href="/skills/lab/">/lab</a>). Without one you can only triage and read.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Sets up</strong> <code>.labyrinth/re/&lt;target&gt;/</code>: copies the checklist (<code>references/worksheets/re-checklist.md</code>) to <code>notes.md</code>, writes <code>provenance.json</code> (source, retrieval time, sha256, version) and hashes the file.</li>
+<li><strong>Triages:</strong> type, architecture, bitness, endianness, format, language and runtime, compiler, packer; strings, imports and exports, symbols, resources, config, certificates and whether keys are present, version info, linked libraries. It reads the shipped protections (PIE, NX, RELRO, canaries, CFI, pointer authentication, fortify, entitlements) into <code>notes.md</code>, because <a href="/skills/exploitability/">/exploitability</a> needs them later. Version strings go to <a href="/skills/study/">/study</a>.</li>
+<li><strong>Maps reachability:</strong> which code handles network, file, IPC or peripheral input. It starts there, not at <code>main()</code>.</li>
+<li><strong>Loads correctly:</strong> right architecture, base and loader, with type libraries and signatures applied so library code is named for you.</li>
+<li><strong>Anchors and recovers structure</strong> from dangerous imports (memory ops, parsers, crypto, deserialization, exec), from strings cross-referenced to their users and from exported handlers: dispatch and parse loops, message handlers, state machines.</li>
+<li><strong>Recovers types and symbols</strong> from access patterns, allocation sizes, vtables, comparisons and masks, and ports symbols from a debug build, an open-source component or another version. The recovery is scripted into <code>scripts/</code> so it replays.</li>
+<li><strong>Writes the skeleton:</strong> source to sink to chain, with addresses and recovered names.</li>
+<li><strong>Confirms dynamically in the rig:</strong> breakpoints on parse entries, function, syscall or coverage tracing, both sides of every boundary traced, behavior diffed across inputs.</li>
+<li><strong>Routes the results:</strong> layouts and entry points to <a href="/skills/fuzz/">/fuzz</a>, patterns to <a href="/skills/variants/">/variants</a>, trust boundaries to <a href="/skills/verify-controls/">/verify-controls</a> and <a href="/skills/theories/">/theories</a>, binary patches to <a href="/skills/patch-diff/">/patch-diff</a>, confirmed bugs to <a href="/skills/exploitability/">/exploitability</a>.</li>
+</ol>
+<p>Gates: static tools that only read the file may run anywhere. Executing, debugging or tracing a downloaded binary happens only in the rig; the <a href="/plugins/labyrinth-core/#hook-rig_guard">rig guard</a> blocks running it from a quarantine folder on the host. Extracted keys are recorded by presence and location only, never used.</p>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/reverse &lt;binary path&gt;
+/reverse &lt;binary path&gt; &lt;focus: parser, handler or function&gt;</code></pre>
+<p>The skill has no script of its own. The read-only triage commands the checklist lists:</p>
+<pre data-lang="bash"><code class="language-bash">file &lt;bin&gt;
+sha256sum &lt;bin&gt;
+strings -n 6 &lt;bin&gt;
+readelf -h -l -d -s &lt;bin&gt;
+objdump -p &lt;bin&gt;
+nm -D &lt;bin&gt;
+checksec --file &lt;bin&gt;          # if installed
+otool -L &lt;bin&gt;                 # macOS
+codesign -d --entitlements - &lt;bin&gt;   # macOS</code></pre>
+<p>Dynamic steps (gdb, strace, ltrace, frida, coverage tracing) run inside the rig wrapper set in your contract, or under <code>docker run</code>, <code>podman run</code>, <code>bwrap</code>, <code>firejail</code>, <code>nsjail</code> or a VM.</p>
+<h2 id="example">Example</h2>
+<p>The target is the fuzz lab&#x27;s parser built as a stripped shared library, the way it might ship without source: <code>labs/fuzz-lab/rec.c</code> compiled with <code>gcc -O1 -fPIC -shared -fstack-protector-strong -D_FORTIFY_SOURCE=2 -Wl,-z,relro,-z,now</code> and <code>strip --strip-unneeded</code>.</p>
+<pre data-lang="text"><code class="language-text">/reverse build/librec.so rec_parse</code></pre>
+<p>Triage, all read-only:</p>
+<pre data-lang="text"><code class="language-text">$ file librec.so
+librec.so: ELF 64-bit LSB shared object, x86-64, version 1 (SYSV), dynamically linked, BuildID[sha1]=770fa68cfbf77d18da6d641fa0c448420ea92302, stripped
+$ sha256sum librec.so
+df17ef62afc4c164e7d3b651807a68dcc618770e63dac02fab0eab7fe047c892  librec.so
+$ nm -D --defined-only librec.so
+0000000000001199 T rec_parse
+$ nm -D --undefined-only librec.so
+...
+                 U free@GLIBC_2.2.5
+                 U malloc@GLIBC_2.2.5
+                 U memcmp@GLIBC_2.2.5
+                 U memcpy@GLIBC_2.14
+                 U realloc@GLIBC_2.2.5
+$ readelf -d librec.so | grep -E &quot;NEEDED|FLAGS|BIND_NOW&quot;
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x000000000000001e (FLAGS)              BIND_NOW
+ 0x000000006ffffffb (FLAGS_1)            Flags: NOW
+$ objdump -s -j .rodata librec.so
+...
+ 2000 4c524543 00                          LREC.</code></pre>
+<p>One export, <code>rec_parse</code>, and the imports say it allocates, copies and grows a buffer. Full RELRO (BIND_NOW plus <code>GNU_RELRO</code>) goes into <code>notes.md</code> for later. The only constant is the magic <code>LREC</code>. Anchoring on the <code>memcmp</code> against it and following the dispatch:</p>
+<pre data-lang="text"><code class="language-text">$ objdump -d --no-show-raw-insn -M intel librec.so
+...
+    11c0:	lea    rsi,[rip+0xe39]        # 2000 &lt;rec_parse@@Base+0xe67&gt;
+    11c7:	call   10a0 &lt;memcmp@plt&gt;
+...
+    12d7:	cmp    rdx,rbp
+    12da:	jb     12f0 &lt;rec_parse@@Base+0x157&gt;
+    12dc:	cmp    al,0x43
+    12de:	je     1340 &lt;rec_parse@@Base+0x1a7&gt;
+    12e0:	cmp    al,0x4e
+    12e2:	je     121b &lt;rec_parse@@Base+0x82&gt;
+    12e8:	cmp    al,0x41
+    12ea:	je     1253 &lt;rec_parse@@Base+0xba&gt;
+...
+    1340:	cmp    rbp,0x1
+    1344:	jbe    12f0 &lt;rec_parse@@Base+0x157&gt;
+    1346:	movzx  ecx,BYTE PTR [r13+0x0]
+    134b:	shl    rcx,0x8
+    134f:	movzx  eax,BYTE PTR [r13+0x1]
+    1354:	or     rcx,rax
+    1357:	cmp    rbp,rcx
+    135a:	jb     12f0 &lt;rec_parse@@Base+0x157&gt;</code></pre>
+<p><em>Abridged illustration of the skeleton Claude writes into <code>notes.md</code>:</em></p>
+<pre data-lang="markdown"><code class="language-markdown">## Skeleton
+source: rec_parse(buf, len) @0x1199, the only export; header &quot;LREC&quot; (memcmp @0x11c7) + version byte 2
+dispatch @0x12dc: type byte &#x27;C&#x27; (0x43) -&gt; 0x1340, &#x27;N&#x27; (0x4e) -&gt; 0x121b, &#x27;A&#x27; (0x41) -&gt; 0x1253, else error
+record: type(1) | length(2, big-endian, in rbp) | payload; length checked against bytes left @0x12d7
+&#x27;C&#x27; @0x1340: count(2, big-endian, rcx) read from payload; checked count &lt;= length @0x1357 (LEAD: the
+  2 count bytes are not subtracted, so the checksum loop @0x136d can read 2 bytes past the record)
+&#x27;A&#x27; @0x1253: realloc of the name buffer; the saved first-byte pointer [rsp+0x10] is not refreshed
+  (LEAD: stale pointer read at finish)
+protections: full RELRO, stack protector requested, stripped</code></pre>
+<p>Step 8 confirms the first lead in the rig. Here the lab&#x27;s own source can be rebuilt with ASan, so a small driver around <code>rec_parse</code> replays a <code>C</code> record of length 2 whose count is 2:</p>
+<pre data-lang="text"><code class="language-text">$ ./build/replay work/count-eq-rlen.rec
+==6057==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x50200000001a ...
+READ of size 1 at 0x50200000001a thread T0
+    #0 0x55fb54ff461b in rec_checksum labs/fuzz-lab/rec.c:32
+    #1 0x55fb54ff4eca in rec_parse labs/fuzz-lab/rec.c:100</code></pre>
+<p>Routing: the record layout and the <code>rec_parse</code> entry go to <a href="/skills/fuzz/">/fuzz</a>; the count-versus-length pattern to <a href="/skills/variants/">/variants</a>; the confirmed over-read to <a href="/skills/crash-triage/">/crash-triage</a> and <a href="/skills/exploitability/">/exploitability</a> with the protections above.</p>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>.labyrinth/re/&lt;target&gt;/provenance.json</code></td><td>Source, retrieval time, sha256, version</td></tr>
+<tr><td><code>.labyrinth/re/&lt;target&gt;/notes.md</code></td><td>The filled checklist, protections, reachability map, recovered structures, the source to sink skeleton with addresses, open questions</td></tr>
+<tr><td><code>.labyrinth/re/&lt;target&gt;/scripts/</code></td><td>Decompiler scripts that replay the type and symbol recovery on the next release</td></tr>
+<tr><td>The decompiler project</td><td>Versioned per release</td></tr>
+<tr><td>Leads in <a href="/skills/theories/">/theories</a></td><td>Each with the address and recovered function name as evidence</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Can I run the binary on my machine to see what it does?</strong>
+Not a downloaded one. Reading it is fine anywhere; running, debugging or tracing it happens only inside the rig, and the rig guard blocks it from a quarantine folder on the host. Your own builds of open source are yours to run.</p>
+<p><strong>The rig guard blocked my gdb command.</strong>
+You ran a debugger or interpreter on something under <code>.labyrinth/quarantine/</code>. Run it through your contract&#x27;s rig wrapper or a sandbox. See <a href="/guides/troubleshooting/">Troubleshooting</a>.</p>
+<p><strong>Why not start at main()?</strong>
+Because the bugs live where untrusted input is parsed. Anchor on dangerous imports, strings and handlers, and work toward or away from the sink.</p>
+<p><strong>I found what looks like an overflow in the decompiler. Can I report it?</strong>
+No. It is a LEAD until it reproduces dynamically and is placed on the ladder by <a href="/skills/exploitability/">/exploitability</a>, then passes <a href="/skills/challenge/">/challenge</a>.</p>
+<p><strong>I found a hard-coded key. Should I test it?</strong>
+No. Record that a key is present and where, never use it.</p>
+<p><strong>Which decompiler does it use?</strong>
+The one in the <code>decompiler</code> setting (default <code>ghidra</code>). It also takes <code>ida</code>, <code>binaryninja</code> and <code>rizin</code>. See <a href="/guides/settings/">Settings</a>.</p>
+<p><strong>How does it differ from /firmware and /protocol?</strong>
+<a href="/skills/firmware/">/firmware</a> gets you from an image to a file system and a surface map; <a href="/skills/protocol/">/protocol</a> recovers a wire format from captures. Both call on <code>/reverse</code> to tie what they see to code.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li><code>provenance.json</code> has a sha256 that matches the file you analyzed.</li>
+<li><code>notes.md</code> lists the protections and a reachability map before any deep dive.</li>
+<li>Recovered names and types in the decompiler come with a script in <code>scripts/</code> that replays them.</li>
+<li>The skeleton names addresses for source, dispatch and sink.</li>
+<li>Every defect you mention was reproduced in the rig, or is still labelled LEAD.</li>
+<li>Each result was routed: fuzz entry, query, theory or ladder.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/firmware/">/firmware</a> or <a href="/skills/mobile/">/mobile</a> → <strong>/reverse</strong> → <a href="/skills/fuzz/">/fuzz</a>, <a href="/skills/variants/">/variants</a>, <a href="/skills/patch-diff/">/patch-diff</a> → <a href="/skills/exploitability/">/exploitability</a> → <a href="/skills/challenge/">/challenge</a></p>
+<p>The binary is the spec when there is no source. Recovery scripts mean the next release costs minutes, not days.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/skills/protocol/">/protocol</a>, <a href="/skills/firmware/">/firmware</a>, <a href="/skills/mobile/">/mobile</a></li>
+<li><a href="/skills/lab/">/lab</a>, <a href="/skills/exploitability/">/exploitability</a></li>
+<li><a href="/guides/research/">Research workflows</a>, <a href="/guides/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/doctrine/#section-19">§19 Reverse engineering</a>, <a href="/doctrine/#section-11">§11 Exploit development</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-2">§2 Autonomy and operations</a></li><li><a href="/doctrine/#section-11">§11 Exploit development</a></li><li><a href="/doctrine/#section-19">§19 Reverse engineering</a>: Triage a binary, Disassembly and decompilation, Type and symbol recovery, Dynamic RE, Feeding the rest of the stack</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-research/skills/reverse/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="reverse-the-binary-is-the-spec">/reverse: the binary is the spec</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-research/skills/reverse/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="reverse-the-binary-is-the-spec">/reverse: the binary is the spec</h2>
 <p>Opposes: starting at main(), reversing library code by hand, and reporting a bug you only read in decompiler output.</p>
 <h3 id="rules">Rules</h3>
 <ul>
@@ -194,10 +356,10 @@
 <li><code>/fuzz</code>, <code>/variants</code>, <code>/patch-diff</code>, <code>/exploitability</code> as above.</li>
 <li><code>/challenge</code> before any RE-derived defect becomes a finding, then <code>/report</code>.</li>
 </ul>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/exploitability/"><span>Previous</span><code>/exploitability</code></a><a class="next" href="/skills/firmware/"><span>Next</span><code>/firmware</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

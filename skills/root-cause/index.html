@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,21 +135,129 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-report/">Report</a></p>
 <h1><code>/root-cause</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">Root cause and taint chain, each hop with file:line and verbatim code.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when writing the Root cause and Taint chain sections of a report, or when asked why a bug happens. Points at the file, line and function, the missing or wrong control, and every hop from input to sink.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/root-cause &lt;finding folder&gt;</code></pre>
-<p>Typed in full it is <code>/labyrinth-report:root-cause</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/root-cause &lt;finding folder&gt;</code></pre><p>Typed in full it is <code>/labyrinth-report:root-cause</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-report@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-report/">Report</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-report@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-report/">Report</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/root-cause</code> writes the two report sections a triager checks first: Root cause and Taint chain. Root cause names the defect in one or two sentences (the missing or wrong control and why it is wrong), then points at the file, the line numbers and the vulnerable code, quoted verbatim from the tested version. Taint chain is a table with one row per hop from the attacker-controlled input to the sink, each with its <code>file:line</code>, the exact code and what is validated there.</p>
+<p>It exists because &quot;the server does not validate input&quot; is not a root cause. A vendor fixes a line, not a behaviour, and a wrong line number is the fastest way to lose a triager&#x27;s trust. <code>check-report.py</code> checks every reference it writes against the real files.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Use it when you write sections 5 and 6 of a report, or when someone asks why a bug happens. It needs the code: source, decompiled code or a self-hostable build. If you only have behaviour, you are still hunting, not reporting.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>The bug is proven and the report needs Root cause and Taint chain</td><td><strong>/root-cause</strong> <code>&lt;finding&gt;</code></td></tr>
+<tr><td>You still have to find the sink in the code</td><td><a href="/skills/source-review/">/source-review</a></td></tr>
+<tr><td>A crash needs bucketing by root cause first</td><td><a href="/skills/crash-triage/">/crash-triage</a></td></tr>
+<tr><td>You want the whole report built</td><td><a href="/skills/report/">/report</a> (it uses these sections)</td></tr>
+<tr><td>You need the controls that did or did not stop it</td><td><a href="/skills/detections/">/detections</a></td></tr>
+<tr><td>Not for this: guessing the cause from responses alone</td><td>Read the code first; the skill refuses to guess from behaviour</td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A finding folder with a proven bug.</li>
+<li>The source (or decompiled code) at the version you tested, inside the project or under the plan&#x27;s <code>source_root</code>.</li>
+<li>If the code is outside the project, <code>source_root</code> set in the plan (absolute, or relative to the plan&#x27;s folder, else to the project), or a <code>--source-root</code> you pass to <code>check-report.py</code>.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Finds the sink first</strong> (where the effect happens), then walks back to the attacker-controlled input, reading the code rather than inferring it from behaviour.</li>
+<li><strong>Writes <code>sections/root-cause.md</code></strong>: the defect in one or two sentences, then <code>path/to/file</code>, the line numbers, and the vulnerable snippet in a code block, copied from the file at the tested version.</li>
+<li><strong>Writes <code>sections/taint-chain.md</code></strong> as a table: <code>Hop | Where | Code | Validated</code>, one row per hop from input to sink, with Nothing where nothing is checked. For a binary, Where holds an address or offset and the decompiled routine name.</li>
+<li><strong>Checks every line number</strong> against the file. References are written as <code>path:line</code>, <code>path:A-B</code> or &quot;<code>path</code>, lines A-B&quot;, the forms <code>check-report.py</code> resolves against the project and the plan&#x27;s <code>source_root</code>. It fails any that points at a missing file or past the end of its file.</li>
+</ol>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/root-cause &lt;finding folder&gt;
+/root-cause .labyrinth/findings/unpack-zipslip</code></pre>
+<p>It writes the two section files; the check runs later in <a href="/skills/final-check/">/final-check</a>, or by hand:</p>
+<pre data-lang="text"><code class="language-text">python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/check-report.py&quot; &lt;finding&gt; [--source-root DIR ...]</code></pre>
+<p><code>--source-root</code> adds a folder that cited files live under (repeatable); the project and every plan&#x27;s <code>source_root</code> are always searched. check-report exits 0 READY, 1 NOT READY, 2 bad input, 3 OPEN.</p>
+<h2 id="example">Example</h2>
+<p>The zip slip lab, copied to <code>.labyrinth/findings/unpack-zipslip/</code>. Its plan says <code>&quot;source_root&quot;: &quot;labs/zipslip-cli&quot;</code>, which check-report reads from the project when the plan&#x27;s own folder has no such folder, so bare <code>unpack.py:36</code> references resolve. You type:</p>
+<pre data-lang="text"><code class="language-text">/root-cause .labyrinth/findings/unpack-zipslip</code></pre>
+<p>Claude finds the sink first (the <code>open(path, &quot;wb&quot;)</code> in <code>extract()</code>), walks back through <code>target_path()</code> to the entry name read from the archive, and writes <code>sections/root-cause.md</code>. Its text:</p>
+<pre data-lang="markdown"><code class="language-markdown">`target_path()` joins the entry name from the archive onto the destination folder and returns it without checking where the result points. `os.path.join(&quot;run/out&quot;, &quot;../escaped.txt&quot;)` is `run/out/../escaped.txt`, which is `run/escaped.txt`. The containment check exists only behind the `FIXED` switch.
+
+`labs/zipslip-cli/unpack.py`, lines 35-42:</code></pre>
+<p>followed by the code, copied from the file:</p>
+<pre data-lang="python"><code class="language-python">def target_path(dest, name):
+    path = os.path.join(dest, name)          # the bug: name may contain ../
+    if FIXED:
+        root = os.path.realpath(dest)
+        real = os.path.realpath(path)
+        if os.path.commonpath([root, real]) != root:
+            raise ValueError(f&quot;blocked path traversal in entry {name!r}&quot;)
+    return path</code></pre>
+<p>Then <code>sections/taint-chain.md</code>, abridged:</p>
+<pre data-lang="markdown"><code class="language-markdown">| Hop | Where | Code (quoted exactly) | Validated |
+|---|---|---|---|
+| 2. Joined onto the destination | `unpack.py:48`, `unpack.py:36` | `path = target_path(dest, name)` and `path = os.path.join(dest, name)          # the bug: name may contain ../` | Nothing: `../` passes through (step 03). Absolute names were not tested and are not claimed |
+| 3. Parent folders created | `unpack.py:52` | `os.makedirs(os.path.dirname(path) or &quot;.&quot;, exist_ok=True)` | Nothing |
+| 4. File written (sink) | `unpack.py:53-54` | `with open(path, &quot;wb&quot;) as f:` then `f.write(data)` | Nothing |</code></pre>
+<p>After the build, the final check resolves every reference:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-report/scripts/check-report.py .labyrinth/findings/unpack-zipslip --qa
+...
+[x] Every file:line reference is inside its file: 13 reference(s) checked
+...</code></pre>
+<p>On a copy of the finding (<code>t-rc</code>) with <code>lines 35-420</code> in the root cause and <code>unpack.py:152</code> in the taint chain, rebuilt, the same check fails, naming both:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-report/scripts/check-report.py .labyrinth/findings/t-rc
+...
+[ ] Every file:line reference is inside its file: sections/root-cause.md: labs/zipslip-cli/unpack.py:35-420 is outside labs/zipslip-cli/unpack.py (79 lines); sections/taint-chain.md: unpack.py:152 is outside unpack.py (79 lines)
+...
+NOT READY: 1 of 25 boxes unchecked. Fix each one, or downgrade the claim.</code></pre>
+<p>The notes lab shows the other failure. A copy (<code>t-src</code>) whose plans still say <code>&quot;source_root&quot;: &quot;..&quot;</code>, an older value that worked only inside <code>labs/notes-app/finding/</code>, cannot find bare <code>server.js</code> references, and the box says how to point it at the code:</p>
+<pre data-lang="text"><code class="language-text">[ ] Every file:line reference is inside its file: finding.json: server.js:72-77: server.js not found under the project or the plan&#x27;s source_root; finding.json: server.js:72-77: server.js not found under the project or the plan&#x27;s source_root; sections/defenses.md: server.js:90: server.js not found under the project or the plan&#x27;s source_root; sections/taint-chain.md: server.js:37: server.js not found under the project or the plan&#x27;s source_root; sections/taint-chain.md: server.js:38: server.js not found under the project or the plan&#x27;s source_root (+8 more). Pass --source-root &lt;folder that holds the cited files&gt;, or set the plan&#x27;s source_root (relative to the plan or the project, or absolute)</code></pre>
+<p>Passing the folder fixes it without editing the plan:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-report/scripts/check-report.py .labyrinth/findings/t-src --source-root labs/notes-app
+...
+[x] Every file:line reference is inside its file: 14 reference(s) checked</code></pre>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>sections/root-cause.md</code></td><td>The defect in one or two sentences, the file and lines, the vulnerable code verbatim</td></tr>
+<tr><td><code>sections/taint-chain.md</code></td><td>One row per hop, input to sink: where, exact code, what is validated</td></tr>
+</tbody>
+</table></div>
+<p><code>build-report.py</code> puts them into report sections 5 and 6.</p>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Does check-report verify that the quoted code matches the lines?</strong>
+No. It checks that each referenced file exists and that the line numbers fall inside it. Matching the snippet to the lines is the skill&#x27;s step 4 and the triager&#x27;s job, so copy the code from the file, never from memory.</p>
+<p><strong>&quot;not found under the project or the plan&#x27;s source_root&quot;: the file exists.</strong>
+A bare name such as <code>server.js:72</code> is resolved against the project and the plan&#x27;s <code>source_root</code>. A relative <code>source_root</code> is read from the plan&#x27;s folder first, then from the project, so <code>labs/notes-app</code> works wherever the plan is copied. Fix the value, or pass <code>--source-root</code>.</p>
+<p><strong>How do I cite a binary?</strong>
+Use the address or offset and the decompiled routine name in the Where column. check-report resolves file references only, so check addresses against the binary yourself.</p>
+<p><strong>One hop has a check that is just too weak. What goes in Validated?</strong>
+Say exactly what is checked (&quot;Digits only&quot;, &quot;Existence only (404 otherwise)&quot;), so the reader sees why it does not stop the attack. Nothing means nothing is checked at all.</p>
+<p><strong>My code has a pipe character, which breaks the table.</strong>
+Quote that line below the table in a code block, as the notes lab&#x27;s taint chain does for its <code>who()</code> helper, and say which hop it belongs to.</p>
+<p><strong>What if I tested a version that is not the latest?</strong>
+Quote the tested version and say which one in the Environment section. If the latest version moved the code, cite both only if you checked both.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li><code>sections/root-cause.md</code> names one missing or wrong control, not &quot;input validation&quot; in general.</li>
+<li>The snippet in it matches the cited lines in the file at the tested version.</li>
+<li>The taint chain starts at attacker input and ends at the sink, one row per hop.</li>
+<li><code>check-report.py</code> shows <code>[x] Every file:line reference is inside its file</code> with a reference count.</li>
+<li>A reader can open each <code>file:line</code> and find the quoted code there.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/source-review/">/source-review</a> → <a href="/skills/experiment/">/experiment</a> → <strong>/root-cause</strong> → <a href="/skills/report/">/report</a> → <a href="/skills/final-check/">/final-check</a></p>
+<p>Root cause and taint chain are the sections the vendor&#x27;s developer reads to make the fix, so they sit next to <a href="/skills/detections/">/detections</a> and the remediation in the report.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/guides/first-report/">Your first report</a></li>
+<li><a href="/guides/research/">Research workflows</a></li>
+<li><a href="/skills/summary/">/summary</a> and <a href="/skills/severity/">/severity</a></li>
+<li><a href="/doctrine/#section-4">§4 Evidence standard</a> and <a href="/doctrine/#section-13">§13 Program analysis</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-4">§4 Evidence standard</a>: Required structure</li><li><a href="/doctrine/#section-13">§13 Program analysis</a></li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-report/skills/root-cause/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="root-cause-point-at-the-line">/root-cause: point at the line</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-report/skills/root-cause/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="root-cause-point-at-the-line">/root-cause: point at the line</h2>
 <p>Opposes: &quot;the server does not validate input&quot; with no file, no line and no code.</p>
 <h3 id="steps">Steps</h3>
 <ol>
@@ -162,10 +279,10 @@
 <ul>
 <li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/04-evidence-standard.md</code>: Required structure (sections 5 and 6).</li>
 </ul>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/evidence-log/"><span>Previous</span><code>/evidence-log</code></a><a class="next" href="/skills/proof-level/"><span>Next</span><code>/proof-level</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

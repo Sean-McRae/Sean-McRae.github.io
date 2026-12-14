@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,21 +135,187 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-report/">Report</a></p>
 <h1><code>/retest</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">Re-runs the PoC against a fix and writes the fixed or not-fixed result.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when a vendor or owner says a finding is fixed, or when asked to check a fix. Replays the report&#x27;s own PoC against the fixed build in a clean room and writes fixed or not fixed.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/retest &lt;finding folder&gt; [--label &lt;build or commit&gt;]</code></pre>
-<p>Typed in full it is <code>/labyrinth-report:retest</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/retest &lt;finding folder&gt; [--label &lt;build or commit&gt;]</code></pre><p>Typed in full it is <code>/labyrinth-report:retest</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-report@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-report/">Report</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-report@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-report/">Report</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/retest</code> answers one question after a vendor or owner says a bug is fixed: does the report&#x27;s own PoC still work? It runs <code>poc.sh</code>, unchanged, three times in a clean room against the fixed build, and writes one verdict to <code>retest.md</code>: FIXED, NOT FIXED or INCONCLUSIVE. Every retest is also appended to <code>retest.json</code>, the fix&#x27;s history.</p>
+<p>It exists because &quot;fixed&quot; is a claim, and a changelog entry is not evidence. The PoC decides. The skill also keeps you honest in the other direction: you never edit the PoC until it fails. If you know other inputs that reach the same root cause (a tar archive instead of a zip, <code>../../</code> instead of <code>../</code>), you write each as a variant plan, prove it on the vulnerable build, and retest it alongside the main PoC. One variant that still reproduces makes the whole retest NOT FIXED.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Use <code>/retest</code> when the other side says it shipped a fix, when <a href="/skills/submit/">/submit</a> tracking moves a report to resolved, or before you sign off an internal ticket. Use it again on every new build they hand you.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>The vendor says it is fixed and you have the patched build</td><td><strong>/retest</strong></td></tr>
+<tr><td>You are still writing the report and want to show the fix works</td><td><a href="/skills/report/">/report</a> (its step 6 runs <code>replay.py --fixed</code>)</td></tr>
+<tr><td>You want other inputs that hit the same root cause before retesting</td><td><a href="/skills/variants/">/variants</a>, then <strong>/retest</strong> with <code>--variant</code></td></tr>
+<tr><td>A fix commit landed and you want to know what it changed and what it missed</td><td><a href="/skills/patch-diff/">/patch-diff</a></td></tr>
+<tr><td>The report has not been built or replayed yet</td><td>Not this. Run <a href="/skills/report/">/report</a> first: retest needs <code>poc.sh</code></td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A finding folder with <code>poc.sh</code> and <code>bundle.json</code>, built by <a href="/skills/report/">/report</a> (<code>build-report.py</code>).</li>
+<li>An engagement contract at <code>.labyrinth/contract.json</code> from <a href="/skills/setup/">/setup</a>, with the fixed build in scope.</li>
+<li>The fixed build, reachable: a second address (the notes lab on its fixed port) or the same tool with a switch (<code>FIXED=1</code> on the zip slip lab&#x27;s <code>unpack.py</code>).</li>
+<li>The same test accounts and data as the original run. Any secret the plan needs, exported in your shell.</li>
+<li>For variants: one plan file per variant, in the same shape as the finding&#x27;s PoC plan.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Scope and target.</strong> Claude confirms the fixed build is in the contract and finds out how it is selected. The plan&#x27;s <code>fixed</code> entry says which: an <code>env</code> switch on the same target (the CLI lab adds <code>FIXED=1</code>), or another target to point <code>TARGET</code> at.</li>
+<li><strong>Run the PoC unchanged.</strong> <code>retest.py</code> copies <code>poc.sh</code> into a fresh temp folder with a clean environment, three times. It adds the plan&#x27;s <code>fixed.env</code> itself and prints what it added (<code>--no-plan-fixed</code> turns that off, and it then prints that it was left out). Hosts in the variables and the PoC are checked against the contract first, and so is a path variable such as <code>TARGET</code> for a local tool, which must name a file a package, executable, app or other scope entry covers: no contract stops it with exit 4, a host or path out of scope with exit 5, a missing variable with exit 2 (one line per variable: how to pass it and the plan&#x27;s <code>how</code> for getting it), and nothing runs.</li>
+<li><strong>Decide.</strong> Each run&#x27;s exit code decides that run. Every run exits 1 (exploit failed, setup and controls held): <strong>FIXED</strong>. Any run exits 0 (exploit still works): <strong>NOT FIXED</strong>. Anything else (a control failed, a timeout, mixed results): <strong>INCONCLUSIVE</strong>, which means the environment is wrong, and it is never reported as fixed.</li>
+<li><strong>Read the result.</strong> Claude reads <code>retest.md</code>. If not fixed, it names the step that still succeeds. If fixed, it checks whether the fix covers the root cause or only this input.</li>
+<li><strong>Variants.</strong> For each variant you know of, Claude writes a plan (for example <code>variant-tar.json</code>), never a hand-edited script. It proves the variant on the vulnerable build first with <code>capture.mjs</code> and redacts the evidence. A variant whose exploit step fails there is dropped. Then the retest runs again with <code>--variant</code> for each one: <code>retest.py</code> generates each variant&#x27;s PoC into <code>variants/&lt;plan name&gt;.sh</code> with build-report&#x27;s own generator, scope-checks it and runs it three times.</li>
+<li><strong>Rebuild.</strong> <code>build-report.py</code> runs again so the report&#x27;s Remediation section shows the last retest, naming each variant, and the bundle attaches each variant&#x27;s PoC, its masked plan and its evidence zip.</li>
+</ol>
+<p>The skill refuses two shortcuts: changing <code>poc.sh</code> until it fails, and calling a fix done on someone&#x27;s word.</p>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/retest &lt;finding folder&gt;
+/retest &lt;finding folder&gt; --label &quot;&lt;build, version or commit&gt;&quot;</code></pre>
+<p>The script Claude runs:</p>
+<pre data-lang="bash"><code class="language-bash">python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/retest.py&quot; &lt;finding&gt; --env TARGET=&lt;target&gt; --label &quot;&lt;build or commit&gt;&quot;
+
+# a plan with secret variables: export first, pass by name only
+export ALICE_PASSWORD=...
+python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/retest.py&quot; &lt;finding&gt; --env TARGET=http://127.0.0.1:4311 --pass-env ALICE_PASSWORD --label &quot;FIXED=1&quot;
+
+# the main PoC plus a variant
+python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/retest.py&quot; &lt;finding&gt; --env TARGET=&lt;target&gt; --variant &lt;finding&gt;/variant-tar.json --label &quot;&lt;build&gt;&quot;</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Flag</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>--env NAME=VALUE</code></td><td>A plain variable for <code>poc.sh</code>, such as <code>TARGET</code>. A relative path variable is made absolute against your current folder, and the command says so</td></tr>
+<tr><td><code>--pass-env NAME</code></td><td>A secret you exported in your shell; never typed on the command line</td></tr>
+<tr><td><code>--label TEXT</code></td><td>What you retested: the fix commit, build or version. Goes into <code>retest.md</code> and <code>retest.json</code></td></tr>
+<tr><td><code>--variant PLAN</code></td><td>Also retest a variant plan (repeatable). FIXED then needs every variant fixed</td></tr>
+<tr><td><code>--no-plan-fixed</code></td><td>Do not add the plan&#x27;s <code>fixed.env</code>, and say so. Use it to run against the vulnerable build on purpose</td></tr>
+<tr><td><code>--plan PLAN</code></td><td>The PoC plan, when it is not the one <code>bundle.json</code> names (default: <code>poc_plan</code>, else <code>replay.json</code>)</td></tr>
+<tr><td><code>--poc</code>, <code>--runs</code>, <code>--timeout</code>, <code>--project</code></td><td>Another PoC file, the run count (default 3), seconds per run (default 120), the project folder</td></tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Exit</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>FIXED: every run of the PoC and of every variant exited 1</td></tr>
+<tr><td>1</td><td>NOT FIXED: at least one run exited 0</td></tr>
+<tr><td>3</td><td>INCONCLUSIVE: setup or a control failed, a timeout, or mixed results. Fix the environment and retest</td></tr>
+<tr><td>2</td><td>Bad input, or a variable <code>poc.sh</code> needs was not passed. Nothing ran</td></tr>
+<tr><td>4</td><td>No engagement contract. Nothing ran</td></tr>
+<tr><td>5</td><td>A host, or a path variable&#x27;s file, is out of scope. Nothing ran</td></tr>
+</tbody>
+</table></div>
+<p><code>poc.sh</code> itself exits 0 when the exploit reproduced, 1 when it did not while setup, baseline and controls held, and 2 when the run was inconclusive or a variable was missing.</p>
+<h2 id="example">Example</h2>
+<p>The zip slip lab (<code>labs/zipslip-cli</code>) ships a finding whose report already shows the fix works for zip archives. Its <code>finding.json</code> also says tar archives take the same path through <code>target_path()</code>, marked IMPLIED and &quot;not tested&quot;. That is a variant worth retesting before you sign the fix off. All paths below are relative to the repository root, which is the project folder in this run.</p>
+<p>You type:</p>
+<pre data-lang="text"><code class="language-text">/retest .labyrinth/findings/unpack-zipslip --label &quot;unpack.py FIXED=1&quot;</code></pre>
+<p>Claude reads the plan&#x27;s <code>fixed</code> entry (<code>FIXED=1</code> on the same <code>unpack.py</code>) and writes <code>variant-tar.json</code> in the finding folder: the same four steps (setup, baseline, exploit, control), building tar archives instead of zips. It proves the variant on the vulnerable build first:</p>
+<pre data-lang="text"><code class="language-text">$ TARGET=$PWD/labs/zipslip-cli/unpack.py node plugins/labyrinth-report/scripts/capture.mjs \
+    .labyrinth/findings/unpack-zipslip/variant-tar.json \
+    --out .labyrinth/findings/unpack-zipslip/evidence-variant-tar --project $PWD
+PASS step 01 Build a benign, a malicious and a control tar archive
+PASS step 02 A normal tar archive extracts inside the destination
+PASS step 03 A tar entry named ../escaped.txt is written outside the destination
+PASS step 04 Without ../ in the name, the same tar entry stays inside
+4/4 steps passed · 6 files written (5 hashed in hashes.txt, plus hashes.txt) · .labyrinth/findings/unpack-zipslip/evidence-variant-tar
+note: no browser to draw terminal frames: step(s) 01, 02, 03, 04 have text evidence only (no PNG). Run setup.sh (ask the user first) or set LABYRINTH_CHROMIUM for the pictures.
+$ python3 plugins/labyrinth-report/scripts/redact.py .labyrinth/findings/unpack-zipslip/evidence-variant-tar \
+    --plan .labyrinth/findings/unpack-zipslip/variant-tar.json --project $PWD
+0 file(s) changed, 0 value(s) masked (strict)</code></pre>
+<p>Against the vulnerable build (<code>--no-plan-fixed</code>), both the PoC and the variant must still reproduce:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-report/scripts/retest.py .labyrinth/findings/unpack-zipslip \
+    --env TARGET=labs/zipslip-cli/unpack.py --variant .labyrinth/findings/unpack-zipslip/variant-tar.json \
+    --no-plan-fixed --label &quot;unpack.py vulnerable (FIXED unset)&quot;
+the plan&#x27;s fixed build was not added (--no-plan-fixed): FIXED=1 left out, the PoC runs against what the variables you passed point at
+...
+retest: not fixed (poc.sh 0, 0, 0; variant-tar.json 0, 0, 0) -&gt; .labyrinth/findings/unpack-zipslip/retest.md
+exit 1</code></pre>
+<p>Then the real retest, against the fixed build:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-report/scripts/retest.py .labyrinth/findings/unpack-zipslip \
+    --env TARGET=labs/zipslip-cli/unpack.py --variant .labyrinth/findings/unpack-zipslip/variant-tar.json \
+    --label &quot;unpack.py FIXED=1&quot;
+fixed build from the plan: the same unpack.py run with FIXED=1, which turns on the patched path check (adds FIXED=1)
+...
+retest: fixed (poc.sh 1, 1, 1; variant-tar.json 1, 1, 1) -&gt; .labyrinth/findings/unpack-zipslip/retest.md
+exit 0</code></pre>
+<p><code>retest.md</code> now starts:</p>
+<pre data-lang="markdown"><code class="language-markdown"># Retest: FIXED
+
+- When: 2026-12-14T11:25:17Z
+- What was retested: unpack.py FIXED=1 (with FIXED=1 from the plan&#x27;s `fixed`)
+- Hosts (scope-checked): none (local)
+- PoC: `poc.sh` (sha256 `b812a0f911a468f0eae975b690be908e09fb075f73fbe51ba4509171ca236a3a`), 3 clean-room run(s): fixed
+- Exit codes: 1, 1, 1 (0 = still exploitable, 1 = exploit blocked with setup and controls intact, other = inconclusive)
+- Variant `variant-tar.json` (PoC `variants/variant-tar.sh`, sha256 `541e79abda0f85bc…`): fixed, exit codes 1, 1, 1</code></pre>
+<p>Its last-run output shows why: <code>unpack: blocked path traversal in entry &#x27;../escaped.txt&#x27;</code>, then <code>FAIL step 03 (exploit)</code> and <code>PASS step 04 (control)</code>. Finally Claude rebuilds the report, and Remediation now ends with:</p>
+<pre data-lang="text"><code class="language-text">Last retest: **FIXED** at 2026-12-14T11:25:17Z (unpack.py FIXED=1; poc.sh exit codes 1, 1, 1; variant `variant-tar.json` (`variants/variant-tar.sh`): fixed, exit codes 1, 1, 1).</code></pre>
+<p>The rebuilt bundle attaches the variant too. From <code>submission.md</code>&#x27;s Attachments list:</p>
+<pre data-lang="text"><code class="language-text">- `variants/variant-tar.sh`: the PoC of variant variant-tar (another input for the same root cause), written by retest.py; same exit codes as poc.sh
+- `variants/variant-tar.shared.json`: the plan of variant variant-tar with secrets masked
+- `evidence-variant-tar.zip`: the redacted evidence-variant-tar folder: the capture of variant variant-tar</code></pre>
+<p><em>Abridged illustration of Claude&#x27;s reply:</em></p>
+<pre data-lang="text"><code class="language-text">fixed: unpack.py FIXED=1, exit codes 1, 1, 1 (variant-tar.json 1, 1, 1)
+.labyrinth/findings/unpack-zipslip/retest.md
+The patched check resolves every entry against the destination, so it covers the root cause for
+both zip and tar input, not only the ../escaped.txt name the PoC uses.</code></pre>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>retest.md</code></td><td>The last retest: <code># Retest: FIXED</code>, <code>NOT FIXED</code> or <code>INCONCLUSIVE</code>, the label, the PoC hash, every exit code, each variant&#x27;s runs and the redacted output of the last run</td></tr>
+<tr><td><code>retest.json</code></td><td>Every retest ever run on this finding, appended, with label, hashes, variables passed (names only) and each run&#x27;s exit code</td></tr>
+<tr><td><code>variants/&lt;plan name&gt;.sh</code></td><td>The PoC generated from each <code>--variant</code> plan, attached at the next build</td></tr>
+<tr><td><code>variants/&lt;plan name&gt;.shared.json</code>, <code>evidence-&lt;variant&gt;.zip</code></td><td>Written by the next build: the variant plan with secrets masked, and the zip of its redacted evidence folder, both attached</td></tr>
+<tr><td><code>evidence-&lt;variant&gt;/</code></td><td>The variant&#x27;s capture on the vulnerable build, proving it is a real variant</td></tr>
+<tr><td><code>report.md</code></td><td>After the rebuild, Remediation shows the last retest and each variant&#x27;s result</td></tr>
+<tr><td><code>.labyrinth/blobs/</code></td><td>The full output of every run, by sha256</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Why does it say INCONCLUSIVE instead of FIXED?</strong>
+At least one run exited something other than 0 or 1: a setup, baseline or control step failed, or a run timed out. The PoC could not tell whether the exploit is blocked, so the verdict is not FIXED. Read the last-run output in <code>retest.md</code>, fix the environment (wrong target, server down, account changed), and retest. Pointing <code>TARGET</code> at the wrong file gave <code>retest: inconclusive (poc.sh 2, 2, 2)</code> and exit 3 in our runs, once the contract covered that file; a file it does not cover is refused first, with exit 5.</p>
+<p><strong>It stopped with &quot;poc.sh needs these variables, and they were not passed. Nothing was run.&quot;</strong>
+Every variable <code>poc.sh</code> checks must be passed. The message has one line per variable, such as <code>TARGET: add --env TARGET=&lt;value&gt;.</code> followed by the plan&#x27;s own <code>how</code> for getting it. Plain values go in with <code>--env NAME=VALUE</code>. Secrets are exported in your shell and passed with <code>--pass-env NAME</code>. The exit code is 2 and nothing ran.</p>
+<p><strong>It refused with exit 5 and &quot;Scope check failed&quot; for a local file.</strong>
+A path variable (<code>TARGET</code> for the zip slip lab) must name a file that a package, executable, app or other entry in the contract covers. Point it at the tool the contract names, or add the fixed build to the contract with /setup if the program covers it.</p>
+<p><strong>Can I tweak poc.sh so it works on the new build?</strong>
+No. A retest that edits the PoC until it fails proves nothing. If the new build needs different setup (a new login flow, a renamed field), change the plan and rebuild the PoC with <a href="/skills/report/">/report</a>, then replay it on the vulnerable build before you retest.</p>
+<p><strong>How is this different from <code>replay.py --fixed</code>?</strong>
+Both run the same PoC in the same clean room. <code>replay.py --fixed</code> belongs to <a href="/skills/report/">/report</a>: it writes <code>replay-result-fixed.json</code> for the original report. <code>retest.py</code> is for later builds: it writes <code>retest.md</code>, keeps a history in <code>retest.json</code>, takes a <code>--label</code>, and retests variants.</p>
+<p><strong>What counts as a variant?</strong>
+Another input that reaches the same root cause: a different archive format, a deeper <code>../../</code>, another route to the same unchecked handler. It must be written as a plan of the same shape as the PoC plan and must reproduce on the vulnerable build first. A variant that does not reproduce there is not a variant; drop it.</p>
+<p><strong>Why run it against the vulnerable build at all?</strong>
+To prove the variant (and the PoC) still reproduce today. If both say NOT FIXED on the vulnerable build and FIXED on the patched one, the fix is what changed. <code>--no-plan-fixed</code> leaves out the plan&#x27;s <code>FIXED=1</code> for that run.</p>
+<p><strong>Does retest.md go to the vendor?</strong>
+Yes. After a retest, <code>retest.md</code> is on the attachment list in <code>submission.md</code> and <code>bundle.json</code> the next time you build. <a href="/skills/submit/">/submit</a> lists it.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li>The verdict line names the label you gave, the exit codes of every run and the path of <code>retest.md</code>.</li>
+<li><code>head -n1 retest.md</code> prints <code># Retest: FIXED</code>, <code># Retest: NOT FIXED</code> or <code># Retest: INCONCLUSIVE</code>.</li>
+<li>The PoC sha256 in <code>retest.md</code> matches the <code>poc_sha256</code> in <code>bundle.json</code>: the PoC you retested is the one in the report.</li>
+<li>Every variant appears in <code>retest.md</code> with its own exit codes, in <code>variants/</code>, and after the rebuild in the Attachments list and the &quot;Last retest:&quot; line.</li>
+<li><code>retest.json</code> grows by one entry per retest, and earlier entries are unchanged.</li>
+<li>After the rebuild, report.md&#x27;s Remediation section says &quot;Last retest:&quot; with the same verdict.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/report/">/report</a> → <a href="/skills/final-check/">/final-check</a> → <a href="/skills/submit/">/submit</a> → <strong>/retest</strong></p>
+<p>Retest runs after the report is out and the other side says it is fixed. When <a href="/skills/submit/">/submit</a> records a status of resolved, it sends you here.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/skills/variants/">/variants</a>: find other inputs for the same root cause</li>
+<li><a href="/skills/patch-diff/">/patch-diff</a>: read what the fix changed and what it missed</li>
+<li><a href="/guides/first-report/">Your first report</a>: section 7 retests the notes lab&#x27;s fix</li>
+<li><a href="/doctrine/#section-4">Evidence standard</a>: the reproduction standard and the clean-room replay gate</li>
+<li><a href="/doctrine/#section-11">Exploit development</a>: reliability and generality</li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-4">§4 Evidence standard</a>: Reproduction standard, Clean-room replay and sign-off</li><li><a href="/doctrine/#section-11">§11 Exploit development</a>: Reliability and generality</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-report/skills/retest/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="retest-the-poc-decides-not-the-changelog">/retest: the PoC decides, not the changelog</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-report/skills/retest/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="retest-the-poc-decides-not-the-changelog">/retest: the PoC decides, not the changelog</h2>
 <p>Opposes: &quot;fixed&quot; because someone said so, and retests that change the PoC until it fails.</p>
 <h3 id="steps">Steps</h3>
 <ol>
@@ -148,13 +323,14 @@
 <li>Run the report&#x27;s own PoC, unchanged:
 <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/retest.py&quot; &lt;finding&gt; --env TARGET=&lt;target&gt; --label &quot;&lt;build, version or commit&gt;&quot;</code>
 <ul>
-<li>It adds the plan&#x27;s <code>fixed.env</code> itself and prints what it added (<code>--no-plan-fixed</code> to leave it out, <code>--plan &lt;plan&gt;</code> for a finding whose PoC plan is not the default).</li>
-<li>Only when the plan has secret variables: <code>export NAME=...</code> first, then add <code>--pass-env NAME</code>. If one is unset, ask the user; a variable poc.sh needs that is missing stops the retest (exit 2) before it runs.
+<li>It adds the plan&#x27;s <code>fixed.env</code> itself and prints what it added (<code>--no-plan-fixed</code> to leave it out, and it then prints that it was not added; <code>--plan &lt;plan&gt;</code> for a finding whose PoC plan is not the default).</li>
+<li>Only when the plan has secret variables: <code>export NAME=...</code> first, then add <code>--pass-env NAME</code>. If one is unset, ask the user; a variable poc.sh needs that is missing stops the retest (exit 2) before it runs, with one line per variable saying how to pass it and the plan&#x27;s <code>how</code> for getting it.</li>
+<li>A path variable (<code>variables.NAME.path</code>, like TARGET for the CLI lab) must name a file that a package, executable, app or other scope entry of the contract covers. Any other path is refused (exit 5) before anything runs.
 It runs <code>poc.sh</code> three times in fresh temp folders and decides:</li>
 <li>every run exits 1 (exploit failed, setup and controls held): <strong>fixed</strong> (exit 0)</li>
 <li>any run exits 0 (exploit still works): <strong>not fixed</strong> (exit 1)</li>
 <li>anything else (controls or setup failed, mixed results): <strong>inconclusive</strong> (exit 3). The environment is not as expected; fix that and retest. Inconclusive is never reported as fixed.</li>
-<li>retest.py itself also exits 2 (bad input, or a variable poc.sh needs was not passed), 4 (no contract) or 5 (out of scope); nothing runs then.
+<li>retest.py itself also exits 2 (bad input, or a variable poc.sh needs was not passed), 4 (no contract) or 5 (a host or a path variable out of scope); nothing runs then.
 poc.sh&#x27;s own codes, which decide each run: 0 reproduced, 1 not reproduced while setup, baseline and controls held, 2 inconclusive or a variable missing.</li>
 </ul></li>
 <li>Read <code>retest.md</code>. If not fixed, say which step still succeeds. If fixed, check the fix covers the root cause and not just this input. For each variant you know of (/variants: another input to the same root cause, such as a tar archive or <code>../../</code>):
@@ -163,7 +339,7 @@ poc.sh&#x27;s own codes, which decide each run: 0 reproduced, 1 not reproduced w
 <li>Prove it on the vulnerable build first: <code>node &quot;${CLAUDE_PLUGIN_ROOT}/scripts/capture.mjs&quot; &lt;finding&gt;/variant-tar.json --out &lt;finding&gt;/evidence-variant-tar --project &quot;$CLAUDE_PROJECT_DIR&quot;</code> with the same variables, then redact.py on that folder. A variant whose exploit step fails there is not a variant: drop it.</li>
 <li>Retest the main PoC and every variant together: add <code>--variant &lt;finding&gt;/variant-tar.json</code> (repeatable) to the step 2 command. retest.py builds each variant&#x27;s PoC with build-report.py&#x27;s own generator into <code>&lt;finding&gt;/variants/&lt;plan name&gt;.sh</code>, scope-checks it and runs it three times like poc.sh. FIXED needs the PoC and every variant fixed; one variant that reproduces makes it NOT FIXED. retest.md lists each variant&#x27;s runs.</li>
 </ul></li>
-<li>Rebuild the report so Remediation shows the last retest: <code>build-report.py &lt;finding&gt; --plan &lt;plan&gt; --evidence &lt;ev&gt;</code>.</li>
+<li>Rebuild the report so Remediation shows the last retest: <code>build-report.py &lt;finding&gt; --plan &lt;plan&gt; --evidence &lt;ev&gt;</code>. Remediation&#x27;s &quot;Last retest&quot; line names each variant and its result, and the bundle attaches each variant&#x27;s PoC (<code>variants/&lt;name&gt;.sh</code>), its plan with secrets masked (<code>variants/&lt;name&gt;.shared.json</code>) and the zip of its evidence folder (<code>evidence-&lt;name&gt;.zip</code>, when it was captured). /final-check then wants a redaction log in each variant evidence folder too.</li>
 </ol>
 <h3 id="files">Files</h3>
 <p>Reads <code>poc.sh</code>, any <code>--variant</code> plans, <code>.labyrinth/contract.json</code>. Writes <code>variants/&lt;plan name&gt;.sh</code> (one per variant), <code>retest.json</code> (every retest, appended) and <code>retest.md</code> (the last one: <code># Retest: FIXED</code>, <code>NOT FIXED</code> or <code>INCONCLUSIVE</code>), full outputs in <code>.labyrinth/blobs/</code>.</p>
@@ -174,10 +350,10 @@ poc.sh&#x27;s own codes, which decide each run: 0 reproduced, 1 not reproduced w
 <li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/04-evidence-standard.md</code>: Reproduction standard, Clean-room replay gate.</li>
 <li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/11-exploit-development.md</code>: Reliability and generality.</li>
 </ul>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/detections/"><span>Previous</span><code>/detections</code></a><a class="next" href="/skills/dupe-check/"><span>Next</span><code>/dupe-check</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

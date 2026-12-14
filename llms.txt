@@ -17,6 +17,12 @@ Install: `/plugin marketplace add Sean-McRae/labyrinth`, then `/plugin install l
 - [Running autopilot safely](https://sean-mcrae.github.io/guides/autopilot/): Let the loop run for hours inside the contract, with integrity checks, a sandboxed rig and nothing sent without you.
 - [Settings reference](https://sean-mcrae.github.io/guides/settings/): Every plugin option, the project files Labyrinth reads and writes, and the environment variables that change its behaviour.
 - [Troubleshooting](https://sean-mcrae.github.io/guides/troubleshooting/): What to do when the scope gate blocks you, the contract is missing, the browser won't start, or a hook misbehaves.
+- [Tutorial: from an empty folder to a report on a web bug](https://sean-mcrae.github.io/guides/tutorial-web-bug/): Walk the notes lab from a blank project to a checked report, one skill at a time, with the commands Claude runs and the output they print.
+- [Tutorial: retest a fix and its variants](https://sean-mcrae.github.io/guides/tutorial-retest/): Replay the zip slip lab's PoC against the fixed build, retest it with two variant plans, read FIXED, NOT FIXED and INCONCLUSIVE, and rebuild the report.
+- [Tutorial: fuzz a parser and triage the crashes](https://sean-mcrae.github.io/guides/tutorial-fuzz/): Generate a harness for the fuzz lab's record parser, build it, run it, bucket the crashes by root cause, and hand a bucket to /exploitability.
+- [Tutorial: turn a patch into a variant hunt](https://sean-mcrae.github.io/guides/tutorial-patch-variants/): Diff a fix with patch_diff.py, test what it might have missed, turn the fixed pattern into a stored grep query, sweep with it, and keep the lesson as a technique card.
+- [Glossary](https://sean-mcrae.github.io/guides/glossary/): Every Labyrinth term in one place, with what it means in practice and where it comes from.
+- [FAQ](https://sean-mcrae.github.io/guides/faq/): Short answers to the questions people ask before and while using Labyrinth.
 
 ## Skills: Core (labyrinth-core)
 
@@ -89,6 +95,8 @@ Install: `/plugin marketplace add Sean-McRae/labyrinth`, then `/plugin install l
 
 ## Reference
 
+- [Learn](https://sean-mcrae.github.io/learn/): the path from scope to report, step by step
+- [Command line](https://sean-mcrae.github.io/reference/cli/): every script with its full --help
 - [Plugins](https://sean-mcrae.github.io/plugins/): what each plugin contains
 - [Doctrine](https://sean-mcrae.github.io/doctrine/): the twenty doctrine sections and what enforces each
 - [Changelog](https://sean-mcrae.github.io/changelog/): every release

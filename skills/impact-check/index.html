@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group" open><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,20 +135,123 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-core/">Core</a></p>
 <h1><code>/impact-check</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">The &quot;so what&quot; gate: what the attacker actually gains, and what a foothold would reach, without pivoting to prove it.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use before calling anything IMPACT PROVEN, and when deciding how severe a confirmed bug is. The &quot;so what&quot; gate: what the attacker actually gains, and what a foothold would reach, reasoned without pivoting or touching anything further.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/impact-check [finding folder]</code></pre>
-<p>Typed in full it is <code>/labyrinth-core:impact-check</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
-/plugin install labyrinth-core@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-core/">Core</a> plugin.</p>
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/impact-check [finding folder]</code></pre><p>Typed in full it is <code>/labyrinth-core:impact-check</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+/plugin install labyrinth-core@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-core/">Core</a> plugin.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/impact-check</code> is the &quot;so what&quot; gate. Before anything is called IMPACT PROVEN, it makes you answer in writing what the attacker actually gets, on a realistic build, today; which parts of that are demonstrated and which are only implied; how scale was established without bulk access; what a foothold would reach (reasoned, never pivoted); and the single experiment that would move the finding up a tier.</p>
+<p>From those answers it sets one verdict: IMPACT PROVEN, DEFECT, NO IMPACT, or LEAD. It writes them to <code>impact.md</code> in the finding folder and updates <code>verdict</code> and <code>header</code> in <code>finding.json</code>. It exists because the most common failure in security research write-ups is calling a mechanism impact: an out-of-bounds read happening is not a data leak until someone shows what leaks to whom.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Run it before calling anything IMPACT PROVEN and whenever you need to decide how severe a confirmed bug is. It usually follows <a href="/skills/challenge/">/challenge</a>, which asks the broader questions; <code>/impact-check</code> answers the impact ones in depth and writes the verdict.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>A bug is confirmed and you&#x27;re about to call it proven</td><td><strong>/impact-check</strong> <code>&lt;folder&gt;</code></td></tr>
+<tr><td>Someone just claimed a finding and nobody has questioned it</td><td><a href="/skills/challenge/">/challenge</a> first</td></tr>
+<tr><td>The bug is IMPACT PROVEN and you need a CVSS vector</td><td><a href="/skills/severity/">/severity</a></td></tr>
+<tr><td>You want to know how far a memory-safety bug ladders</td><td><a href="/skills/exploitability/">/exploitability</a></td></tr>
+<tr><td>You&#x27;re ranking several leads to decide which to push</td><td><a href="/skills/target-profile/">target-profile</a></td></tr>
+<tr><td>Not for this: nothing has been shown to be a bug yet</td><td>It&#x27;s a LEAD. Run <a href="/skills/experiment/">/experiment</a></td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A finding folder <code>.labyrinth/findings/&lt;id&gt;/</code> with <code>finding.json</code> (schema: <code>references/schemas/finding.schema.json</code>).</li>
+<li>Captures for whatever you call demonstrated: ledger entries in <code>.labyrinth/ledger.jsonl</code>, screenshots, crash logs.</li>
+<li>A named build and config for the target. For the labs: the vulnerable copy (default) and the fixed copy (<code>FIXED=1</code>).</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>What does the attacker get?</strong> One concrete sentence: which bytes, which records, whose account, which command, which service is denied and to whom.</li>
+<li><strong>Demonstrated or implied?</strong> Each demonstrated part points to its capture. Everything else is labelled IMPLIED.</li>
+<li><strong>How was scale established?</strong> Pagination metadata, ID ranges, a tenant boundary crossed with your own two accounts, one benign record, a canary. Never an extraction.</li>
+<li><strong>What does a foothold reach?</strong> The next trust boundary, what the compromised component can touch, which credentials it holds. This is reasoning only. It refuses to pivot, move laterally, persist or access further systems unless the program explicitly authorizes it; a boundary is shown crossable with a benign marker and then it stops.</li>
+<li><strong>What would move it up a tier?</strong> The single next experiment and its cost, which becomes NEXT RUNG.</li>
+<li><strong>Verdict.</strong> All of question 1 demonstrated on a named build and config: IMPACT PROVEN, handed to <a href="/skills/report/">/report</a>. A real bug with &quot;nothing yet&quot; for question 1: DEFECT, NO IMPACT, with what blocks impact on line one and PROVIDES/NEEDS filled. Not shown to be a bug: LEAD.</li>
+<li><strong>Writes</strong> <code>impact.md</code> and updates <code>finding.json</code> (<code>verdict</code>, <code>header</code>).</li>
+</ol>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/impact-check
+/impact-check .labyrinth/findings/&lt;id&gt;</code></pre>
+<p>No script. Claude reads the folder and the ledger, asks you for anything missing, and writes the files.</p>
+<h2 id="example">Example</h2>
+<p>The notes lab IDOR, after <code>/challenge</code>. The vulnerable app runs on port 4310 and the fixed copy (<code>FIXED=1</code>) on 4311. You type:</p>
+<pre data-lang="text"><code class="language-text">/impact-check .labyrinth/findings/notes-idor</code></pre>
+<p>The demonstrated part rests on runs already in the ledger. Alice, signed in, reads Bob&#x27;s note on the vulnerable build:</p>
+<pre data-lang="text"><code class="language-text">$ curl -s -b .labyrinth/tmp/alice.jar http://127.0.0.1:4310/api/notes/102
+{&quot;id&quot;:102,&quot;owner&quot;:&quot;bob&quot;,&quot;title&quot;:&quot;Private: launch plan&quot;,&quot;body&quot;:&quot;Bob&#x27;s canary text LAB-CANARY-5521. Launch moves to Friday.&quot;}</code></pre>
+<p>Scale without bulk access: the ids are sequential. Alice&#x27;s own notes are 101 and 103, Bob&#x27;s is 102, and the next id does not exist:</p>
+<pre data-lang="text"><code class="language-text">$ curl -s -b .labyrinth/tmp/alice.jar http://127.0.0.1:4310/api/notes/103
+{&quot;id&quot;:103,&quot;owner&quot;:&quot;alice&quot;,&quot;title&quot;:&quot;Ideas&quot;,&quot;body&quot;:&quot;write the lab report&quot;}
+$ curl -s -w &quot;\n%{http_code}\n&quot; -b .labyrinth/tmp/alice.jar http://127.0.0.1:4310/api/notes/104
+{&quot;error&quot;:&quot;not found&quot;}
+404</code></pre>
+<p>The fixed build, with Alice signed in to it, refuses the same read:</p>
+<pre data-lang="text"><code class="language-text">$ curl -s -w &quot;\n%{http_code}\n&quot; -b .labyrinth/tmp/alice2.jar http://127.0.0.1:4311/api/notes/102
+{&quot;error&quot;:&quot;not found&quot;}
+404</code></pre>
+<p><em>Abridged illustration of <code>.labyrinth/findings/notes-idor/impact.md</code></em></p>
+<pre data-lang="markdown"><code class="language-markdown">1. Attacker gets: any signed-in user reads the title and body of any other user&#x27;s note by its id,
+   on labs/notes-app/server.js run with no options (FIXED unset).
+2. Demonstrated: alice read note 102 (owner bob) with canary LAB-CANARY-5521, 3 of 3 runs
+   (ledger a0dd7def1eda...). IMPLIED: every note is readable the same way (ids 101 to 103
+   are sequential and the handler at server.js lines 72-77 has no owner check). IMPLIED: bob
+   can read alice&#x27;s notes the same way (not captured here).
+3. Scale: one benign record (the canary note) and the id range seen (101 to 103, 104 is 404).
+   No bulk read.
+4. Foothold: read only, inside the same application. The endpoint returns no credentials or
+   keys. Nothing further was touched.
+5. Next rung: none needed; the boundary between two of our own accounts is crossed.
+
+VERDICT: IMPACT PROVEN. Hand off to /report.</code></pre>
+<p><code>finding.json</code> keeps <code>&quot;verdict&quot;: &quot;IMPACT PROVEN&quot;</code> and the header&#x27;s ATTACKER GAINS line matches answer 1.</p>
+<p>For contrast, the fuzz lab&#x27;s checksum bug (<code>labs/fuzz-lab/rec.c</code>) is a 2-byte heap over-read that ASan reports as <code>heap-buffer-overflow</code> READ. An honest <code>/impact-check</code> there writes &quot;nothing demonstrated yet&quot; for answer 1, so the verdict is DEFECT, NO IMPACT, with line one naming what blocks impact (no shown disclosure of the bytes read) and NEXT RUNG naming the experiment that would show it. That case is illustrated, not run.</p>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>.labyrinth/findings/&lt;id&gt;/impact.md</code></td><td>The five answers, each demonstrated part with its evidence pointer, everything else labelled IMPLIED, and the verdict</td></tr>
+<tr><td><code>.labyrinth/findings/&lt;id&gt;/finding.json</code></td><td><code>verdict</code> and <code>header</code> updated to match</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>What&#x27;s the difference between /impact-check and /challenge?</strong>
+<a href="/skills/challenge/">/challenge</a> is the wide interrogation (real, in scope, impact, new, one finding) and writes <code>challenge.md</code>. <code>/impact-check</code> goes deep on impact only, sets the tier and updates <code>finding.json</code>. A gap under &quot;Is it impact?&quot; in <code>/challenge</code> is exactly what <code>/impact-check</code> has to close.</p>
+<p><strong>My PoC crashes the service. Is that DoS impact?</strong>
+Only if you can say which service is denied and to whom, on a realistic build, and show it. A crash in a debug build with ASan is a mechanism. Write it as DEFECT, NO IMPACT with the blocker on line one, and name the next rung.</p>
+<p><strong>Can I prove scale by dumping all the records?</strong>
+No. Use pagination metadata, id ranges, two of your own accounts, one benign record or a canary. Never an extraction, even when the program allows testing.</p>
+<p><strong>It says &quot;do not pivot&quot;. How do I show what a foothold reaches?</strong>
+Reason about it in writing: what the component can touch, what trusts it, what credentials it holds. If you need to prove a boundary is crossable, use a benign marker and stop, and only where the program explicitly authorizes post-exploitation.</p>
+<p><strong>Does a DEFECT or LEAD get deleted?</strong>
+No. It stays filed in <code>finding.json</code> with PROVIDES and NEEDS, so a later bug can complete the chain. See <a href="/skills/impact-discipline/">impact-discipline</a>.</p>
+<p><strong>Does it compute a CVSS score?</strong>
+No. It settles the tier and what is demonstrated. <a href="/skills/severity/">/severity</a> turns that into a vector that matches what was shown.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li><code>impact.md</code> exists and answer 1 is one concrete sentence, not &quot;could lead to&quot;.</li>
+<li>Every demonstrated claim points to a ledger hash or capture; everything else says IMPLIED.</li>
+<li>Scale is argued from ids, metadata or a canary, not from bulk data.</li>
+<li>No command in the ledger reaches beyond the bug&#x27;s own target while answering question 4.</li>
+<li><code>finding.json</code> has a <code>verdict</code> that matches <code>impact.md</code> and a full header.</li>
+<li>A bug with nothing demonstrated for question 1 comes out DEFECT, NO IMPACT, not proven.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/experiment/">/experiment</a> → <a href="/skills/challenge/">/challenge</a> → <strong>/impact-check</strong> → <a href="/skills/report/">/report</a> → <a href="/skills/final-check/">/final-check</a></p>
+<p>It is the last gate before a report: only IMPACT PROVEN goes on to <a href="/skills/report/">/report</a>, which refuses anything below it.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/guides/first-report/">Your first report</a></li>
+<li><a href="/skills/impact-discipline/">impact-discipline</a></li>
+<li><a href="/skills/severity/">/severity</a></li>
+<li><a href="/skills/exploitability/">/exploitability</a></li>
+<li><a href="/doctrine/#section-1">§1 Impact discipline</a> and <a href="/doctrine/#section-14">§14 Offensive methodology</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-1">§1 Impact discipline</a>: Final gate</li><li><a href="/doctrine/#section-4">§4 Evidence standard</a>: Exposure detail</li><li><a href="/doctrine/#section-5">§5 Theory crafting</a>: The standard</li><li><a href="/doctrine/#section-11">§11 Exploit development</a>: Rails</li><li><a href="/doctrine/#section-14">§14 Offensive methodology</a>: Post-exploitation mindset</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-core/skills/impact-check/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="impact-check-the-so-what-gate">/impact-check: the &quot;so what&quot; gate</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-core/skills/impact-check/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="impact-check-the-so-what-gate">/impact-check: the &quot;so what&quot; gate</h2>
 <p>Opposes: calling a mechanism impact.</p>
 <h3 id="answer-these-out-loud-in-writing">Answer these out loud, in writing</h3>
 <ol>
@@ -157,10 +269,10 @@
 </ul>
 <p>Write the answers to <code>.labyrinth/findings/&lt;id&gt;/impact.md</code> and update <code>finding.json</code> (<code>verdict</code>, <code>header</code>).</p>
 <p>Full text: <code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/01-impact-discipline.md</code> (Final gate) and <code>14-offensive-methodology.md</code> (§5, post-exploitation within authorization only).</p>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/challenge/"><span>Previous</span><code>/challenge</code></a><a class="next" href="/skills/scope-gate/"><span>Next</span><code>scope-gate</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

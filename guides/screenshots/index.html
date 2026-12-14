@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/" aria-current="page">Guides</a><a href="/skills/">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/" aria-current="page">Guides</a><a href="/skills/">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -167,13 +176,13 @@
 </table></div>
 <p>Request and shell steps are rendered as terminal frames, so API and command-line findings get step-by-step images too.</p>
 <h2 id="what-a-capture-writes">What a capture writes</h2>
-<p>Run by hand, from the project folder:</p>
+<p>Run by hand, from the project folder. Plan variables (such as <code>TARGET</code> for a command-line finding) go in the environment, and only shell steps see them; request and browser steps use the plan&#x27;s <code>target</code>:</p>
 <pre data-lang="bash"><code class="language-bash">node &quot;${CLAUDE_PLUGIN_ROOT}/scripts/capture.mjs&quot; .labyrinth/findings/notes-idor/replay.json \
   --out .labyrinth/findings/notes-idor/evidence</code></pre>
 <ul>
 <li><code>step-01-full.png</code>, <code>step-01-element.png</code>, ... at 1440 x 900 and device scale 2, so text stays sharp when zoomed. Each has a banner with the step number, the URL and the UTC time.</li>
 <li><code>steps.json</code>: for every step, each expectation with what was observed and whether it passed.</li>
-<li><code>run.har</code> and <code>trace.zip</code> (replayable step by step in the Playwright trace viewer), and <code>run.webm</code> for multi-step flows.</li>
+<li><code>run.har</code> and <code>trace.zip</code> (replayable step by step in the Playwright trace viewer), and <code>run.webm</code> for multi-step flows. These come from browser sessions only: a request-only or shell plan has none.</li>
 <li><code>hashes.txt</code>: the sha256 of every artifact. Each artifact also gets a line in the ledger.</li>
 </ul>
 <p>Animations are switched off and the viewport is fixed so reruns produce comparable images.</p>
@@ -181,8 +190,8 @@
 <ol>
 <li><strong>Before the picture.</strong> Password fields, fields named like tokens or secrets, anything marked <code>data-redact</code>, and the plan&#x27;s own <code>selectors</code> are painted over before the PNG is written. If a known secret would still be visible anywhere on the page, the capture stops and writes no picture for that step.</li>
 <li><strong>Video and trace.</strong> A screen recording can&#x27;t be masked, so when the plan names secrets, the video and the trace screenshots are left out, and the log says so.</li>
-<li><strong>After the run.</strong> <code>redact.py</code> scrubs the text artifacts in place: Authorization, Cookie, Set-Cookie and API-key headers, sensitive query and form parameters, JWTs, cloud keys, private keys and third-party emails. Each value becomes its prefix plus a sha256, so the vendor can still match it. HAR files and every text entry inside <code>trace.zip</code> are included. <code>redactions.md</code> lists what was masked, where and why.</li>
-<li><strong>Proof.</strong> <code>verify-shots.py</code> checks the screenshots from their pixels, not from the capture&#x27;s own word: the banner is there, every mask box is solid, the outline is drawn, and no secret from the plan appears in any file&#x27;s bytes. With <code>--ocr</code> (needs <code>tesseract</code>) it also reads every image and fails if a secret is legible.</li>
+<li><strong>After the run.</strong> The plan&#x27;s own secrets are already masked in the text files at capture, and <code>redactions.md</code> lists each of those masks under &quot;Masked at capture&quot;. <code>redact.py</code> scrubs the text artifacts in place: Authorization, Cookie, Set-Cookie and API-key headers, sensitive query and form parameters, JWTs, cloud keys, private keys and third-party emails. Each value becomes its prefix plus a sha256, so the vendor can still match it. HAR files and every text entry inside <code>trace.zip</code> are included. <code>redactions.md</code> lists what was masked, where and why.</li>
+<li><strong>Proof.</strong> <code>verify-shots.py</code> checks the screenshots from their pixels, not from the capture&#x27;s own word: the banner is there, every mask box is solid, the outline is drawn, and no secret from the plan appears in any file&#x27;s bytes. With <code>--all-files</code> it also fails a folder <code>redact.py</code> never ran on (no <code>redactions.json</code>) and runs <code>redact.py</code>&#x27;s own pattern scan, so a cookie or token left in clear fails it too. With <code>--ocr</code> (needs <code>tesseract</code>) it also reads every image and fails if a secret is legible.</li>
 </ol>
 <pre data-lang="bash"><code class="language-bash">F=.labyrinth/findings/notes-idor
 python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/redact.py&quot; $F/evidence --plan $F/replay.json
@@ -192,12 +201,13 @@ python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/verify-shots.py&quot; $F/evidence --
 <div class="table-wrap"><table>
 <thead><tr><th>Exit code</th><th>Meaning</th></tr></thead>
 <tbody>
-<tr><td>0</td><td>Every step&#x27;s expectations held.</td></tr>
+<tr><td>0</td><td>Every step&#x27;s expectations held. Without a browser, request and shell steps still pass with text evidence only; a <code>note:</code> line says no terminal frame was drawn.</td></tr>
 <tr><td>1</td><td>A step failed, or a secret would have been visible. Read <code>steps.json</code> or the message.</td></tr>
-<tr><td>2</td><td>Bad command line.</td></tr>
-<tr><td>3</td><td>Playwright isn&#x27;t installed: run <code>setup.sh</code>.</td></tr>
+<tr><td>2</td><td>Bad command line, or <code>--out</code> holds a file a capture does not write.</td></tr>
+<tr><td>3</td><td>The plan has browser steps and no Chromium starts (Playwright is there, its browser is not, or <code>LABYRINTH_CHROMIUM</code> does not start). Nothing was run.</td></tr>
 <tr><td>4</td><td>No engagement contract in the project: run <code>/setup</code>.</td></tr>
 <tr><td>5</td><td>A host in the plan isn&#x27;t in scope. Nothing was run.</td></tr>
+<tr><td>6</td><td>An npm package (Playwright) isn&#x27;t installed: <code>setup.sh</code> installs it, after you say yes.</td></tr>
 </tbody>
 </table></div>
 <p>More in <a href="/guides/troubleshooting/">Troubleshooting</a>.</p>

@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group" open><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,23 +135,167 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-core/">Core</a></p>
 <h1><code>/handoff</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">Saves the contract, the theory ledger and each module&#x27;s working state so a fresh session resumes cleanly.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use before ending a session, before a long break, when context is getting full, or when asked to save progress. Writes the contract status, the theory ledger, each module&#x27;s working state and the single next step to .labyrinth/handoff.md so a fresh session resumes cleanly.</p>
-<h2 id="use-it">Use it</h2>
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/handoff</code></pre><p>Typed in full it is <code>/labyrinth-core:handoff</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+/plugin install labyrinth-core@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-core/">Core</a> plugin.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/handoff</code> saves your place. It overwrites <code>.labyrinth/handoff.md</code> with eight short sections: the engagement and what is still unknown about scope, where you are, every open finding with its verdict and next rung, the theory ledger counts and top three, what is parked and why, any module state that lives only in your head, the single next action, and what a fresh session must not repeat.</p>
+<p>The context reload hook reads that file back after a compaction, a resume, a <code>/clear</code> or a new session, so the next session starts from your note instead of a lossy summary. It exists because a long hunt builds up primitives, fuzzer runs and half-written queries that a compaction or a restart would otherwise throw away.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Run it before ending a session, before a long break, when the context is getting full, and whenever you&#x27;re asked to save progress. Pair it with <a href="/skills/next/">/next</a> on the way back in.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>Stopping for the day, or context is nearly full</td><td><strong>/handoff</strong></td></tr>
+<tr><td>Starting a session and unsure what to do</td><td><a href="/skills/next/">/next</a> (it reads the handoff&#x27;s Next line)</td></tr>
+<tr><td>You need a record of what ran, with outputs</td><td>Nothing: the evidence logger keeps <code>.labyrinth/ledger.jsonl</code></td></tr>
+<tr><td>You need the theories themselves saved</td><td>They already live in <code>.labyrinth/theories.json</code> (<a href="/skills/theories/">/theories</a>)</td></tr>
+<tr><td>Not for this: storing credentials or a session to reuse</td><td>Never in the handoff. Keep them in your credential store</td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A project with <code>.labyrinth/</code> in it, normally from <a href="/skills/setup/">/setup</a>. The reload hook only acts when a contract exists (or is broken).</li>
+<li>Nothing else. <code>/handoff</code> reads whatever state exists: contract, findings, theories.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Reads the state</strong>: the contract, <code>.labyrinth/findings/*/finding.json</code>, <code>.labyrinth/theories.json</code> and whatever you&#x27;re working on now.</li>
+<li><strong>Overwrites <code>.labyrinth/handoff.md</code></strong>. The first line is <code>Written: &lt;UTC time&gt;</code>, which <a href="/skills/next/">/next</a> compares with the last ledger entry. Then these sections, each a <code>## </code> heading, short and specific:
+<ol>
+<li><strong>Engagement</strong>: program, contract path, the date the policy was last read, anything about scope still UNKNOWN.</li>
+<li><strong>Where I am</strong>: the current module (recon, theories, experiment, report, fuzz, RE) and the exact artifact.</li>
+<li><strong>Open findings</strong>: each id with its verdict line and NEXT RUNG.</li>
+<li><strong>Theory ledger</strong>: counts by status and the top three by rank with their next experiment.</li>
+<li><strong>Parked and stuck</strong>: what, why, and what would un-park it.</li>
+<li><strong>Module state</strong>: a fuzzer&#x27;s run folder and corpus, a decompiler project, a half-written query, which test account a browser session uses.</li>
+<li><strong>Next</strong>: the single next action, phrased so a fresh session can start it without asking.</li>
+<li><strong>Do not</strong>: actions that were rate-limited, hosts that turned out to be third party.</li>
+</ol></li>
+<li><strong>Checks the rest is on disk</strong>: every finding has its <code>finding.json</code>, every proven claim its ledger entries.</li>
+<li><strong>Refuses to write secrets</strong>: no tokens, passwords or session cookies in the handoff.</li>
+<li><strong>The hooks do the rest.</strong> Before a compaction, the PreCompact hook writes one <code>&lt;!-- compaction at ... --&gt;</code> stamp at the end of <code>handoff.md</code>, replacing the previous one, and tells the summary to keep rule zero, the gate and the contract. On SessionStart (startup, resume, compact, clear) it puts rule zero, the IMPACT PROVEN gate, the contract summary, the handoff note and the open theories back into context. The note comes back section by section: up to 800 characters of each section and 6000 in all, each cut marked, and the stamp becomes a <code>Last compaction:</code> line.</li>
+</ol>
+<h2 id="usage">Usage</h2>
 <pre data-lang="text"><code class="language-text">/handoff</code></pre>
-<p>Typed in full it is <code>/labyrinth-core:handoff</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
-/plugin install labyrinth-core@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-core/">Core</a> plugin.</p>
+<p>No arguments. The reload hook it relies on can be run by hand to see what a new session will get:</p>
+<pre data-lang="bash"><code class="language-bash">printf &#x27;%s&#x27; &#x27;{&quot;hook_event_name&quot;:&quot;SessionStart&quot;,&quot;source&quot;:&quot;compact&quot;}&#x27; | python3 plugins/labyrinth-core/scripts/hooks/context_reload.py
+printf &#x27;%s&#x27; &#x27;{&quot;hook_event_name&quot;:&quot;PreCompact&quot;,&quot;trigger&quot;:&quot;auto&quot;}&#x27; | python3 plugins/labyrinth-core/scripts/hooks/context_reload.py</code></pre>
+<p>SessionStart prints JSON whose <code>additionalContext</code> is the reload text; PreCompact prints plain text that Claude Code appends to the compaction instructions. Both print nothing when the project has no contract. Each hook prints its purpose and a usage line with <code>--help</code>.</p>
+<h2 id="example">Example</h2>
+<p>The notes lab, after <a href="/skills/challenge/">/challenge</a> on the IDOR. You type:</p>
+<pre data-lang="text"><code class="language-text">/handoff</code></pre>
+<p><em>Abridged illustration of what Claude writes to <code>.labyrinth/handoff.md</code></em></p>
+<pre data-lang="markdown"><code class="language-markdown">Written: 2026-12-14T10:45:12Z
+
+# Handoff
+
+## Engagement
+Notes lab (internal), contract `.labyrinth/contract.json`, policy (labs/notes-app/README.md) read 2026-12-14. Nothing UNKNOWN.
+
+## Where I am
+challenge, on `.labyrinth/findings/notes-idor`.
+
+## Open findings
+notes-idor: IMPACT PROVEN, NEXT RUNG none needed.
+
+## Theory ledger
+No `.labyrinth/theories.json` yet.
+
+## Parked and stuck
+Nothing parked.
+
+## Module state
+Vulnerable lab on 127.0.0.1:4310, fixed copy (FIXED=1) on 4311. Test accounts alice and bob.
+
+## Next
+Run `/report .labyrinth/findings/notes-idor`.
+
+## Do not
+Touch 192.0.2.10; it is DECLARED_OUT_OF_SCOPE.</code></pre>
+<p>Later the context fills and Claude Code compacts. The PreCompact hook stamps the note, and the SessionStart hook (source <code>compact</code>) hands the new context this, copied from a real run of the hook in the lab project:</p>
+<pre data-lang="text"><code class="language-text">Labyrinth engagement is active in this project. Re-ground before resuming.
+
+Rule zero: scope is authorization. Test only what the contract marks DECLARED_IN_SCOPE; anything ambiguous is out of scope until the program says otherwise.
+
+IMPACT PROVEN gate: before writing IMPACT PROVEN, answer &#x27;what does the attacker get, on a realistic build, today?&#x27; If the honest answer is nothing, the verdict is DEFECT, NO IMPACT or LEAD.
+
+Engagement: Notes lab on internal (policy read 2026-12-14T10:44:26Z).
+In scope: 127.0.0.1, labs/zipslip-cli/unpack.py
+Out of scope or third party: 192.0.2.10
+Rules: max 5 req/s; automated scanning restricted; excluded: self-XSS.
+
+Handoff note (.labyrinth/handoff.md):
+Written: 2026-12-14T10:45:12Z
+
+# Handoff
+
+## Engagement
+Notes lab (internal), contract `.labyrinth/contract.json`, policy (labs/notes-app/README.md) read 2026-12-14. Nothing UNKNOWN.
+...
+## Next
+Run `/report .labyrinth/findings/notes-idor`.
+
+## Do not
+Touch 192.0.2.10; it is DECLARED_OUT_OF_SCOPE.
+Last compaction: 2026-12-14T10:46:05Z (auto).
+
+Full doctrine: load the labyrinth-core doctrine skill for any section you need.</code></pre>
+<p>The PreCompact half printed this for the summary to keep:</p>
+<pre data-lang="text"><code class="language-text">Labyrinth engagement is active. The summary must keep, word for word where it matters:
+- Rule zero: scope is authorization. Test only what the contract marks DECLARED_IN_SCOPE; anything ambiguous is out of scope until the program says otherwise.
+...
+- Every finding id with its verdict and next rung, every open theory with its status, and the single next step. Unverified claims stay marked as unverified; never upgrade a verdict while summarizing.
+- The full state is on disk in .labyrinth/ (contract.json, handoff.md, theories.json, ledger.jsonl): re-read it after the compaction instead of trusting the summary.</code></pre>
+<p>The fresh session reads the Next section and carries on with <code>/report</code>.</p>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>.labyrinth/handoff.md</code></td><td>The <code>Written:</code> line and the eight sections, overwritten each time, plus one compaction stamp kept at the end by the PreCompact hook</td></tr>
+<tr><td>Reloaded context</td><td>Rule zero, the IMPACT PROVEN gate, the contract summary, the handoff (up to 800 characters per section, 6000 in all, with the last compaction time) and up to 15 open theories, after every startup, resume, clear or compaction</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Do I have to run /handoff before every compaction?</strong>
+The reload hook puts back rule zero, the contract and your last handoff on its own, but it can only restore what was written down. A stale handoff sends the new session to a stale Next line, so run <code>/handoff</code> when the context is getting full and before breaks.</p>
+<p><strong>Why is part of my handoff cut after a reload?</strong>
+The SessionStart hook reloads up to 800 characters of each <code>## </code> section and 6000 characters in all, and marks each cut with <code>[... section cut; the full text is in .labyrinth/handoff.md]</code>. A long Module state section is cut on its own, so Engagement at the top and Next at the end still come back. Keep each section short; the full file stays on disk.</p>
+<p><strong>What are the <code>&lt;!-- compaction at ... --&gt;</code> lines?</strong>
+The PreCompact hook writes one each time a compaction happens, so the next session knows one did. It keeps only the latest: an older stamp is removed when a new one is written. The reload shows it as <code>Last compaction: &lt;time&gt;</code>, and it never changes the <code>Written:</code> line that <a href="/skills/next/">/next</a> reads.</p>
+<p><strong>Can I put the test account&#x27;s session cookie in Module state so I don&#x27;t have to sign in again?</strong>
+No. Never put secrets, tokens or session cookies in the handoff. Name the test account; sign in again in the new session.</p>
+<p><strong>Nothing came back after I restarted. Why?</strong>
+The reload hook prints nothing when there is no <code>.labyrinth/contract.json</code>. Check you started Claude Code in the project folder and that <code>claude plugin list</code> shows labyrinth-core enabled. See <a href="/guides/troubleshooting/">Troubleshooting</a>.</p>
+<p><strong>How is this different from the evidence ledger?</strong>
+The ledger records what ran and what it printed, for proof. The handoff records intent: where you are and what to do next. Neither replaces the other.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li><code>.labyrinth/handoff.md</code> has all eight sections and a Next line a stranger could act on.</li>
+<li>No password, token or cookie appears anywhere in it.</li>
+<li>Every open finding listed has a <code>finding.json</code> in its folder.</li>
+<li>After <code>/clear</code> or a restart, the first context Claude sees starts with &quot;Labyrinth engagement is active in this project&quot;.</li>
+<li>The reloaded text includes your handoff&#x27;s Next line.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p>any module → <strong>/handoff</strong> → (compaction or restart) → <a href="/skills/next/">/next</a> → the module you left</p>
+<p>It closes a session so the next one opens in the right place. <a href="/skills/next/">/next</a> checks for a handoff whose <code>Written:</code> time is at or after the last ledger entry and continues its Next line.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/skills/next/">/next</a></li>
+<li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/guides/settings/">Settings reference</a></li>
+<li><a href="/plugins/labyrinth-core/#hook-context_reload">Context reload hook</a></li>
+<li><a href="/doctrine/#section-0">§0 Read first</a> and <a href="/doctrine/#section-2">§2 Autonomy and operations</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-0">§0 Read first</a>: On every compaction reminder</li><li><a href="/doctrine/#section-2">§2 Autonomy and operations</a>: Persist over compaction</li><li><a href="/doctrine/#section-3">§3 Bounty hunting</a>: Persist over compaction</li><li><a href="/doctrine/#section-5">§5 Theory crafting</a>: Persist over compaction</li><li><a href="/doctrine/#section-6">§6 Worst-day theory crafting</a>: Persist over compaction</li><li><a href="/doctrine/#section-7">§7 Research</a>: Persist over compaction</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-core/skills/handoff/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="handoff-save-the-work-so-a-fresh-session-can-resume">/handoff: save the work so a fresh session can resume</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-core/skills/handoff/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="handoff-save-the-work-so-a-fresh-session-can-resume">/handoff: save the work so a fresh session can resume</h2>
 <p>Opposes: losing a week&#x27;s primitives to a compaction or a restart.</p>
 <h3 id="write-labyrinthhandoffmd">Write <code>.labyrinth/handoff.md</code></h3>
-<p>Overwrite it with these sections, each short and specific:</p>
+<p>Overwrite it. The first line is <code>Written: &lt;UTC time&gt;</code> (<code>date -u +%Y-%m-%dT%H:%M:%SZ</code>), which /next compares with the ledger. Then these sections, each a <code>## </code> heading, short and specific:</p>
 <ol>
 <li><strong>Engagement</strong>: program, contract path, date the policy was last read, anything about scope still UNKNOWN.</li>
 <li><strong>Where I am</strong>: the current module (recon, theories, experiment, report, fuzz, RE...) and the exact artifact being worked on.</li>
@@ -157,13 +310,14 @@
 <ul>
 <li>Make sure every finding has its <code>finding.json</code> and every proven claim has its ledger entries.</li>
 <li>Never put secrets, tokens or session cookies in the handoff.</li>
-<li>The SessionStart hook reads this file back after compaction, a resume or a new session.</li>
+<li>The SessionStart hook reads this file back after compaction, a resume or a new session: up to 800 characters of each section and 6000 in all, with a marker where it cut. Keep each section under that; the full file stays on disk.</li>
+<li>Before each compaction the PreCompact hook adds one <code>&lt;!-- compaction at ... --&gt;</code> line at the end, replacing the previous one. It is not part of your note and does not change the <code>Written:</code> time.</li>
 </ul>
 <p>Full text: <code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/00-read-first.md</code> (&quot;On every compaction reminder&quot;) and <code>02-autonomy-and-operations.md</code> (PERSIST OVER COMPACTION).</p>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/scope-gate/"><span>Previous</span><code>scope-gate</code></a><a class="next" href="/skills/untrusted-content/"><span>Next</span><code>untrusted-content</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,25 +135,222 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-research/">Research</a></p>
 <h1><code>parser-differential</code> <span class="badge badge-model">Model</span></h1>
 <p class="lead">Finds disagreements between two parsers of the same format.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when one component validates, signs, filters or authorizes data and another parses or acts on it (verifier vs. claim extractor, WAF vs. origin, validator vs. loader, scanner vs. renderer, gateway vs. service), when two implementations of one format or spec are in play, or when a spec reading turned up MUST/SHOULD/MAY gaps. Runs the same inputs through both parsers locally and triages disagreements by security relevance.</p>
-<h2 id="use-it">Use it</h2>
-<p>Claude loads this skill on its own when the situation in <em>When to use it</em> comes up. You don't type it.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><p>Claude loads this skill on its own when the situation it describes comes up. You don't type it.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-research@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-research/">Research</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-research@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-research/">Research</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>parser-differential</code> finds bugs that live between two parsers. When one component decides (validates, signs, filters, authorizes) and another consumes (parses, renders, stores, executes) the same bytes, any input they read differently can slip past the first and act on the second. The skill has Claude name that pair, read the spec for the gaps an attacker would use, wrap each parser in a tiny script that prints only what the decision depends on, build a corpus, and run both locally through <code>parser_diff.py</code>. The script reports accept/reject splits, one-sided crashes, timeouts and output differences, and writes a report. Claude then triages each disagreement by security relevance. It exists because these bugs never crash, so a fuzzer that watches one parser at a time never sees them.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>You don&#x27;t type it. Claude loads it when two components read the same data and one of them makes a security decision, or when two implementations of one format meet. It runs both parsers on your machine; no live target is part of the harness.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>A WAF, gateway, verifier, scanner or validator decides, and a different parser acts</td><td><strong>parser-differential</strong> (ask Claude to compare them)</td></tr>
+<tr><td>Two libraries, or two versions, implement one format or spec</td><td><strong>parser-differential</strong></td></tr>
+<tr><td>One parser, and the question is &quot;does it crash&quot;</td><td><a href="/skills/fuzz/">/fuzz</a></td></tr>
+<tr><td>One parser crashed or hung during the differential</td><td><a href="/skills/crash-triage/">/crash-triage</a> on that log</td></tr>
+<tr><td>A confirmed disagreement looks like a property other systems share</td><td><a href="/skills/new-bug-class/">/new-bug-class</a></td></tr>
+<tr><td>You want to &quot;test&quot; a differential against a live production gateway</td><td>Don&#x27;t. Both parsers run locally; confirm on your own instance or an in-scope asset afterwards</td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>Both parsers installed or built locally: libraries, your own builds or your own instances.</li>
+<li>Anything you downloaded (a parser, a binary, sample files) in <code>.labyrinth/quarantine/</code>, and a lab rig: <code>rig.wrapper</code> in the contract (see <a href="/skills/setup/">/setup</a> and <a href="/skills/lab/">/lab</a>) or a sandbox command.</li>
+<li>Python 3 for <code>parser_diff.py</code> (standard library only), plus whatever runtime your two wrappers need.</li>
+<li>A contract from <a href="/skills/setup/">/setup</a> when you go on to confirm a disagreement against a target.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Finds the decide/consume pair</strong> and names both libraries and versions. With no such pair, it compares implementations of the same format (sender&#x27;s library, preview generator, viewer, OS decoder).</li>
+<li><strong>Reads the spec as an adversary:</strong> MUST/SHOULD/MAY gaps, implementation-defined behavior, duplicates, ordering, optional and reserved fields, canonical forms, encodings, error handling. Each becomes an input to build.</li>
+<li><strong>Wraps each parser</strong> in a small script that reads one input and prints the security-relevant interpretation as JSON: the identity, the signed node, the resolved path, the content type, the length. Nothing else, so formatting noise does not drown the signal.</li>
+<li><strong>Builds the corpus</strong> in <code>.labyrinth/parser-diff/&lt;name&gt;/corpus/</code>: spec examples, test vectors, historical exploit inputs, and hand-built cases for each gap.</li>
+<li><strong>Runs the differential</strong> with <code>parser_diff.py</code>. The script runs commands directly, never through a shell, and refuses any command that names a quarantine or downloads folder, or a tree unpacked from one, unless it starts with the rig wrapper or a sandbox (<code>docker run</code>, <code>podman run</code>, <code>bwrap</code>, <code>firejail</code>, <code>nsjail</code>, <code>qemu-system-*</code>). User-mode <code>qemu-&lt;arch&gt;</code> is not a sandbox: it runs the guest&#x27;s system calls on your host. Inputs go in through <code>{input}</code>, filled in after that check.</li>
+<li><strong>Triages by security relevance.</strong> Does the disagreement change who is authenticated, what is authorized, or which bytes are executed, rendered or stored? If not, it is a quirk: noted and dropped. Each answer is recorded in <code>report.json</code> with <code>parser_diff.py mark</code>. A one-sided crash or hang goes to <a href="/skills/crash-triage/">/crash-triage</a>.</li>
+<li><strong>Looks for shared flaws</strong> too: the same unsafe choice in both (unbounded recursion, trusting a self-describing length, resolving external references).</li>
+<li><strong>Confirms on the target</strong> through the real pair, on your own instance or an in-scope asset, with a harmless demonstration.</li>
+<li><strong>Asks the class question</strong> of every confirmed bug and hands the property to <a href="/skills/new-bug-class/">/new-bug-class</a>.</li>
+</ol>
+<p>Every disagreement is a LEAD until it is shown to change a security outcome on the target.</p>
+<h2 id="usage">Usage</h2>
+<p>Phrases that make Claude load it:</p>
+<pre data-lang="text"><code class="language-text">&quot;The WAF and the app parse this JSON differently, can we find inputs where they disagree?&quot;
+&quot;Compare how the JWT verifier and the claims extractor read the same token.&quot;
+&quot;Our upload scanner lists archive names with one tool and the extractor uses another. Diff them.&quot;</code></pre>
+<p>The script it runs:</p>
+<pre data-lang="bash"><code class="language-bash">python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/parser_diff.py&quot; --name jwt-claims \
+  --a &quot;python3 -I wrap_a.py {input}&quot; --label-a &quot;verifier (lib-a 3.1)&quot; \
+  --b &quot;node wrap_b.js {input}&quot;       --label-b &quot;extractor (lib-b 9.0)&quot; \
+  --normalize json .labyrinth/parser-diff/jwt-claims/corpus/</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Flag</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>--a CMD</code>, <code>--b CMD</code></td><td>The two parser commands. Each needs <code>{input}</code>, unless you pass <code>--stdin</code></td></tr>
+<tr><td><code>--label-a</code>, <code>--label-b</code></td><td>Names used in the output and the report</td></tr>
+<tr><td><code>--stdin</code></td><td>Feed the input bytes on standard input instead of <code>{input}</code></td></tr>
+<tr><td><code>--normalize</code></td><td><code>raw</code> (bytes as they are), <code>strip</code> (collapse whitespace), <code>lines</code> (trim lines, drop blanks), <code>json</code> (parse and re-dump with sorted keys)</td></tr>
+<tr><td><code>--exit</code></td><td><code>class</code> (default: accept 0 / reject non-zero / crash on a signal / timeout) or <code>exact</code> (compare the numbers)</td></tr>
+<tr><td><code>--timeout SECONDS</code></td><td>Per-run limit; a run that hits it is classed <code>timeout</code></td></tr>
+<tr><td><code>--name NAME</code></td><td>Run name under <code>.labyrinth/parser-diff/</code> (default from the labels)</td></tr>
+<tr><td><code>--json</code></td><td>Print the report as JSON</td></tr>
+<tr><td><code>--no-write</code></td><td>Do not write <code>report.json</code></td></tr>
+<tr><td><code>inputs</code></td><td>Files, or folders of files</td></tr>
+</tbody>
+</table></div>
+<p>Recording the triage of one disagreement:</p>
+<pre data-lang="bash"><code class="language-bash">python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/parser_diff.py&quot; mark NAME INPUT --relevance R [--note TEXT]</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th><code>mark</code> argument</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>NAME</code></td><td>The run name (<code>--name</code> of the differential)</td></tr>
+<tr><td><code>INPUT</code></td><td>The input&#x27;s file name, its path, or a prefix of its sha256 (6 characters or more)</td></tr>
+<tr><td><code>--relevance R</code></td><td><code>quirk</code> (changes no security outcome), <code>authentication</code>, <code>authorization</code>, <code>execution</code>, <code>rendering</code>, <code>storage</code>, or <code>untriaged</code> to undo</td></tr>
+<tr><td><code>--note TEXT</code></td><td>What reading or testing showed; kept with a time stamp</td></tr>
+</tbody>
+</table></div>
+<p>A rerun of the differential under the same name keeps the marks of inputs whose bytes did not change and that still disagree. <code>mark</code> exits 0, or 2 for an unknown run, an input that matches nothing or more than one input, or an input both parsers agree on (<code>error: 01-plain.zip: both parsers agree on it; there is nothing to triage</code>).</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Exit</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Every input agrees</td></tr>
+<tr><td>1</td><td>At least one disagreement (<code>accept-reject</code>, <code>crash</code>, <code>timeout</code> or <code>output</code>)</td></tr>
+<tr><td>2</td><td>Bad input or a refused command, for example <code>error: command has no {input} placeholder (or use --stdin): cat</code>, <code>error: program not found: nosuchprog</code>, <code>error: no such input: nosuchdir</code>, or <code>refused: parser A: ... is in a quarantine, downloads or unpacked-image folder, so it is treated as downloaded ...</code></td></tr>
+</tbody>
+</table></div>
+<h2 id="example">Example</h2>
+<p>The unpack lab (<code>labs/zipslip-cli/unpack.py</code>) is an archive extractor that writes entries where their names point. Suppose an upload service gates archives by listing their names with Info-ZIP&#x27;s <code>unzip -Z1</code> and then extracts them with <code>unpack.py</code>. That is a decide/consume pair. You ask:</p>
+<pre data-lang="text"><code class="language-text">The upload gate lists archive names with unzip -Z1, then unpack.py extracts. Diff the two.</code></pre>
+<p>Claude writes one wrapper per parser that prints only the entry names, the thing the gate decides on. Parser A, <code>.labyrinth/parser-diff/zip-names/wrap_unpack.py</code>:</p>
+<pre data-lang="python"><code class="language-python"># Parser A: the entry names labs/zipslip-cli/unpack.py extracts, as JSON.
+import json, sys
+sys.path.insert(0, &quot;labs/zipslip-cli&quot;)
+import unpack
+print(json.dumps({&quot;names&quot;: [n for n, _ in unpack.entries(sys.argv[1])]}))</code></pre>
+<p>Parser B, <code>wrap_unzip.py</code>:</p>
+<pre data-lang="python"><code class="language-python"># Parser B: the entry names Info-ZIP unzip lists, as JSON.
+import json, subprocess, sys
+r = subprocess.run([&quot;unzip&quot;, &quot;-Z1&quot;, sys.argv[1]], capture_output=True, text=True)
+if r.returncode != 0:
+    sys.exit(r.returncode)
+print(json.dumps({&quot;names&quot;: r.stdout.splitlines()}))</code></pre>
+<p>The corpus covers the archive gaps: a plain zip, <code>../</code> in a name, a backslash name, an absolute name, a duplicate name, a zip whose local header name (<code>../evil_n.txt</code>) differs from its central directory name (<code>safe_name.txt</code>), and a tar with a <code>../</code> entry (unpack.py takes tar too). A small builder, <code>make_corpus.py</code>, writes them with Python&#x27;s <code>zipfile</code> and <code>tarfile</code>:</p>
+<pre data-lang="text"><code class="language-text">$ python3 -I .labyrinth/parser-diff/zip-names/make_corpus.py .labyrinth/parser-diff/zip-names/corpus 2&gt;/dev/null
+$ ls .labyrinth/parser-diff/zip-names/corpus
+01-plain.zip
+02-dotdot.zip
+03-backslash.zip
+04-absolute.zip
+05-duplicate.zip
+06-header-mismatch.zip
+07-dotdot.tar</code></pre>
+<p>The run (in this repository <code>${CLAUDE_PLUGIN_ROOT}</code> is <code>plugins/labyrinth-research</code>):</p>
+<pre data-lang="text"><code class="language-text">$ D=.labyrinth/parser-diff/zip-names
+$ python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/parser_diff.py&quot; --name zip-names \
+    --a &quot;python3 -I $D/wrap_unpack.py {input}&quot; --label-a &quot;extractor (unpack.py)&quot; \
+    --b &quot;python3 -I $D/wrap_unzip.py {input}&quot; --label-b &quot;listing (unzip -Z1)&quot; \
+    --normalize json $D/corpus/
+7 input(s): 5 agree, 2 disagree (accept-reject=2)
+
+06-header-mismatch.zip: accept-reject
+  extractor (unpack.py): reject (rc 1) &lt;unparseable json&gt;
+  listing (unzip -Z1): accept (rc 0) {&quot;names&quot;:[&quot;safe_name.txt&quot;]}
+
+07-dotdot.tar: accept-reject
+  extractor (unpack.py): accept (rc 0) {&quot;names&quot;:[&quot;../escaped.txt&quot;]}
+  listing (unzip -Z1): reject (rc 9) &lt;unparseable json&gt;
+
+Wrote .labyrinth/parser-diff/zip-names/report.json
+$ echo &quot;exit $?&quot;
+exit 1</code></pre>
+<p><em>Abridged illustration of Claude&#x27;s triage:</em></p>
+<pre data-lang="markdown"><code class="language-markdown">07-dotdot.tar: RELEVANT (decides which bytes are stored where).
+  The gate&#x27;s lister cannot read a tar (rc 9) and never sees &quot;../escaped.txt&quot;;
+  the extractor accepts the tar and writes that entry. If the gate treats a failed
+  listing as &quot;no bad names&quot;, the traversal passes. LEAD until shown on the real gate.
+
+06-header-mismatch.zip: quirk here. The extractor fails closed
+  (BadZipFile: names in directory and header differ). Keep the input: a consumer that
+  trusts the local header would not.
+
+Shared flaw (both agree): 04-absolute.zip lists &quot;/tmp/abs.txt&quot; in both parsers, and
+  unpack.py joins names onto the destination, which an absolute name replaces.</code></pre>
+<p>It records both verdicts in the report:</p>
+<pre data-lang="text"><code class="language-text">$ python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/parser_diff.py&quot; mark zip-names 07-dotdot.tar --relevance storage \
+    --note &quot;gate lister rejects tar (rc 9); extractor writes ../escaped.txt&quot;
+07-dotdot.tar: storage; 1 disagreement(s) still untriaged
+$ python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/parser_diff.py&quot; mark zip-names 06-header-mismatch.zip --relevance quirk \
+    --note &quot;extractor fails closed on the name mismatch&quot;
+06-header-mismatch.zip: quirk; 0 disagreement(s) still untriaged</code></pre>
+<p>Claude checks the two claims it can check locally, in a scratch folder under <code>.labyrinth/tmp/</code>, with a harmless marker file:</p>
+<pre data-lang="text"><code class="language-text">$ python3 labs/zipslip-cli/unpack.py extract .labyrinth/parser-diff/zip-names/corpus/07-dotdot.tar .labyrinth/tmp/pd/dest
+extracted ../escaped.txt -&gt; .labyrinth/tmp/pd/dest/../escaped.txt
+$ ls .labyrinth/tmp/pd
+dest
+escaped.txt
+$ FIXED=1 python3 labs/zipslip-cli/unpack.py extract .labyrinth/parser-diff/zip-names/corpus/07-dotdot.tar .labyrinth/tmp/pd/dest2
+unpack: blocked path traversal in entry &#x27;../escaped.txt&#x27;
+$ python3 -c &quot;import os; print(os.path.join(&#x27;.labyrinth/tmp/pd/dest&#x27;, &#x27;/tmp/abs.txt&#x27;))&quot;
+/tmp/abs.txt</code></pre>
+<p>The tar split is real on the lab and the fixed build blocks it. Whether it matters on a real service depends on how its gate handles a lister that fails, which is the next experiment, on your own instance. The property (&quot;the gate and the extractor accept different sets of container formats&quot;) goes to <a href="/skills/new-bug-class/">/new-bug-class</a>.</p>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>.labyrinth/parser-diff/&lt;name&gt;/report.json</code></td><td>Labels, commands, normalizer, exit comparison, counts by kind, and per input: size, sha256, agree, kinds, <code>security_relevance</code> (<code>untriaged</code> for each disagreement until you triage it with <code>mark</code>), <code>triage_notes</code>, each side&#x27;s exit code, class, stdout, stderr and time</td></tr>
+<tr><td><code>.labyrinth/parser-diff/&lt;name&gt;/corpus/</code></td><td>The inputs</td></tr>
+<tr><td>Your wrappers</td><td>Kept next to the corpus so the run can be repeated</td></tr>
+<tr><td>A finding folder</td><td>For a confirmed disagreement, with verdict LEAD until it changes a security outcome on the target</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Why wrappers instead of running the parsers directly?</strong>
+Two parsers rarely print the same format. A wrapper prints only what the decision depends on (names, identity, length), so <code>--normalize json</code> compares meaning, not layout. Without wrappers most of your disagreements are formatting.</p>
+<p><strong>It says <code>refused: parser A: ... is in a quarantine, downloads or unpacked-image folder, so it is treated as downloaded</code>.</strong>
+The command names something under <code>.labyrinth/quarantine/</code>, a downloads folder or a tree unpacked from one (<code>.labyrinth/firmware/&lt;image&gt;/extract/</code>, folders under <code>.labyrinth/mobile/&lt;app&gt;/</code>), so the runner treats it as downloaded, wherever it really came from. Downloaded parsers run only in the lab rig: prefix the command with your sandbox (<code>docker run ...</code>, <code>bwrap ...</code>) or set <code>contract.rig.wrapper</code> with <a href="/skills/setup/">/setup</a>. Exit code 2.</p>
+<p><strong><code>error: command has no {input} placeholder (or use --stdin)</code>.</strong>
+Each command needs <code>{input}</code> where the file path goes, or pass <code>--stdin</code> if both parsers read standard input.</p>
+<p><strong>Every input disagrees on <code>output</code>.</strong>
+Usually formatting: trailing whitespace, key order, extra fields. Try <code>--normalize strip</code> or <code>json</code>, and trim the wrapper&#x27;s output to the decision fields.</p>
+<p><strong>One parser crashed.</strong>
+A <code>crash</code> (killed by a signal) or <code>timeout</code> in only one parser is worth triage on its own. Replay that input into a log and run <a href="/skills/crash-triage/">/crash-triage</a>.</p>
+<p><strong>Is every disagreement a bug?</strong>
+No. It matters only if it changes who is authenticated, what is authorized, or which bytes are executed, rendered or stored. The rest are quirks; note them and move on.</p>
+<p><strong>How is this different from /fuzz?</strong>
+<a href="/skills/fuzz/">/fuzz</a> watches one program for crashes and sanitizer reports. This compares two programs on the same inputs and watches for disagreement. You can feed the differential a fuzzer&#x27;s corpus, and its one-sided crashes go back to triage.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li>You can name the decide side and the consume side, with versions.</li>
+<li>Both wrappers print small JSON with the same fields, and plain inputs agree.</li>
+<li><code>parser_diff.py</code> exits 1 on your corpus and lists each disagreement with its kind.</li>
+<li><code>report.json</code> exists under <code>.labyrinth/parser-diff/&lt;name&gt;/</code> with your labels and commands.</li>
+<li>Every disagreement you keep has a one-line reason it changes authentication, authorization or which bytes are stored or run, recorded with <code>mark</code>, and <code>mark</code> reports 0 still untriaged when you are done.</li>
+<li>Nothing in either command runs from a quarantine folder outside the rig.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/study/">/study</a> → <strong>parser-differential</strong> → <a href="/skills/experiment/">/experiment</a> → <a href="/skills/new-bug-class/">/new-bug-class</a> → <a href="/skills/challenge/">/challenge</a> → <a href="/skills/report/">/report</a></p>
+<p>The differential turns &quot;these two might disagree&quot; into a list of concrete inputs where they do. Confirmation on a real pair, and the class question, come after.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/skills/fuzz/">/fuzz</a></li>
+<li><a href="/skills/crash-triage/">/crash-triage</a></li>
+<li><a href="/skills/new-bug-class/">/new-bug-class</a></li>
+<li><a href="/skills/exploitability/">/exploitability</a></li>
+<li><a href="/guides/research/">Research workflows</a></li>
+<li><a href="/doctrine/#section-8">Technique library</a></li>
+<li><a href="/doctrine/#section-16">New bug classes</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-7">§7 Research</a>: Read a spec like an attacker</li><li><a href="/doctrine/#section-8">§8 Technique library</a>: The parser-class doctrine</li><li><a href="/doctrine/#section-12">§12 Fuzzing</a>: Fuzzing variants</li><li><a href="/doctrine/#section-16">§16 New bug classes</a>: The semantic-gap taxonomy</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-research/skills/parser-differential/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="parser-differential-who-sees-what-bytes-as-what">parser-differential: who sees what bytes as what</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-research/skills/parser-differential/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="parser-differential-who-sees-what-bytes-as-what">parser-differential: who sees what bytes as what</h2>
 <p>Opposes: testing one parser at a time. Two parsers that disagree on the same bytes find auth and parse bugs that never crash.</p>
 <h3 id="rules">Rules</h3>
 <ul>
 <li>Both parsers run locally: libraries you installed, your own builds, or your own instances. No live target is part of the harness.</li>
-<li>Parsers or files you downloaded stay in <code>.labyrinth/quarantine/</code> and run only in the lab rig. The runner refuses a command that names anything in a quarantine or downloads folder unless it starts with the contract&#x27;s rig wrapper or a sandbox (<code>docker run</code>, <code>podman run</code>, <code>bwrap</code>, <code>firejail</code>, <code>nsjail</code>, <code>qemu-*</code>). Corpus files go through <code>{input}</code>, which is filled in after that check.</li>
+<li>Parsers or files you downloaded stay in <code>.labyrinth/quarantine/</code> and run only in the lab rig. The runner refuses a command that names anything in a quarantine or downloads folder, or in a tree unpacked from one, unless it starts with the contract&#x27;s rig wrapper or a sandbox (<code>docker run</code>, <code>podman run</code>, <code>bwrap</code>, <code>firejail</code>, <code>nsjail</code>, <code>qemu-system-*</code>). User-mode <code>qemu-&lt;arch&gt;</code> is not a sandbox. Corpus files go through <code>{input}</code>, which is filled in after that check.</li>
 <li>A disagreement is a LEAD. It matters only if it changes who is authenticated, what is authorized, or which bytes are executed, rendered or stored.</li>
 </ul>
 <h3 id="steps-8-3">Steps (§8 §3)</h3>
@@ -159,13 +365,15 @@
   --b &quot;node wrap_b.js {input}&quot;       --label-b &quot;extractor (lib-b 9.0)&quot; \
   --normalize json .labyrinth/parser-diff/jwt-claims/corpus/</code></pre>
 It reports accept-reject splits, crashes, timeouts and output differences per input. Use <code>--stdin</code> if the parsers read standard input, <code>--exit exact</code> to compare exit codes exactly. Exit code 1 means at least one disagreement.</li>
-<li><strong>Triage by security relevance.</strong> For each disagreement ask: does it change who is authenticated, what is authorized, which bytes are executed, rendered or stored? If not, it is a quirk; note it and move on. A crash or hang in one parser goes to <code>/crash-triage</code>.</li>
+<li><strong>Triage by security relevance.</strong> For each disagreement ask: does it change who is authenticated, what is authorized, which bytes are executed, rendered or stored? If not, it is a quirk; note it and move on. Record each answer in the report:
+<code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/parser_diff.py&quot; mark jwt-claims 02-dup-kid --relevance authentication --note &quot;verifier checks the first kid, extractor uses the last&quot;</code>
+<code>--relevance</code> is one of <code>quirk</code>, <code>authentication</code>, <code>authorization</code>, <code>execution</code>, <code>rendering</code>, <code>storage</code> (or <code>untriaged</code> to undo). The input is its file name, its path or a sha256 prefix. Rerunning the differential under the same name keeps the marks of inputs whose bytes did not change. A crash or hang in one parser goes to <code>/crash-triage</code>.</li>
 <li><strong>Look for shared flaws too</strong>, not just disagreements: the same design choice in several implementations (unbounded recursion, quadratic algorithms, integer-width assumptions, trusting a self-describing length, resolving external references, evaluating embedded expressions). A spec requirement that forces an unsafe design is a class-level finding.</li>
 <li><strong>Confirm on the target.</strong> Reproduce a relevant disagreement through the real decide/consume pair on your own instance or an in-scope asset, with a harmless demonstration (your own account, a marker value).</li>
 <li><strong>Ask the class question</strong> of every confirmed bug: what general property was violated, and which other components assume it? Hand that to <code>/new-bug-class</code>.</li>
 </ol>
 <h3 id="output">Output</h3>
-<p><code>.labyrinth/parser-diff/&lt;name&gt;/report.json</code> (labels, commands, normalizer, per-input results, disagreements with their kind) and <code>corpus/</code>. A confirmed disagreement becomes a finding folder with verdict LEAD until it is shown to change a security outcome on the target.</p>
+<p><code>.labyrinth/parser-diff/&lt;name&gt;/report.json</code> (labels, commands, normalizer, per-input results, disagreements with their kind, <code>security_relevance</code> and triage notes) and <code>corpus/</code>. A confirmed disagreement becomes a finding folder with verdict LEAD until it is shown to change a security outcome on the target.</p>
 <h3 id="doctrine-2">Doctrine</h3>
 <ul>
 <li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/08-technique-library.md</code> (§3 the parser-class engine, worked seeds)</li>
@@ -178,10 +386,10 @@ It reports accept-reject splits, crashes, timeouts and output differences per in
 <li><code>/crash-triage</code> for one-sided crashes; <code>/new-bug-class</code> for a property that may hold across implementations.</li>
 <li><code>/exploitability</code> (auth or injection ladder) for a confirmed differential; <code>/challenge</code>, then <code>/report</code>.</li>
 </ul>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/new-bug-class/"><span>Previous</span><code>/new-bug-class</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

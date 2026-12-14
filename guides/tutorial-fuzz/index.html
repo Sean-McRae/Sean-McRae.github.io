@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorial: fuzz a parser and triage the crashes · Labyrinth</title>
+<meta name="description" content="Generate a harness for the fuzz lab&#x27;s record parser, build it, run it, bucket the crashes by root cause, and hand a bucket to /exploitability.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0d0f12">
+<link rel="canonical" href="https://sean-mcrae.github.io/guides/tutorial-fuzz/">
+<link rel="icon" type="image/png" href="/assets/icon.png">
+<link rel="apple-touch-icon" href="/assets/icon.png">
+<link rel="alternate" type="application/rss+xml" title="Labyrinth changelog" href="/feed.xml">
+<meta property="og:title" content="Tutorial: fuzz a parser and triage the crashes">
+<meta property="og:description" content="Generate a harness for the fuzz lab&#x27;s record parser, build it, run it, bucket the crashes by root cause, and hand a bucket to /exploitability.">
+<meta property="og:image" content="https://sean-mcrae.github.io/assets/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sean-mcrae.github.io/guides/tutorial-fuzz/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}d.setAttribute("data-theme",t)}catch(e){d.setAttribute("data-theme","dark")}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+<div class="topbar-inner">
+<button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/" aria-current="page">Guides</a><a href="/skills/">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<div class="search js-only" role="search">
+<label class="visually-hidden" for="search-input">Search the docs</label>
+<input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
+<kbd class="search-key" aria-hidden="true">/</kbd>
+<ul id="search-results" class="search-results" role="listbox" aria-label="Search results" hidden></ul>
+</div>
+<button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch between dark and light mode"><svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg></button>
+</div>
+</header>
+<div class="layout has-toc">
+<nav id="sidebar" class="sidebar" aria-label="Documentation">
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<p class="nav-title">Guides</p><ul>
+<li><a href="/guides/install/">Install and first run</a></li>
+<li><a href="/guides/engagement/">Set up an engagement</a></li>
+<li><a href="/guides/first-report/">Your first report</a></li>
+<li><a href="/guides/screenshots/">Screenshots and redaction</a></li>
+<li><a href="/guides/hunting/">Hunting a target</a></li>
+<li><a href="/guides/research/">Research workflows</a></li>
+<li><a href="/guides/autopilot/">Running autopilot safely</a></li>
+<li><a href="/guides/settings/">Settings reference</a></li>
+<li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/" aria-current="page">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
+</ul>
+<p class="nav-title">Skills</p>
+<details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
+<li><a href="/skills/setup/">/setup</a></li>
+<li><a href="/skills/next/">/next</a></li>
+<li><a href="/skills/doctrine/">doctrine</a></li>
+<li><a href="/skills/impact-discipline/">impact-discipline</a></li>
+<li><a href="/skills/target-profile/">target-profile</a></li>
+<li><a href="/skills/challenge/">/challenge</a></li>
+<li><a href="/skills/impact-check/">/impact-check</a></li>
+<li><a href="/skills/scope-gate/">scope-gate</a></li>
+<li><a href="/skills/handoff/">/handoff</a></li>
+<li><a href="/skills/untrusted-content/">untrusted-content</a></li>
+</ul></details>
+<details class="nav-group"><summary>Report <span class="count">15</span></summary><ul>
+<li><a href="/skills/report/">/report</a></li>
+<li><a href="/skills/screenshots/">/screenshots</a></li>
+<li><a href="/skills/evidence-log/">/evidence-log</a></li>
+<li><a href="/skills/root-cause/">/root-cause</a></li>
+<li><a href="/skills/proof-level/">/proof-level</a></li>
+<li><a href="/skills/severity/">/severity</a></li>
+<li><a href="/skills/summary/">/summary</a></li>
+<li><a href="/skills/detections/">/detections</a></li>
+<li><a href="/skills/retest/">/retest</a></li>
+<li><a href="/skills/dupe-check/">/dupe-check</a></li>
+<li><a href="/skills/submit/">/submit</a></li>
+<li><a href="/skills/polish/">/polish</a></li>
+<li><a href="/skills/final-check/">/final-check</a></li>
+<li><a href="/skills/redact/">redact</a></li>
+<li><a href="/skills/platform-format/">platform-format</a></li>
+</ul></details>
+<details class="nav-group"><summary>Hunt <span class="count">12</span></summary><ul>
+<li><a href="/skills/pick-program/">/pick-program</a></li>
+<li><a href="/skills/recon/">/recon</a></li>
+<li><a href="/skills/attack-ideas/">/attack-ideas</a></li>
+<li><a href="/skills/theories/">/theories</a></li>
+<li><a href="/skills/experiment/">/experiment</a></li>
+<li><a href="/skills/coverage/">/coverage</a></li>
+<li><a href="/skills/verify-controls/">/verify-controls</a></li>
+<li><a href="/skills/stuck/">/stuck</a></li>
+<li><a href="/skills/chain-bugs/">/chain-bugs</a></li>
+<li><a href="/skills/source-review/">/source-review</a></li>
+<li><a href="/skills/zero-click/">/zero-click</a></li>
+<li><a href="/skills/enumerate-first/">enumerate-first</a></li>
+</ul></details>
+<details class="nav-group"><summary>Research <span class="count">13</span></summary><ul>
+<li><a href="/skills/variants/">/variants</a></li>
+<li><a href="/skills/patch-diff/">/patch-diff</a></li>
+<li><a href="/skills/fuzz/">/fuzz</a></li>
+<li><a href="/skills/crash-triage/">/crash-triage</a></li>
+<li><a href="/skills/exploitability/">/exploitability</a></li>
+<li><a href="/skills/reverse/">/reverse</a></li>
+<li><a href="/skills/firmware/">/firmware</a></li>
+<li><a href="/skills/protocol/">/protocol</a></li>
+<li><a href="/skills/mobile/">/mobile</a></li>
+<li><a href="/skills/technique-card/">/technique-card</a></li>
+<li><a href="/skills/study/">/study</a></li>
+<li><a href="/skills/new-bug-class/">/new-bug-class</a></li>
+<li><a href="/skills/parser-differential/">parser-differential</a></li>
+</ul></details>
+<details class="nav-group"><summary>Autopilot <span class="count">4</span></summary><ul>
+<li><a href="/skills/autopilot/">/autopilot</a></li>
+<li><a href="/skills/stats/">/stats</a></li>
+<li><a href="/skills/benchmark/">/benchmark</a></li>
+<li><a href="/skills/lab/">/lab</a></li>
+</ul></details>
+<p class="nav-title">Reference</p><ul>
+<li><a href="/skills/">All skills</a></li>
+<li><a href="/plugins/">Plugins</a></li>
+<li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
+<li><a href="/guides/settings/">Settings</a></li>
+<li><a href="/changelog/">Changelog</a></li>
+</ul></nav>
+<main id="main" tabindex="-1">
+<p class="crumbs"><a href="/guides/">Guides</a></p><h1>Tutorial: fuzz a parser and triage the crashes</h1><p class="lead">Generate a harness for the fuzz lab&#x27;s record parser, build it, run it, bucket the crashes by root cause, and hand a bucket to /exploitability.</p>
+<div class="prose"><p>This tutorial runs <a href="/skills/fuzz/">/fuzz</a> and <a href="/skills/crash-triage/">/crash-triage</a> on <code>labs/fuzz-lab/</code>, a small C parser with two planted bugs: a heap over-read in its checksum record (CWE-125) and a use after free in its append record (CWE-416).</p>
+<p>One part of the chain needs a tool this walkthrough did not have. The fuzzing itself needs clang with the libFuzzer and ASan runtimes (compiler-rt) and <code>llvm-symbolizer</code>; on Ubuntu, <code>apt-get install clang-18 libclang-rt-18-dev llvm-18</code>. The machine behind this page had clang 18 without those runtimes, so the libFuzzer build failed, and the crash inputs below are the lab&#x27;s known inputs, not fuzzer finds. Everything else ran for real with gcc&#x27;s ASan: the harness, the reproducer build, the replays, triage, marking and the fixed-build check. Each step says which side of that line it is on.</p>
+<p>Every output block is from a real run, trimmed with <code>...</code> lines, with paths made relative. The blocks write the research plugin&#x27;s script folder as <code>$RES</code>.</p>
+<h2 id="1-set-up-the-project">1. Set up the project</h2>
+<pre data-lang="bash"><code class="language-bash">L=~/labyrinth
+CORE=$L/plugins/labyrinth-core/scripts RES=$L/plugins/labyrinth-research/scripts
+mkdir fuzz-hunt &amp;&amp; cd fuzz-hunt &amp;&amp; ln -s &quot;$L/labs&quot; labs
+python3 $CORE/contract.py init --program &quot;Fuzz lab&quot; --platform lab --policy-url labs/fuzz-lab/README.md
+python3 $CORE/contract.py scope labs/fuzz-lab/rec.c DECLARED_IN_SCOPE --source &quot;Own lab, labs/fuzz-lab/README.md&quot; --type package
+python3 $CORE/contract.py validate</code></pre>
+<pre data-lang="text"><code class="language-text">Contract started for Fuzz lab. Add scope entries next.
+labs/fuzz-lab/rec.c -&gt; DECLARED_IN_SCOPE
+contract ok</code></pre>
+<p>The parser reads <code>LREC</code>, a version byte <code>2</code>, then records of type (1 byte), big-endian length (2 bytes) and payload. Two valid files make the seed corpus:</p>
+<pre data-lang="bash"><code class="language-bash">mkdir -p seeds &amp;&amp; python3 - &lt;&lt;&#x27;PY&#x27;
+import struct
+def rec(t, p): return t.encode() + struct.pack(&quot;&gt;H&quot;, len(p)) + p
+H = b&quot;LREC\x02&quot;
+open(&quot;seeds/names.bin&quot;, &quot;wb&quot;).write(H + rec(&quot;N&quot;, b&quot;hi&quot;) + rec(&quot;C&quot;, b&quot;\x00\x02ab&quot;))
+open(&quot;seeds/checksum.bin&quot;, &quot;wb&quot;).write(H + rec(&quot;C&quot;, b&quot;\x00\x00&quot;) + rec(&quot;N&quot;, b&quot;lab&quot;))
+PY</code></pre>
+<h2 id="2-generate-the-harness-with-harness-templatepy">2. Generate the harness with harness_template.py</h2>
+<p>You type:</p>
+<pre data-lang="text"><code class="language-text">/fuzz rec_parse in labs/fuzz-lab/rec.c, seeds in seeds/</code></pre>
+<p><a href="/skills/fuzz/">/fuzz</a> first asks how attacker bytes reach the function. The lab has no real caller, so the honest answer is &quot;harness-only&quot;, and that word follows the crashes all the way to triage. Then it writes the campaign from the prototype in <code>rec.h</code>:</p>
+<pre data-lang="bash"><code class="language-bash">python3 $RES/harness_template.py &quot;int rec_parse(const uint8_t *buf, size_t len)&quot; --header labs/fuzz-lab/rec.h \
+  --engine both --dict-from labs/fuzz-lab/rec.c --seed seeds/names.bin --seed seeds/checksum.bin \
+  --reachability &quot;harness-only: lab target, no real caller&quot;
+ls -R .labyrinth/fuzz/rec-parse</code></pre>
+<pre data-lang="text"><code class="language-text">wrote harness skeleton for rec_parse to .labyrinth/fuzz/rec-parse
+  1 dictionary token(s), 2 seed(s), engine both
+.labyrinth/fuzz/rec-parse:
+README.md
+afl_main.c
+build.sh
+campaign.json
+corpus
+crashes
+harness.c
+harness.dict
+repro_main.c
+
+.labyrinth/fuzz/rec-parse/corpus:
+0cb3c7dc5f4e3923
+b0eb5928412419d9
+
+.labyrinth/fuzz/rec-parse/crashes:</code></pre>
+<p>The script writes text only and never compiles. Read what it wrote before building. The heart of <code>harness.c</code> copies the input into an exact-size heap block, so ASan sees a read one byte past the end:</p>
+<pre data-lang="c"><code class="language-c">int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
+    lab_input in = { data, size };
+    size_t buf_len = 0;
+    uint8_t *buf_base = NULL;
+    uint8_t *buf_buf = lab_take_bytes(&amp;in, in.size, &amp;buf_len, 0, &amp;buf_base);
+
+    (void)rec_parse((const uint8_t *)buf_buf, (size_t)buf_len);
+    ...
+    free(buf_base);
+    return 0;
+}</code></pre>
+<p>The dictionary pulled the format&#x27;s magic out of <code>rec.c</code> (<code>kw1=&quot;LREC&quot;</code>), and <code>campaign.json</code> records the parameters it understood, so nothing had to be built by hand:</p>
+<pre data-lang="json"><code class="language-json">  &quot;parameters&quot;: [
+    {
+      &quot;decl&quot;: &quot;const uint8_t *buf&quot;,
+      &quot;name&quot;: &quot;buf&quot;,
+      &quot;kind&quot;: &quot;buffer&quot;,
+      &quot;cstring&quot;: false
+    },
+    {
+      &quot;decl&quot;: &quot;size_t len&quot;,
+      &quot;name&quot;: &quot;len&quot;,
+      &quot;kind&quot;: &quot;length&quot;,
+      &quot;of&quot;: &quot;buf&quot;
+    }
+  ],
+  &quot;manual_parameters&quot;: [],
+  &quot;reachability&quot;: &quot;harness-only: lab target, no real caller&quot;,</code></pre>
+<p>A pointer to a struct or a callback would be a <code>TODO</code> line in <code>harness.c</code> instead, listed on stderr.</p>
+<h2 id="3-build-with-buildsh">3. Build with build.sh</h2>
+<p><code>build.sh</code> makes up to three binaries, chosen with <code>TARGETS</code>: <code>fuzz</code> (libFuzzer with ASan and UBSan), <code>afl</code> (AFL++, skipped without <code>afl-clang-fast</code>) and <code>repro</code> (a plain reproducer with ASan and UBSan). Run it from any folder; <code>SRC</code> is read from where you run it.</p>
+<p>The libFuzzer build is the part that needs compiler-rt. Here it failed at link time:</p>
+<pre data-lang="bash"><code class="language-bash">SRC=labs/fuzz-lab/rec.c sh .labyrinth/fuzz/rec-parse/build.sh</code></pre>
+<pre data-lang="text"><code class="language-text">...
+/usr/bin/ld: cannot find /usr/lib/llvm-18/lib/clang/18/lib/linux/libclang_rt.fuzzer-x86_64.a: No such file or directory
+/usr/bin/ld: cannot find /usr/lib/llvm-18/lib/clang/18/lib/linux/libclang_rt.asan_static-x86_64.a: No such file or directory
+/usr/bin/ld: cannot find /usr/lib/llvm-18/lib/clang/18/lib/linux/libclang_rt.asan-x86_64.a: No such file or directory
+clang: error: linker command failed with exit code 1 (use -v to see invocation)</code></pre>
+<p>The reproducer needs no fuzzer runtime, and gcc&#x27;s ASan links it:</p>
+<pre data-lang="bash"><code class="language-bash">CC=gcc SRC=labs/fuzz-lab/rec.c TARGETS=&quot;afl repro&quot; sh .labyrinth/fuzz/rec-parse/build.sh
+for s in seeds/*; do .labyrinth/fuzz/rec-parse/repro_rec_parse $s; echo &quot;$s rc=$?&quot;; done</code></pre>
+<pre data-lang="text"><code class="language-text">build.sh: afl-clang-fast not found, skipping the AFL++ build
+running seeds/checksum.bin (16 bytes)
+seeds/checksum.bin rc=0
+running seeds/names.bin (17 bytes)
+seeds/names.bin rc=0</code></pre>
+<p>Both valid seeds run clean. That validates the harness: a harness that crashes on good input is the bug, not the target.</p>
+<h2 id="4-run-the-fuzzer-needs-libfuzzer">4. Run the fuzzer (needs libFuzzer)</h2>
+<p>With the runtimes installed, the fuzz build exists and the campaign runs from its folder. These commands are the ones <code>build.sh</code> prints and <code>labs/run-fuzz.sh</code> uses; they were <strong>not run</strong> for this page:</p>
+<pre data-lang="bash"><code class="language-bash">cd .labyrinth/fuzz/rec-parse
+./fuzz_rec_parse -seed=1 -max_total_time=20 -timeout=5 -rss_limit_mb=2048 -dict=harness.dict -artifact_prefix=crashes/ corpus/</code></pre>
+<p>libFuzzer stops at its first crash and writes it as <code>crashes/crash-&lt;sha1&gt;</code>. The use after free is shallow and stops almost every run, so it hides the over-read. <a href="/skills/fuzz/">/fuzz</a> handles that by rebuilding only the fuzz target with the found bug patched out and fuzzing on, which the lab supports with <code>CFLAGS=-DFIXED_APPEND</code>. Minimizing a crash is also a libFuzzer job: <code>./fuzz_rec_parse -minimize_crash=1 -runs=2000 -exact_artifact_path=crashes/min-&lt;bucket&gt; crashes/crash-&lt;sha1&gt;</code>.</p>
+<p>Without the runtime, this page put four known crash inputs into <code>crashes/</code>, two per bug, named the way libFuzzer names its artifacts. They come from the same Python block as <code>labs/run-fuzz.sh</code> uses in its replay-only mode.</p>
+<h2 id="5-replay-every-crash-on-the-reproducer-build">5. Replay every crash on the reproducer build</h2>
+<p>Triage reads sanitizer logs, and a crash counts only if it replays on a clean build. Each input gets a log next to it:</p>
+<pre data-lang="bash"><code class="language-bash">cd .labyrinth/fuzz/rec-parse
+for c in crashes/crash-*; do case $c in *.log) continue;; esac; ./repro_rec_parse &quot;$c&quot; 2&gt; &quot;$c.log&quot;; echo &quot;$c exit $?&quot;; done</code></pre>
+<pre data-lang="text"><code class="language-text">crashes/crash-3085995337cfe988352aa7e6e82641832e6bff37 exit 1
+crashes/crash-97a0b46ec29cb9c6baf5d956cd02735de35e4596 exit 1
+crashes/crash-fb41910aeb031cd396542957608ab650bb252e42 exit 1
+crashes/crash-ff407b0f1a7b4d4efae1faae9aedbe8d5e3a1536 exit 1</code></pre>
+<p>One of the logs, with <code>llvm-symbolizer</code> on the path:</p>
+<pre data-lang="text"><code class="language-text">running crashes/crash-3085995337cfe988352aa7e6e82641832e6bff37 (12 bytes)
+=================================================================
+==29864==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x50200000003c at pc 0x562d6d8ec3aa bp 0x7ffdca813d90 sp 0x7ffdca813d80
+READ of size 1 at 0x50200000003c thread T0
+    #0 0x562d6d8ec3a9 in rec_checksum labs/fuzz-lab/rec.c:32
+    #1 0x562d6d8ed4c8 in rec_parse labs/fuzz-lab/rec.c:100
+    #2 0x562d6d8ebbd1 in LLVMFuzzerTestOneInput .labyrinth/fuzz/rec-parse/harness.c:42
+...
+0x50200000003c is located 0 bytes after 12-byte region [0x502000000030,0x50200000003c)
+...
+SUMMARY: AddressSanitizer: heap-buffer-overflow labs/fuzz-lab/rec.c:32 in rec_checksum</code></pre>
+<h2 id="6-bucket-them-with-crash-triagepy-triage">6. Bucket them with crash_triage.py triage</h2>
+<p>You type <code>/crash-triage rec-parse</code>. Claude runs:</p>
+<pre data-lang="bash"><code class="language-bash">python3 $RES/crash_triage.py triage crashes/ --campaign rec-parse</code></pre>
+<pre data-lang="text"><code class="language-text">bucket        kind                         acc     n  rung  reach        top frames
+3a92b8bf3a26  heap-use-after-free          READ    2  R0    unknown      rec_finish &gt; rec_parse &gt; LLVMFuzzerTestOneInput
+dff89019067e  heap-buffer-overflow         READ    2  R0    unknown      rec_checksum &gt; rec_parse &gt; LLVMFuzzerTestOneInput
+
+4 of 4 file(s) parsed, 2 new bucket(s), 2 total. Wrote .labyrinth/triage/rec-parse/buckets.json
+Updated metrics.unique_crash_buckets in .labyrinth/fuzz/rec-parse/campaign.json</code></pre>
+<p>Four crashes, two root causes. A bucket is the bug kind, the access type and the top frames, cut below <code>LLVMFuzzerTestOneInput</code>, plus the free and allocation sites for a lifetime bug. That is why the libFuzzer binary, the AFL++ driver and the reproducer all land a crash in the same bucket. <code>.labyrinth/triage/rec-parse/triage.md</code> lists what each bucket still lacks:</p>
+<pre data-lang="text"><code class="language-text">## 3a92b8bf3a26: heap-use-after-free in rec_finish
+
+- Signature: `heap-use-after-free | READ | rec_finish &gt; rec_parse &gt; LLVMFuzzerTestOneInput | free:rec_append | alloc:rec_set_name`
+- Free site: rec_append; allocation site: rec_set_name
+...
+- Rung: R0
+  - gate: reachability is unknown: show the path attacker input takes
+  - gate: not minimized
+  - gate: no named build</code></pre>
+<h2 id="7-record-what-reading-showed-with-mark-and-show">7. Record what reading showed with mark and show</h2>
+<p>Claude reads the code behind each bucket and records what it found. For the over-read, the smallest input (12 bytes) stands in for a minimized one, since <code>-minimize_crash</code> needs libFuzzer:</p>
+<pre data-lang="bash"><code class="language-bash">cp crashes/crash-3085995337cfe988352aa7e6e82641832e6bff37 crashes/min-dff89019067e
+python3 $RES/crash_triage.py mark dff89019067e --campaign rec-parse --minimized crashes/min-dff89019067e \
+  --build &quot;fuzz-lab rec.c, gcc 13.3, ASan+UBSan, -O0&quot; --reachability harness-only --influence full \
+  --driving-field &quot;the C record&#x27;s 16-bit count&quot;
+python3 $RES/crash_triage.py show --campaign rec-parse</code></pre>
+<pre data-lang="text"><code class="language-text">dff89019067e: rung R0
+  gate: reachability is harness-only: show the path attacker input takes
+bucket        kind                         acc     n  rung  reach        top frames
+3a92b8bf3a26  heap-use-after-free          READ    2  R0    unknown      rec_finish &gt; rec_parse &gt; LLVMFuzzerTestOneInput
+dff89019067e  heap-buffer-overflow         READ    2  R0    harness-only rec_checksum &gt; rec_parse &gt; LLVMFuzzerTestOneInput
+...
+0 bucket(s) ready for /exploitability</code></pre>
+<p>The minimized input and the named build closed two gates. Reachability did not, and should not: &quot;harness-only&quot; is the truth for a lab with no caller, and it keeps the bucket at R0. R1 also needs a sanitizer-attributed memory-safety kind and recorded attacker influence, which this bucket has. On a real target, the gate closes when you show the path from attacker bytes to <code>rec_parse</code>, for example a file the program opens from an upload, and mark it <code>local</code> or <code>pre-auth</code>.</p>
+<h2 id="8-hand-a-bucket-to-exploitability">8. Hand a bucket to /exploitability</h2>
+<p>Claude marks the use after free the same way. Its smallest input is 15 bytes:</p>
+<pre data-lang="bash"><code class="language-bash">cp crashes/crash-ff407b0f1a7b4d4efae1faae9aedbe8d5e3a1536 crashes/min-3a92b8bf3a26
+python3 $RES/crash_triage.py mark 3a92b8bf3a26 --campaign rec-parse --minimized crashes/min-3a92b8bf3a26 \
+  --build &quot;fuzz-lab rec.c, gcc 13.3, ASan+UBSan, -O0&quot; --reachability harness-only --influence full \
+  --driving-field &quot;the A record after an N record&quot;</code></pre>
+<pre data-lang="text"><code class="language-text">3a92b8bf3a26: rung R0
+  gate: reachability is harness-only: show the path attacker input takes</code></pre>
+<p><code>show</code> says when a bucket is ready. Until then, <a href="/skills/exploitability/">/exploitability</a> can still place it on the ladder, and its honest answer here is &quot;R0, the next rung needs a reachable path&quot;. The hand-off opens a finding folder with verdict LEAD (from the campaign folder, <code>../../findings</code> is <code>.labyrinth/findings</code>) and links the bucket to it:</p>
+<pre data-lang="bash"><code class="language-bash">mkdir -p ../../findings/rec-parse-dff89019067e
+python3 $RES/crash_triage.py mark dff89019067e --campaign rec-parse --status handed-off --note &quot;finding rec-parse-dff89019067e&quot;</code></pre>
+<pre data-lang="text"><code class="language-text">dff89019067e: rung R0
+  gate: reachability is harness-only: show the path attacker input takes</code></pre>
+<p>Claude writes <code>finding.json</code> in that folder with the bucket&#x27;s kind, top frame, minimized reproducer and build, then works the exploitability worksheet. Abridged illustration of its gap statement:</p>
+<pre data-lang="text"><code class="language-text">CLASS:      spatial, heap over-read of up to 2 bytes, data-only
+PROVED:     R0, reachable defect in the harness, 4/4 inputs replay on the named build
+NEXT RUNG:  R1 needs a real caller that passes attacker bytes to rec_parse; none exists in the lab
+VERDICT:    LEAD</code></pre>
+<p>It stops there. A crash is never a security claim by itself; <a href="/skills/proof-level/">/proof-level</a> words the rung for a report if one is ever written.</p>
+<h2 id="9-check-the-fix">9. Check the fix</h2>
+<p>Back in the project folder, a second campaign from the same prototype builds the patched parser with <code>-DFIXED</code>. Every saved input must now run clean:</p>
+<pre data-lang="bash"><code class="language-bash">python3 $RES/harness_template.py &quot;int rec_parse(const uint8_t *buf, size_t len)&quot; --header labs/fuzz-lab/rec.h \
+  --engine both --dict-from labs/fuzz-lab/rec.c --seed seeds/names.bin --seed seeds/checksum.bin \
+  --name rec_parse_fixed --reachability &quot;harness-only: lab target, no real caller&quot;
+CC=gcc SRC=labs/fuzz-lab/rec.c CFLAGS=-DFIXED TARGETS=repro sh .labyrinth/fuzz/rec-parse-fixed/build.sh
+for f in .labyrinth/fuzz/rec-parse/crashes/crash-* .labyrinth/fuzz/rec-parse/crashes/min-*; do case $f in *.log) continue;; esac; .labyrinth/fuzz/rec-parse-fixed/repro_rec_parse $f 2&gt;/dev/null; echo &quot;$(basename $f) exit $?&quot;; done</code></pre>
+<pre data-lang="text"><code class="language-text">wrote harness skeleton for rec_parse to .labyrinth/fuzz/rec-parse-fixed
+  1 dictionary token(s), 2 seed(s), engine both
+crash-3085995337cfe988352aa7e6e82641832e6bff37 exit 0
+crash-97a0b46ec29cb9c6baf5d956cd02735de35e4596 exit 0
+crash-fb41910aeb031cd396542957608ab650bb252e42 exit 0
+crash-ff407b0f1a7b4d4efae1faae9aedbe8d5e3a1536 exit 0
+min-3a92b8bf3a26 exit 0
+min-dff89019067e exit 0</code></pre>
+<p>With libFuzzer, <code>labs/run-fuzz.sh</code> also fuzzes the fixed build for 20 seconds and requires no crash.</p>
+<h2 id="run-the-whole-chain-as-a-test">Run the whole chain as a test</h2>
+<p><code>labs/run-fuzz.sh</code> does all of the above in a throwaway folder and checks each result. Without a libFuzzer runtime it stops, unless you ask for the replay-only check:</p>
+<pre data-lang="bash"><code class="language-bash">LAB_ALLOW_NO_FUZZER=1 labs/run-fuzz.sh</code></pre>
+<pre data-lang="text"><code class="language-text">== preflight: which compiler and runtimes are here [0s]
+SKIP libFuzzer: no fuzzer runtime; replay-only mode with gcc (crash inputs are known ones, not fuzzer finds)
+ok compiler: gcc (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0), mode replay
+ok symbolizer: /usr/bin/llvm-symbolizer
+...
+== fuzz: SKIPPED (no libFuzzer runtime); the known crash inputs stand in for fuzzer finds [1s]
+ok replayed 4 known crash inputs, every one crashes the reproducer build
+== /crash-triage: bucket the replay logs [1s]
+ok triage: 4 crash inputs -&gt; 2 buckets: heap-buffer-overflow READ in rec_checksum (x2), heap-use-after-free READ in rec_finish, freed in rec_append, allocated in rec_set_name (x2); each links its smallest input as the reproducer, rung R0
+...
+ok fixed build: all 6 saved crash and minimized inputs replay clean
+SKIP fixed-build fuzz run: no libFuzzer runtime
+PARTIAL: everything but the libFuzzer runs passed in 2s (LAB_ALLOW_NO_FUZZER=1, compiler gcc)</code></pre>
+<p>PARTIAL is the honest result without the runtime. With it, the last line reads <code>ok ALL</code>.</p>
+<h2 id="what-you-learned">What you learned</h2>
+<ul>
+<li><code>harness_template.py</code> writes the harness, drivers, <code>build.sh</code>, dictionary and campaign from one prototype, and compiles nothing.</li>
+<li>The libFuzzer build and the fuzzing need clang with compiler-rt; the reproducer, triage and the fixed-build check run with any compiler that links ASan.</li>
+<li><code>crash_triage.py triage</code> buckets by root cause, <code>mark</code> records what reading showed, and <code>show</code> lists the gates each bucket still has.</li>
+<li>&quot;harness-only&quot; keeps a bucket at R0, and <code>/exploitability</code> proves only the rung the claim needs.</li>
+</ul>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="/guides/tutorial-patch-variants/">Tutorial: turn a patch into a variant hunt</a></li>
+<li><a href="/guides/research/">Research workflows</a></li>
+</ul>
+</div><nav class="pager" aria-label="More guides"><a class="prev" href="/guides/tutorial-retest/"><span>Previous</span>Tutorial: retest a fix and its variants</a><a class="next" href="/guides/tutorial-patch-variants/"><span>Next</span>Tutorial: turn a patch into a variant hunt</a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#1-set-up-the-project">1. Set up the project</a></li><li><a href="#2-generate-the-harness-with-harness-templatepy">2. Generate the harness with harness_template.py</a></li><li><a href="#3-build-with-buildsh">3. Build with build.sh</a></li><li><a href="#4-run-the-fuzzer-needs-libfuzzer">4. Run the fuzzer (needs libFuzzer)</a></li><li><a href="#5-replay-every-crash-on-the-reproducer-build">5. Replay every crash on the reproducer build</a></li><li><a href="#6-bucket-them-with-crash-triagepy-triage">6. Bucket them with crash_triage.py triage</a></li><li><a href="#7-record-what-reading-showed-with-mark-and-show">7. Record what reading showed with mark and show</a></li><li><a href="#8-hand-a-bucket-to-exploitability">8. Hand a bucket to /exploitability</a></li><li><a href="#9-check-the-fix">9. Check the fix</a></li><li><a href="#run-the-whole-chain-as-a-test">Run the whole chain as a test</a></li><li><a href="#what-you-learned">What you learned</a></li><li><a href="#next">Next</a></li></ul></aside>
+</div>
+<footer class="site-footer">
+<p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>
+<p class="footer-links"><a href="https://github.com/Sean-McRae">GitHub</a><a href="mailto:contact@seanmcrae.com">Email</a><a href="/feed.xml">RSS</a><a href="/llms.txt">llms.txt</a><a href="/sitemap.md">Sitemap</a></p>
+</footer>
+<script src="/assets/js/theme.js"></script>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

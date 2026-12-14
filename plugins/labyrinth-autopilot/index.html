@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/">Skills</a><a href="/plugins/" aria-current="page">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/">Skills</a><a href="/plugins/" aria-current="page">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -146,7 +155,7 @@
 </table></div>
 <h3 id="what-runs-on-its-own">What runs on its own</h3>
 <ul>
-<li><strong>Integrity checks</strong> (Stop hook). Only while autopilot is armed in the project (<code>.labyrinth/autopilot.json</code>). When the session tries to stop, it runs checks A to H from the doctrine over the coverage and control matrices, plus three more: no matrix after a completed cycle (A0), an IMPACT PROVEN finding with no evidence (P), and a confirmed or in-test theory with no result or prediction (T). If any row fails, it blocks the stop once and lists every row with its fix. A row already filed as a finding counts as settled. The hook never blocks twice in a row, and <code>.labyrinth/STOP</code> turns it off.</li>
+<li><strong>Integrity checks</strong> (Stop hook). Only while autopilot is armed in the project (<code>.labyrinth/autopilot.json</code>). When the session tries to stop, it runs checks A to H from the doctrine over the coverage and control matrices, plus four more: no matrix after a completed cycle (A0), an IMPACT PROVEN finding with no evidence (P), a confirmed or in-test theory with no result or prediction (T), and a TESTED-CONFIRMED cell in <code>coverage.json</code> with no variant sweep recorded (V). If any row fails, it blocks the stop once and lists every row with its fix. A row already filed as a finding counts as settled. The hook never blocks twice in a row, and <code>.labyrinth/STOP</code> turns it off.</li>
 <li><strong>asm-db</strong> (MCP server). Holds the asset inventory, coverage matrix and control-verification matrix in <code>.labyrinth/asm.db</code>. The <code>query_*</code> tools are read-only. The <code>collect_*</code> tools re-read the contract on every call and refuse port, endpoint, technology and test data for any host that is not in scope. Run it with <code>--read-only</code> to give hunting agents only the read tools. When labyrinth-hunt is installed, its <code>coverage.json</code> and <code>controls.json</code> are the matrices of record and asm-db keeps the inventory; the two are never synced, and the integrity checks read both.</li>
 <li><strong>knowledge-base</strong> (MCP server). Holds technique cards, research entries, the query library, the property catalog and hit rates in <code>.labyrinth/knowledge.db</code>, searchable by class, component, assumption and method.</li>
 </ul>
@@ -155,14 +164,15 @@
 <li><code>touch .labyrinth/STOP</code> stops the loop at its next check.</li>
 <li><code>python3 scripts/autopilot.py stop</code> disarms it and turns the Stop hook off.</li>
 <li>A change to <code>.labyrinth/contract.json</code> stops it until a person confirms the change and re-arms it.</li>
+<li>A stopped run re-arms with plain <code>start</code> (<code>--force</code> only re-arms a run that is still active). Every <code>start</code> resets the cycle count and the clock, and records the previous run&#x27;s cycles and contract sha256 under <code>rearmed_from</code>.</li>
 </ul>
 <h3 id="settings-2">Settings</h3>
-<p>There are no plugin options. Budgets and thresholds are set when autopilot is armed: <code>--max-cycles</code>, <code>--max-hours</code>, <code>--max-policy-age-days</code> (default 30), and, for check A, <code>--high-weight</code> (default 4.0) and <code>--sla-hours</code> (default 48).</p>
+<p>There are no plugin options. Budgets and thresholds are set when autopilot is armed: <code>--max-cycles</code>, <code>--max-hours</code>, <code>--max-policy-age-days</code> (default 30), and, for check A on asm-db cells, <code>--high-weight</code> (default 4.0) and <code>--sla-hours</code> (default 48). Cells in labyrinth-hunt&#x27;s <code>coverage.json</code> use that file&#x27;s own <code>config</code> instead (<code>hi_weight</code> 4.0 and <code>sla_days</code> 7 by default, set with <code>coverage.py config</code>).</p>
 <p>Environment variables:</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Variable</th><th>Effect</th></tr></thead>
 <tbody>
-<tr><td><code>CLAUDE_PROJECT_DIR</code></td><td>The project folder. When it is not set, the current folder is used.</td></tr>
+<tr><td><code>CLAUDE_PROJECT_DIR</code></td><td>The project folder. When it is not set, the scripts and servers use the nearest folder at or above the current one that already has a <code>.labyrinth/</code> folder (never the home folder or above), else the current folder.</td></tr>
 <tr><td><code>LABYRINTH_ASM_READONLY=1</code></td><td>Starts asm-db with the read tools only.</td></tr>
 <tr><td><code>LABYRINTH_KB_PATH</code></td><td>Uses another knowledge-base file, for example one shared across projects.</td></tr>
 <tr><td><code>LABYRINTH_KB_NO_FTS=1</code></td><td>Searches the knowledge base without SQLite FTS5.</td></tr>

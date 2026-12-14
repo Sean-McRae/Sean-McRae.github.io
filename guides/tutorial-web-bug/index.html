@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorial: from an empty folder to a report on a web bug · Labyrinth</title>
+<meta name="description" content="Walk the notes lab from a blank project to a checked report, one skill at a time, with the commands Claude runs and the output they print.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0d0f12">
+<link rel="canonical" href="https://sean-mcrae.github.io/guides/tutorial-web-bug/">
+<link rel="icon" type="image/png" href="/assets/icon.png">
+<link rel="apple-touch-icon" href="/assets/icon.png">
+<link rel="alternate" type="application/rss+xml" title="Labyrinth changelog" href="/feed.xml">
+<meta property="og:title" content="Tutorial: from an empty folder to a report on a web bug">
+<meta property="og:description" content="Walk the notes lab from a blank project to a checked report, one skill at a time, with the commands Claude runs and the output they print.">
+<meta property="og:image" content="https://sean-mcrae.github.io/assets/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sean-mcrae.github.io/guides/tutorial-web-bug/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}d.setAttribute("data-theme",t)}catch(e){d.setAttribute("data-theme","dark")}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+<div class="topbar-inner">
+<button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/" aria-current="page">Guides</a><a href="/skills/">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<div class="search js-only" role="search">
+<label class="visually-hidden" for="search-input">Search the docs</label>
+<input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
+<kbd class="search-key" aria-hidden="true">/</kbd>
+<ul id="search-results" class="search-results" role="listbox" aria-label="Search results" hidden></ul>
+</div>
+<button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch between dark and light mode"><svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg></button>
+</div>
+</header>
+<div class="layout has-toc">
+<nav id="sidebar" class="sidebar" aria-label="Documentation">
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<p class="nav-title">Guides</p><ul>
+<li><a href="/guides/install/">Install and first run</a></li>
+<li><a href="/guides/engagement/">Set up an engagement</a></li>
+<li><a href="/guides/first-report/">Your first report</a></li>
+<li><a href="/guides/screenshots/">Screenshots and redaction</a></li>
+<li><a href="/guides/hunting/">Hunting a target</a></li>
+<li><a href="/guides/research/">Research workflows</a></li>
+<li><a href="/guides/autopilot/">Running autopilot safely</a></li>
+<li><a href="/guides/settings/">Settings reference</a></li>
+<li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/" aria-current="page">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
+</ul>
+<p class="nav-title">Skills</p>
+<details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
+<li><a href="/skills/setup/">/setup</a></li>
+<li><a href="/skills/next/">/next</a></li>
+<li><a href="/skills/doctrine/">doctrine</a></li>
+<li><a href="/skills/impact-discipline/">impact-discipline</a></li>
+<li><a href="/skills/target-profile/">target-profile</a></li>
+<li><a href="/skills/challenge/">/challenge</a></li>
+<li><a href="/skills/impact-check/">/impact-check</a></li>
+<li><a href="/skills/scope-gate/">scope-gate</a></li>
+<li><a href="/skills/handoff/">/handoff</a></li>
+<li><a href="/skills/untrusted-content/">untrusted-content</a></li>
+</ul></details>
+<details class="nav-group"><summary>Report <span class="count">15</span></summary><ul>
+<li><a href="/skills/report/">/report</a></li>
+<li><a href="/skills/screenshots/">/screenshots</a></li>
+<li><a href="/skills/evidence-log/">/evidence-log</a></li>
+<li><a href="/skills/root-cause/">/root-cause</a></li>
+<li><a href="/skills/proof-level/">/proof-level</a></li>
+<li><a href="/skills/severity/">/severity</a></li>
+<li><a href="/skills/summary/">/summary</a></li>
+<li><a href="/skills/detections/">/detections</a></li>
+<li><a href="/skills/retest/">/retest</a></li>
+<li><a href="/skills/dupe-check/">/dupe-check</a></li>
+<li><a href="/skills/submit/">/submit</a></li>
+<li><a href="/skills/polish/">/polish</a></li>
+<li><a href="/skills/final-check/">/final-check</a></li>
+<li><a href="/skills/redact/">redact</a></li>
+<li><a href="/skills/platform-format/">platform-format</a></li>
+</ul></details>
+<details class="nav-group"><summary>Hunt <span class="count">12</span></summary><ul>
+<li><a href="/skills/pick-program/">/pick-program</a></li>
+<li><a href="/skills/recon/">/recon</a></li>
+<li><a href="/skills/attack-ideas/">/attack-ideas</a></li>
+<li><a href="/skills/theories/">/theories</a></li>
+<li><a href="/skills/experiment/">/experiment</a></li>
+<li><a href="/skills/coverage/">/coverage</a></li>
+<li><a href="/skills/verify-controls/">/verify-controls</a></li>
+<li><a href="/skills/stuck/">/stuck</a></li>
+<li><a href="/skills/chain-bugs/">/chain-bugs</a></li>
+<li><a href="/skills/source-review/">/source-review</a></li>
+<li><a href="/skills/zero-click/">/zero-click</a></li>
+<li><a href="/skills/enumerate-first/">enumerate-first</a></li>
+</ul></details>
+<details class="nav-group"><summary>Research <span class="count">13</span></summary><ul>
+<li><a href="/skills/variants/">/variants</a></li>
+<li><a href="/skills/patch-diff/">/patch-diff</a></li>
+<li><a href="/skills/fuzz/">/fuzz</a></li>
+<li><a href="/skills/crash-triage/">/crash-triage</a></li>
+<li><a href="/skills/exploitability/">/exploitability</a></li>
+<li><a href="/skills/reverse/">/reverse</a></li>
+<li><a href="/skills/firmware/">/firmware</a></li>
+<li><a href="/skills/protocol/">/protocol</a></li>
+<li><a href="/skills/mobile/">/mobile</a></li>
+<li><a href="/skills/technique-card/">/technique-card</a></li>
+<li><a href="/skills/study/">/study</a></li>
+<li><a href="/skills/new-bug-class/">/new-bug-class</a></li>
+<li><a href="/skills/parser-differential/">parser-differential</a></li>
+</ul></details>
+<details class="nav-group"><summary>Autopilot <span class="count">4</span></summary><ul>
+<li><a href="/skills/autopilot/">/autopilot</a></li>
+<li><a href="/skills/stats/">/stats</a></li>
+<li><a href="/skills/benchmark/">/benchmark</a></li>
+<li><a href="/skills/lab/">/lab</a></li>
+</ul></details>
+<p class="nav-title">Reference</p><ul>
+<li><a href="/skills/">All skills</a></li>
+<li><a href="/plugins/">Plugins</a></li>
+<li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
+<li><a href="/guides/settings/">Settings</a></li>
+<li><a href="/changelog/">Changelog</a></li>
+</ul></nav>
+<main id="main" tabindex="-1">
+<p class="crumbs"><a href="/guides/">Guides</a></p><h1>Tutorial: from an empty folder to a report on a web bug</h1><p class="lead">Walk the notes lab from a blank project to a checked report, one skill at a time, with the commands Claude runs and the output they print.</p>
+<div class="prose"><p>This tutorial takes the notes lab&#x27;s IDOR from a blank project to a report that passes the final check. Every output block was captured from a real run and trimmed with <code>...</code> lines; paths are relative to the repository or your project folder.</p>
+<p>Each step shows what you type in Claude Code, what Claude runs, and what comes back. The blocks write the plugins&#x27; script folders as <code>$CORE</code>, <code>$HUNT</code> and <code>$REP</code>, so you can paste them from a clone.</p>
+<h2 id="1-make-the-project-and-start-the-lab">1. Make the project and start the lab</h2>
+<p>You need Node 22, Python 3 and a clone of the repository. Make an empty project folder and link the labs into it, the way <code>labs/run-e2e.sh</code> does, so the finding&#x27;s plans can cite <code>labs/notes-app/server.js</code>.</p>
+<pre data-lang="bash"><code class="language-bash">L=~/labyrinth                                  # your clone
+CORE=$L/plugins/labyrinth-core/scripts HUNT=$L/plugins/labyrinth-hunt/scripts REP=$L/plugins/labyrinth-report/scripts
+mkdir notes-hunt &amp;&amp; cd notes-hunt &amp;&amp; ln -s &quot;$L/labs&quot; labs</code></pre>
+<p>Start both copies of the lab in a second terminal. Both listen on 127.0.0.1 only.</p>
+<pre data-lang="bash"><code class="language-bash">node labs/notes-app/server.js
+FIXED=1 PORT=4311 node labs/notes-app/server.js</code></pre>
+<pre data-lang="text"><code class="language-text">notes lab on http://127.0.0.1:4310
+notes lab on http://127.0.0.1:4311 (fixed)</code></pre>
+<p>Start Claude Code in <code>notes-hunt</code>.</p>
+<h2 id="2-write-the-contract-with-setup">2. Write the contract with /setup</h2>
+<p>You type:</p>
+<pre data-lang="text"><code class="language-text">/setup Notes lab: my own lab at 127.0.0.1, policy in labs/notes-app/README.md. Test accounts alice (attacker) and bob (victim).</code></pre>
+<p><a href="/skills/setup/">/setup</a> reads the policy, then writes <code>.labyrinth/contract.json</code> one entry at a time. <code>lab</code> is the platform for your own practice target.</p>
+<pre data-lang="bash"><code class="language-bash">python3 $CORE/contract.py init --program &quot;Notes lab&quot; --platform lab --policy-url labs/notes-app/README.md --lab-host 127.0.0.1
+python3 $CORE/contract.py scope 127.0.0.1 DECLARED_IN_SCOPE --source &quot;Own lab, labs/notes-app/README.md&quot; --type ip
+python3 $CORE/contract.py account alice attacker
+python3 $CORE/contract.py account bob victim
+python3 $CORE/contract.py rule rate_limit_rps 5
+python3 $CORE/contract.py rule automated_scanning allowed
+python3 $CORE/contract.py validate</code></pre>
+<pre data-lang="text"><code class="language-text">Contract started for Notes lab. Add scope entries next.
+127.0.0.1 -&gt; DECLARED_IN_SCOPE
+account alice (attacker)
+account bob (victim)
+rules.rate_limit_rps = 5
+rules.automated_scanning = &#x27;allowed&#x27;
+contract ok</code></pre>
+<p>Accounts are names and roles only; passwords never go in the contract. Claude shows the contract as a table and waits for your confirmation. From here on the scope gate checks every command first, and the evidence logger appends each command and its output to <code>.labyrinth/ledger.jsonl</code>.</p>
+<p>If Claude tried to probe a host the contract does not cover, for example <code>httpx -u http://192.0.2.10/</code>, the scope gate answers before anything is sent:</p>
+<pre data-lang="text"><code class="language-text">Labyrinth scope gate (rule zero, scope is authorization): 192.0.2.10 is not in the contract&#x27;s scope, and this command probes or writes. Fix the contract with /setup if the program&#x27;s published scope covers it.</code></pre>
+<h2 id="3-map-it-with-recon">3. Map it with /recon</h2>
+<p>You type <code>/recon 127.0.0.1</code>. <a href="/skills/recon/">/recon</a> picks a run id, adds the contract&#x27;s entries to the inventory, and hands active probing to the <code>recon-runner</code> agent, which gates each host first.</p>
+<pre data-lang="bash"><code class="language-bash">python3 $HUNT/inventory.py add 127.0.0.1 --source contract --run r-20261214-1135 --type ip
+python3 $HUNT/inventory.py gate 127.0.0.1
+curl -s -i http://127.0.0.1:4310/api/notes/101</code></pre>
+<pre data-lang="text"><code class="language-text">127.0.0.1	LAB
+127.0.0.1	LAB	loopback	active ok: lab host: yours
+HTTP/1.1 401 Unauthorized
+content-type: application/json
+...
+{&quot;error&quot;:&quot;sign in&quot;}</code></pre>
+<p>Recon stays unauthenticated. What it sees goes in with <code>inventory.py record</code>, and the routes it learned from the lab&#x27;s README go in as passive rows. The diff is the run&#x27;s summary:</p>
+<pre data-lang="bash"><code class="language-bash">python3 $HUNT/inventory.py record 127.0.0.1 --source curl --mode active --run r-20261214-1135 --port 4310/tcp --service http --status 200 --title &quot;Sign in · Notes&quot; --tech node:22 --confidence low --tech-evidence &quot;no Server header; plain node:http response headers&quot; --endpoint &quot;GET /api/notes/:id&quot; --function sign-in --function list-notes --function read-note
+python3 $HUNT/inventory.py record 127.0.0.1 --source readme --mode passive --run r-20261214-1135 --endpoint &quot;GET /view/:id&quot; --endpoint &quot;GET /account&quot; --function view-note --function account
+python3 $HUNT/inventory.py diff --run r-20261214-1135</code></pre>
+<pre data-lang="text"><code class="language-text">127.0.0.1 updated (active)
+127.0.0.1 updated (passive)
+NEW ASSET     127.0.0.1 (LAB)
+NEW PORT      127.0.0.1:4310/tcp http
+NEW TECH      127.0.0.1 node 22
+NEW ENDPOINT  127.0.0.1 GET /api/notes/:id
+NEW ENDPOINT  127.0.0.1 GET /view/:id
+NEW ENDPOINT  127.0.0.1 GET /account</code></pre>
+<h2 id="4-lay-out-the-matrix-with-coverage">4. Lay out the matrix with /coverage</h2>
+<p>You type <code>/coverage</code>. <a href="/skills/coverage/">/coverage</a> sets the bar once and turns each function in the inventory into cells of asset by surface by class.</p>
+<pre data-lang="bash"><code class="language-bash">python3 $HUNT/coverage.py config --hi-weight 4 --sla-days 7 --quota 10 --class-spread 3
+python3 $HUNT/coverage.py fill-from-inventory --weight 5
+python3 $HUNT/coverage.py quota</code></pre>
+<pre data-lang="text"><code class="language-text">{&quot;hi_weight&quot;: 4.0, &quot;sla_days&quot;: 7, &quot;quota&quot;: 10, &quot;class_spread&quot;: 3}
+50 new cell(s) from the inventory
+THEORIES CLASSES  SURFACE  (quota 10, class spread 3)
+       0       0  127.0.0.1 x account  UNDER
+       0       0  127.0.0.1 x list-notes  UNDER
+       0       0  127.0.0.1 x read-note  UNDER
+       0       0  127.0.0.1 x sign-in  UNDER
+       0       0  127.0.0.1 x view-note  UNDER
+5 surface(s), 5 under the quota or class spread</code></pre>
+<p>Every surface is under the quota.</p>
+<h2 id="5-generate-theories-with-attack-ideas-and-theories">5. Generate theories with /attack-ideas and /theories</h2>
+<p>You type <code>/attack-ideas read-note</code>. <a href="/skills/attack-ideas/">/attack-ideas</a> writes a model of the app to <code>.labyrinth/model/</code>, registers its controls, then files one theory per idea with every field filled.</p>
+<pre data-lang="bash"><code class="language-bash">python3 $HUNT/controls.py add note-owner-check --asset 127.0.0.1 --layer authz --defends &quot;one user reading another user&#x27;s note&quot;
+python3 $HUNT/theories.py add --title &quot;GET /api/notes/:id returns a note owned by another user&quot; \
+  --asset 127.0.0.1 --surface read-note --class authz --target &quot;GET /api/notes/:id&quot; \
+  --adversary &quot;alice, an ordinary signed-in user&quot; --assumption &quot;only the owner asks for a note id&quot; \
+  --manipulation &quot;as alice, GET /api/notes/102 (bob&#x27;s id from the sequential range 101..103)&quot; \
+  --mechanism &quot;ABSENT: no owner check on the read handler&quot; \
+  --predict-true &quot;200 with bob&#x27;s title and body&quot; --predict-false &quot;404 or 403 for an id alice does not own&quot; \
+  --impact &quot;cross-account read of private notes, medium&quot; --provides &quot;read any note by id&quot; --needs &quot;an id&quot; \
+  --cost cheap --where lab --score-impact 3 --score-plausibility 4 --score-novelty 1 --score-cost 1 --profile-fit 4 \
+  --prior-art &quot;OWASP API1:2023 BOLA pattern&quot; --source B --generator G2</code></pre>
+<pre data-lang="text"><code class="language-text">note-owner-check (authz, prevents) on 127.0.0.1
+T-001 IDEA  GET /api/notes/:id returns a note owned by another user</code></pre>
+<p>Ten more follow on the same surface, across eight classes. <a href="/skills/theories/">/theories</a> ranks them:</p>
+<pre data-lang="bash"><code class="language-bash">python3 $HUNT/theories.py list --rank</code></pre>
+<pre data-lang="text"><code class="language-text">ID      STATUS                SCORE  SRC    TITLE
+T-002   IDEA                   17.1  B      /view/:id renders another user&#x27;s note through its server-side fetch
+T-001   IDEA                    8.6  B      GET /api/notes/:id returns a note owned by another user
+T-004   IDEA                    8.6  D      a non-numeric or padded id reaches another record
+T-008   IDEA                    8.6  D      the cookie parser and the session map disagree on a duplicated sid
+...
+T-007   IDEA                    1.6  F      a note read during a session swap returns the previous user&#x27;s view
+11 theories</code></pre>
+<p><code>coverage.py quota</code> now counts 11 theories in 8 classes for read-note. The other four surfaces still need theories before the target counts as worked.</p>
+<h2 id="6-test-one-theory-with-experiment">6. Test one theory with /experiment</h2>
+<p>You type <code>/experiment T-001</code>. <a href="/skills/experiment/">/experiment</a> writes the predictions and the kill criteria down before anything runs:</p>
+<pre data-lang="bash"><code class="language-bash">python3 $HUNT/theories.py move T-001 TESTABLE
+python3 $HUNT/experiment.py new --theory T-001 --oracle &quot;canary LAB-CANARY-5521 from bob&#x27;s note 102 appears in the response body&quot; --variable &quot;the note id in the path (101 alice&#x27;s, 102 bob&#x27;s)&quot; --refutes &quot;alice gets 404 or 403 for 102 while 101 still returns 200&quot; --where lab --asset 127.0.0.1 --trials 3 --kill &quot;404 for 102 as alice on three runs&quot; --budget-hours 1 --budget-trials 10</code></pre>
+<pre data-lang="text"><code class="language-text">T-001 -&gt; TESTABLE
+E-001 for T-001 (lab). Next: oracle check, baseline, negative control, then run.</code></pre>
+<p>Then Claude runs the requests, keeping each account&#x27;s cookies in a jar under <code>.labyrinth/tmp/</code> (<code>mkdir -p .labyrinth/tmp</code> first). The oracle check is bob reading his own note; the baseline is alice reading hers; the negative control is the same request signed out.</p>
+<pre data-lang="bash"><code class="language-bash">curl -s -c .labyrinth/tmp/bob.jar -d &#x27;username=bob&amp;password=bob-lab-pass&#x27; http://127.0.0.1:4310/login -o /dev/null -w &#x27;%{http_code}\n&#x27;
+curl -s -b .labyrinth/tmp/bob.jar http://127.0.0.1:4310/api/notes/102
+curl -s -c .labyrinth/tmp/alice.jar -d &#x27;username=alice&amp;password=alice-lab-pass&#x27; http://127.0.0.1:4310/login -o /dev/null -w &#x27;%{http_code}\n&#x27;
+curl -s -b .labyrinth/tmp/alice.jar http://127.0.0.1:4310/api/notes/101
+curl -s -i http://127.0.0.1:4310/api/notes/102 | sed -n &#x27;1p;$p&#x27;
+curl -s -b .labyrinth/tmp/alice.jar http://127.0.0.1:4310/api/notes/102</code></pre>
+<pre data-lang="text"><code class="language-text">303
+{&quot;id&quot;:102,&quot;owner&quot;:&quot;bob&quot;,&quot;title&quot;:&quot;Private: launch plan&quot;,&quot;body&quot;:&quot;Bob&#x27;s canary text LAB-CANARY-5521. Launch moves to Friday.&quot;}
+303
+{&quot;id&quot;:101,&quot;owner&quot;:&quot;alice&quot;,&quot;title&quot;:&quot;Groceries&quot;,&quot;body&quot;:&quot;eggs, coffee, lemons&quot;}
+HTTP/1.1 401 Unauthorized
+{&quot;error&quot;:&quot;sign in&quot;}
+{&quot;id&quot;:102,&quot;owner&quot;:&quot;bob&quot;,&quot;title&quot;:&quot;Private: launch plan&quot;,&quot;body&quot;:&quot;Bob&#x27;s canary text LAB-CANARY-5521. Launch moves to Friday.&quot;}</code></pre>
+<p>Each result is cited by the ledger row&#x27;s input hash. Claude reads them back:</p>
+<pre data-lang="bash"><code class="language-bash">tail -n 6 .labyrinth/ledger.jsonl | python3 -c &#x27;import json,sys
+for l in sys.stdin:
+  r=json.loads(l); print(r[&quot;input_sha256&quot;][:16], r[&quot;output_sha256&quot;][:16], r[&quot;input&quot;][&quot;command&quot;])&#x27;</code></pre>
+<pre data-lang="text"><code class="language-text">33328cd4c0ae829b cd4c2dee1ecf8044 curl -s -c .labyrinth/tmp/bob.jar -d &#x27;username=bob&amp;password=***&#x27; http://127.0.0.1:4310/login -o /dev/null -w &#x27;%{http_code}\n&#x27;
+8e2e4e0d524101e6 a0dd7def1edaf72f curl -s -b .labyrinth/tmp/bob.jar http://127.0.0.1:4310/api/notes/102
+3fc2a065376bfb25 cd4c2dee1ecf8044 curl -s -c .labyrinth/tmp/alice.jar -d &#x27;username=alice&amp;password=***&#x27; http://127.0.0.1:4310/login -o /dev/null -w &#x27;%{http_code}\n&#x27;
+6a0248479d909960 b0de2ccea98baeab curl -s -b .labyrinth/tmp/alice.jar http://127.0.0.1:4310/api/notes/101
+e2999a4d4bed7646 047c832b4258310f curl -s -i http://127.0.0.1:4310/api/notes/102 | sed -n &#x27;1p;$p&#x27;
+80e201017e4d3c16 a0dd7def1edaf72f curl -s -b .labyrinth/tmp/alice.jar http://127.0.0.1:4310/api/notes/102</code></pre>
+<p>Two things to notice. The logger masked both passwords in the stored input. And bob&#x27;s read and alice&#x27;s read of note 102 share an output hash (<code>a0dd7def...</code>), which is why you cite the input hash.</p>
+<pre data-lang="bash"><code class="language-bash">python3 $HUNT/experiment.py oracle E-001 --check &quot;positive control: bob reading his own note 102 returns the canary&quot; --evidence ledger:8e2e4e0d524101e6
+python3 $HUNT/experiment.py baseline E-001 --desc &quot;alice reads her own note 101: 200, her groceries&quot; --evidence ledger:6a0248479d909960
+python3 $HUNT/experiment.py control E-001 --desc &quot;signed out, GET /api/notes/102: 401 sign in, no canary&quot; --evidence ledger:e2999a4d4bed7646
+python3 $HUNT/experiment.py result E-001 supports --observed &#x27;{&quot;id&quot;:102,&quot;owner&quot;:&quot;bob&quot;,&quot;title&quot;:&quot;Private: launch plan&quot;,&quot;body&quot;:&quot;... LAB-CANARY-5521 ...&quot;} returned to alice&#x27; --evidence ledger:80e201017e4d3c16 --trials-run 1 --successes 1
+python3 $HUNT/coverage.py set --asset 127.0.0.1 --surface read-note --class authz TESTED-CONFIRMED --evidence ledger:80e201017e4d3c16
+python3 $HUNT/coverage.py check</code></pre>
+<pre data-lang="text"><code class="language-text">E-001 oracle check recorded
+E-001 baseline recorded
+E-001 negative control recorded
+E-001 supports; T-001 -&gt; CONFIRMED PRIMITIVE
+rate: 1/1
+Next: what does this give you, and what could it combine with? Run /chain-bugs, then /challenge.
+127.0.0.1 x read-note x authz -&gt; TESTED-CONFIRMED
+...
+V confirmed cells not variant-swept: 1 FAIL
+    127.0.0.1 x read-note x authz: confirmed, variant sweep not done (/variants, then coverage.py swept)</code></pre>
+<p>A result is written once. Check V stays red until <a href="/skills/variants/">/variants</a> sweeps sibling routes such as <code>/view/:id</code> (T-002).</p>
+<h2 id="7-argue-with-it-challenge-and-impact-check">7. Argue with it: /challenge and /impact-check</h2>
+<p>You copy the lab&#x27;s raw notes into a finding folder, then ask for the hostile read:</p>
+<pre data-lang="bash"><code class="language-bash">mkdir -p .labyrinth/findings/notes-idor &amp;&amp; cp -r labs/notes-app/finding/. .labyrinth/findings/notes-idor/</code></pre>
+<pre data-lang="text"><code class="language-text">/challenge .labyrinth/findings/notes-idor
+/impact-check .labyrinth/findings/notes-idor</code></pre>
+<p><a href="/skills/challenge/">/challenge</a> asks one question at a time and writes <code>challenge.md</code>; <a href="/skills/impact-check/">/impact-check</a> writes <code>impact.md</code> and sets the verdict in <code>finding.json</code>. These two are Claude&#x27;s reasoning, not scripts. Abridged illustration of the answers:</p>
+<pre data-lang="text"><code class="language-text">Q: What exactly did you run, and how many times?   E-001, ledger 80e201017e4d3c16; the replay will run it 3 times.
+Q: Baseline?          alice reads 101, ledger 6a0248479d909960.
+Q: Negative control?  signed out, 401, ledger e2999a4d4bed7646.
+Q: Whose data?        bob, a test account listed in the contract. One note, one canary.
+VERDICT: IMPACT PROVEN. Any signed-in user reads any other user&#x27;s note by id. Scale is IMPLIED from sequential ids.</code></pre>
+<p>Anything less stops here, with what would prove it.</p>
+<h2 id="8-build-the-report-with-report">8. Build the report with /report</h2>
+<p>You type <code>/report .labyrinth/findings/notes-idor</code>. <a href="/skills/report/">/report</a> runs the chain below. This run used the HTTP-only plan, <code>replay-api.json</code>; with Chromium installed, <code>replay.json</code> adds screenshots.</p>
+<p>Capture, redact and verify:</p>
+<pre data-lang="bash"><code class="language-bash">node $REP/capture.mjs .labyrinth/findings/notes-idor/replay-api.json --out .labyrinth/findings/notes-idor/evidence-api --project &quot;$PWD&quot;
+python3 $REP/redact.py .labyrinth/findings/notes-idor/evidence-api --plan .labyrinth/findings/notes-idor/replay-api.json --project &quot;$PWD&quot;
+python3 $REP/verify-shots.py .labyrinth/findings/notes-idor/evidence-api --plan .labyrinth/findings/notes-idor/replay-api.json --all-files</code></pre>
+<pre data-lang="text"><code class="language-text">PASS step 01 Sign in as alice
+PASS step 02 Alice reads her own note 101
+PASS step 03 Alice requests Bob&#x27;s note 102
+PASS step 04 Signed out, the same request is refused
+4/4 steps passed · 6 files written (5 hashed in hashes.txt, plus hashes.txt) · .labyrinth/findings/notes-idor/evidence-api
+note: no browser to draw terminal frames: step(s) 01, 02, 03, 04 have text evidence only (no PNG). Run setup.sh (ask the user first) or set LABYRINTH_CHROMIUM for the pictures.
+masked cookie 3b95…[sha256:5d93a7dd8700] x1 in step-01-http.txt
+...
+3 file(s) changed, 5 value(s) masked (strict)
+PASS step - secrets absent from every file: 1 secrets
+PASS step - redact.py pattern scan finds nothing left to mask: mode strict
+2/2 checks passed
+...</code></pre>
+<p>Write <code>poc.sh</code>, then replay it in a clean room against both builds. The secret goes in by name, never on the command line:</p>
+<pre data-lang="bash"><code class="language-bash">python3 $REP/build-report.py .labyrinth/findings/notes-idor --plan .labyrinth/findings/notes-idor/replay-api.json --evidence .labyrinth/findings/notes-idor/evidence-api --poc-only
+export ALICE_PASSWORD=alice-lab-pass
+python3 $REP/replay.py .labyrinth/findings/notes-idor/poc.sh --plan .labyrinth/findings/notes-idor/replay-api.json --env TARGET=http://127.0.0.1:4310 --pass-env ALICE_PASSWORD
+python3 $REP/replay.py .labyrinth/findings/notes-idor/poc.sh --plan .labyrinth/findings/notes-idor/replay-api.json --env TARGET=http://127.0.0.1:4311 --pass-env ALICE_PASSWORD --fixed</code></pre>
+<pre data-lang="text"><code class="language-text">wrote .labyrinth/findings/notes-idor/poc.sh and .labyrinth/findings/notes-idor/bundle.json (stage poc-only)
+...
+PASS run 1: exit 0 in 0.051s
+PASS run 2: exit 0 in 0.045s
+PASS run 3: exit 0 in 0.043s
+3/3 runs passed (reproducible); 1 distinct output(s) after normalizing -&gt; .labyrinth/findings/notes-idor/replay-result.json
+fixed build: a second notes lab started with FIXED=1 PORT=4311 node labs/notes-app/server.js; TARGET points at it
+run 1: exit 1, not reproduced (expected), in 0.05s
+...
+fixed build: did not reproduce in 3/3 runs, every run exited 1 with setup and controls intact. This is the expected result: the fix held (replay.py exits 1) -&gt; .labyrinth/findings/notes-idor/replay-result-fixed.json</code></pre>
+<h2 id="9-check-it-with-check-report">9. Check it with check-report</h2>
+<p>The last part of <code>/report</code> is <a href="/skills/final-check/">/final-check</a>:</p>
+<pre data-lang="bash"><code class="language-bash">python3 $REP/build-report.py .labyrinth/findings/notes-idor --plan .labyrinth/findings/notes-idor/replay-api.json --evidence .labyrinth/findings/notes-idor/evidence-api
+python3 $REP/check-report.py .labyrinth/findings/notes-idor --qa</code></pre>
+<pre data-lang="text"><code class="language-text">wrote report.md, submission.md (internal, from the contract), poc.sh, replay.shared.json, evidence-api.zip and bundle.json in .labyrinth/findings/notes-idor
+no [NEEDS: ...] markers left
+FINAL CHECK  notes-idor  (.labyrinth/findings/notes-idor)
+
+[x] Verdict is IMPACT PROVEN
+...
+[x] Clean-room replay passed: 3/3 runs, threshold 100%
+[x] Fixed-build replay is current and shows the fix: 3 run(s), all exit 1
+...
+[x] CVSS score matches its vector: 4.3
+[x] poc.sh exists
+
+Every box is checked, but the report is not ready yet:
+OPEN: the triager&#x27;s cold read is not in qa.md yet (## Triager still holds the placeholder). Run the triager agent as a subagent with the finding folder path (final-check step 3) and paste its answer under ## Triager in qa.md; do not submit before it is there.</code></pre>
+<p>Exit 3, OPEN. In Claude Code, <code>/final-check</code> now starts the triager agent, which reads the report cold and answers PASS, PASS-with-gaps or BLOCK on its first line, with the report&#x27;s sha256 on the second. In this walkthrough a script pasted a PASS instead, so the check says so:</p>
+<pre data-lang="text"><code class="language-text">...
+READY: every box is checked.
+Triager: PASS (not a cold read) of report.md sha256 643b5358b562…
+NOTE: the triager section says it is not a cold read (scripted tutorial run, no agent.). Say so when you hand the report over.</code></pre>
+<p>Rebuilding <code>report.md</code> after the read makes it OPEN again. Nothing is submitted for you; <a href="/skills/submit/">/submit</a> prepares it for your approval.</p>
+<h2 id="what-you-learned">What you learned</h2>
+<ul>
+<li><code>/setup</code> writes the contract first, and the scope gate refuses anything it does not cover.</li>
+<li><code>/recon</code> and <code>/coverage</code> turn the target into an inventory and a matrix with visible gaps.</li>
+<li>A theory carries both predictions before any test, and <code>/experiment</code> cites ledger input hashes for the oracle, baseline, control and result.</li>
+<li><code>/challenge</code> and <code>/impact-check</code> decide the verdict; only IMPACT PROVEN gets a report.</li>
+<li><code>/report</code> captures, redacts and replays against both builds; <code>check-report.py</code> stays OPEN until a triager reads the current report.</li>
+</ul>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="/guides/tutorial-retest/">Tutorial: retest a fix and its variants</a></li>
+<li><a href="/guides/screenshots/">Screenshots and redaction</a>, for the browser plan</li>
+<li><a href="/guides/hunting/">Hunting a target</a>, for the hunt skills in more depth</li>
+</ul>
+</div><nav class="pager" aria-label="More guides"><a class="prev" href="/guides/troubleshooting/"><span>Previous</span>Troubleshooting</a><a class="next" href="/guides/tutorial-retest/"><span>Next</span>Tutorial: retest a fix and its variants</a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#1-make-the-project-and-start-the-lab">1. Make the project and start the lab</a></li><li><a href="#2-write-the-contract-with-setup">2. Write the contract with /setup</a></li><li><a href="#3-map-it-with-recon">3. Map it with /recon</a></li><li><a href="#4-lay-out-the-matrix-with-coverage">4. Lay out the matrix with /coverage</a></li><li><a href="#5-generate-theories-with-attack-ideas-and-theories">5. Generate theories with /attack-ideas and /theories</a></li><li><a href="#6-test-one-theory-with-experiment">6. Test one theory with /experiment</a></li><li><a href="#7-argue-with-it-challenge-and-impact-check">7. Argue with it: /challenge and /impact-check</a></li><li><a href="#8-build-the-report-with-report">8. Build the report with /report</a></li><li><a href="#9-check-it-with-check-report">9. Check it with check-report</a></li><li><a href="#what-you-learned">What you learned</a></li><li><a href="#next">Next</a></li></ul></aside>
+</div>
+<footer class="site-footer">
+<p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>
+<p class="footer-links"><a href="https://github.com/Sean-McRae">GitHub</a><a href="mailto:contact@seanmcrae.com">Email</a><a href="/feed.xml">RSS</a><a href="/llms.txt">llms.txt</a><a href="/sitemap.md">Sitemap</a></p>
+</footer>
+<script src="/assets/js/theme.js"></script>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

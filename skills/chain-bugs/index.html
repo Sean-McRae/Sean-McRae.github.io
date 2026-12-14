@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,21 +135,133 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-hunt/">Hunt</a></p>
 <h1><code>/chain-bugs</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">Matches what one bug provides to what another needs, and names the mitigations each chain must get past.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when a theory becomes CONFIRMED PRIMITIVE or BLOCKED, when a finding was rated low impact or &quot;no impact&quot;, when a primitive is individually unpayable, or before reporting anything below the severity the program pays for. Matches what each bug PROVIDES to what another NEEDS, states every mitigation in the way, and turns fragments into one demonstrated chain.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/chain-bugs [theory id or finding id]</code></pre>
-<p>Typed in full it is <code>/labyrinth-hunt:chain-bugs</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/chain-bugs [theory id or finding id]</code></pre><p>Typed in full it is <code>/labyrinth-hunt:chain-bugs</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-hunt@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-hunt/">Hunt</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-hunt@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-hunt/">Hunt</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/chain-bugs</code> turns fragments into one chain. Every theory and finding records what it PROVIDES (the primitive it hands an attacker, its reach and reliability) and what it NEEDS (preconditions, prior primitives, leaks). <code>theories.py chains</code> matches the PROVIDES of confirmed or blocked primitives, and of findings, to the NEEDS of open theories, and names the mitigations each link has to get past.</p>
+<p>Claude then works backward from the impact the program pays for, files each candidate chain as a child theory with the missing link as its manipulation, accounts for every mitigation on the path, and demonstrates each link and the whole path through <a href="/skills/experiment/">/experiment</a>. The result is <code>.labyrinth/chains/&lt;chain-id&gt;.md</code>, which claims only what the demonstrated path supports. It exists because two weak bugs that connect beat one strong bug that doesn&#x27;t, and because a leak thrown away as &quot;no impact&quot; is often the missing link.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Run it when a theory becomes CONFIRMED PRIMITIVE or BLOCKED, when a finding was rated low or &quot;no impact&quot;, when a primitive is unpayable alone, or before you report anything below the severity the program pays for.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>A confirmed primitive, or a finding rated low impact</td><td><strong>/chain-bugs</strong></td></tr>
+<tr><td>A chain is missing one link</td><td><a href="/skills/experiment/">/experiment</a> on that link, or <a href="/skills/stuck/">/stuck</a> if it has stalled</td></tr>
+<tr><td>How far does a memory-corruption chain ladder?</td><td><a href="/skills/exploitability/">/exploitability</a> or <a href="/skills/proof-level/">/proof-level</a></td></tr>
+<tr><td>The chain is demonstrated end to end</td><td><a href="/skills/challenge/">/challenge</a>, then <a href="/skills/impact-check/">/impact-check</a></td></tr>
+<tr><td>The next link needs a reusable mitigation bypass</td><td>Not this. Stop, write down what it would require, and leave it as a human decision</td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>Theories in the ledger with PROVIDES and NEEDS filled (<a href="/skills/theories/">/theories</a>), and at least one CONFIRMED PRIMITIVE or BLOCKED theory, or a finding with <code>PROVIDES</code> and <code>NEEDS</code> in its header.</li>
+<li>Experiments in <code>.labyrinth/experiments.json</code> showing what each link has actually done.</li>
+<li>The tag table <code>references/chain-table.md</code> in the plugin.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Record PROVIDES and NEEDS on every bug</strong> with the table&#x27;s tags: <code>theories.py set T-012 --provides &quot;ssrf&quot; --needs &quot;any-user&quot;</code>. Free text maps to a tag where it can (&quot;IDOR&quot; becomes <code>authz-bypass</code>, &quot;API key&quot; becomes <code>credential</code>).</li>
+<li><strong>Locate each primitive</strong> in the vocabulary (leak, relative or arbitrary read and write, type confusion, lifetime, auth or authz bypass, injection, redirect, SSRF, race) and ask what would raise it to the next primitive.</li>
+<li><strong>Match.</strong> <code>theories.py chains</code> lists every PROVIDES to NEEDS match, with &quot;must get past&quot; lines for the mitigations. A BLOCKED primitive is a future chain piece and is matched too.</li>
+<li><strong>Work backward from the impact you want:</strong> account takeover, cross-tenant read, RCE, internal reach, money. Look across the whole program surface; confused deputies and cross-service trust count as links.</li>
+<li><strong>File each candidate chain as a theory</strong> with <code>--parent</code>, <code>--source E</code> and <code>--generator R</code>, the missing link as manipulation and the full path as impact. Mark each searched primitive with <code>theories.py set &lt;id&gt; --chain-checked</code>.</li>
+<li><strong>Account for every mitigation</strong> on the path (ASLR, canaries, CFI, sandboxing; CSP, SameSite, redirect_uri matching, PKCE, egress allowlists, tenant isolation): what it blocks, what passing it needs, whether you have that. Understanding a mitigation is in scope; building a reusable bypass is not.</li>
+<li><strong>Demonstrate the chain:</strong> each link through <a href="/skills/experiment/">/experiment</a>, then the whole path once, end to end, on your own accounts or build, with a benign observable. &quot;Works with mitigations off&quot; is a different claim from &quot;works on the shipping default&quot;.</li>
+<li><strong>Keep the pieces.</strong> A link that doesn&#x27;t connect stays in the ledger as a component, never reported as impact it doesn&#x27;t have.</li>
+</ol>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/chain-bugs
+/chain-bugs T-012
+/chain-bugs notes-idor</code></pre>
+<p>The commands it runs:</p>
+<pre data-lang="bash"><code class="language-bash">T=&quot;${CLAUDE_PLUGIN_ROOT}/scripts/theories.py&quot;
+python3 &quot;$T&quot; set ID --provides &quot;tag, tag&quot; --needs &quot;tag, tag&quot;
+python3 &quot;$T&quot; chains
+python3 &quot;$T&quot; add --parent ID --source E --generator R --title &quot;A -&gt; B -&gt; impact&quot; --needs &quot;...&quot; --provides &quot;...&quot; [fields...]
+python3 &quot;$T&quot; set ID --chain-checked
+python3 &quot;$T&quot; review          # lists any confirmed theory that has spawned nothing and isn&#x27;t chain-checked</code></pre>
+<p><code>chains</code> always exits 0; with nothing to match it prints <code>no PROVIDES -&gt; NEEDS matches yet (providers are CONFIRMED PRIMITIVE or BLOCKED theories and findings)</code>. <code>review</code> exits 1 while a confirmed primitive has no children and no chain-checked mark.</p>
+<h2 id="example">Example</h2>
+<p>The notes lab on port 4310. <a href="/skills/experiment/">/experiment</a> has just confirmed T-001 (any signed-in user reads another user&#x27;s note) with PROVIDES <code>idor, info leak</code>. T-005, filed earlier, NEEDS <code>idor</code>: a key pasted into a note would leak through the read.</p>
+<p>The ledger review flags the confirmed primitive:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/theories.py review
+- T-001 is confirmed and has spawned nothing: ask &quot;what does this give me, and what could it combine with?&quot; (§5 RECURSE), then run chains</code></pre>
+<p>You type:</p>
+<pre data-lang="text"><code class="language-text">/chain-bugs T-001</code></pre>
+<p>Claude matches:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/theories.py chains
+T-001 [CONFIRMED PRIMITIVE] PROVIDES authz-bypass -&gt; T-005 [IDEA] NEEDS it
+    Any signed-in user reads another user&#x27;s note by id  =&gt;  A key pasted in a note leaks through the note read
+    must get past (authz-bypass): object-level checks on every route and verb, tenant isolation behind the check</code></pre>
+<p>Working backward from &quot;API access as another user&quot;, it files the chain as a child of T-001 and marks the primitive as searched:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/theories.py add --parent T-001 --source E --generator R --title &quot;IDOR -&gt; note bodies -&gt; another user&#x27;s API key&quot; --class logic --assumption &quot;keys never leave the owner&#x27;s /account page&quot; --manipulation &quot;walk note ids 1..N as alice; grep bodies for sk_lab_&quot; --mechanism ESCALATE-THROUGH-FEATURE --predict-true &quot;a body holds bob&#x27;s key&quot; --predict-false &quot;no key in any body&quot; --impact &quot;API access as bob, if a key was ever pasted&quot; --needs &quot;idor&quot; --provides &quot;api key&quot; --cost cheap --where local
+T-006 IDEA  IDOR -&gt; note bodies -&gt; another user&#x27;s API key
+$ python3 plugins/labyrinth-hunt/scripts/theories.py set T-001 --chain-checked
+T-001 updated
+$ python3 plugins/labyrinth-hunt/scripts/theories.py review
+ledger ok: every open branch has a budget, kill criteria and predictions</code></pre>
+<p>The child inherits the parent&#x27;s asset and surface and sits at depth 1 of 5. The missing link goes through <a href="/skills/experiment/">/experiment</a> (E-003): the oracle is the same grep finding alice&#x27;s own key on <code>/account</code>; the negative control is the walk with no session.</p>
+<pre data-lang="text"><code class="language-text">$ for i in 100 101 102 103 104; do curl -s -b .labyrinth/tmp/alice.jar http://127.0.0.1:4310/api/notes/$i; echo; done | grep -c sk_lab_
+0
+$ python3 plugins/labyrinth-hunt/scripts/experiment.py result E-003 refutes --observed &quot;0 keys in note bodies 100 to 104 read as alice&quot; --evidence ledger:8c64fd114f8d --trials-run 1 --successes 0 --reason not-present
+E-003 refutes; T-006 -&gt; REFUTED
+rate: 0/1</code></pre>
+<p>The link doesn&#x27;t connect on this data, so the chain stays a component. <em>Abridged illustration of the chain record</em>, <code>.labyrinth/chains/C-001.md</code>:</p>
+<pre data-lang="markdown"><code class="language-markdown">CHAIN: C-001  T-001 note IDOR -&gt; note bodies -&gt; another user&#x27;s API key
+START POSITION: any signed-in user (alice)
+| Link | Theory or finding | PROVIDES | NEEDS | Status | Evidence | Reliability |
+| 1 | T-001 | authz-bypass, infoleak | any-user | CONFIRMED PRIMITIVE | ledger:41399d67f09a | 3/3 |
+| 2 | T-006 | credential | authz-bypass | REFUTED (not-present) | ledger:8c64fd114f8d | 0/1 |
+MITIGATIONS: object-level owner check: absent on GET /api/notes/{id} and GET /view/{id} in the vulnerable build
+END-TO-END: not yet (missing link: a note body that holds a credential; none in the lab data)
+CLAIM: any signed-in user reads any user&#x27;s notes by id. Nothing more.</code></pre>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>.labyrinth/chains/&lt;chain-id&gt;.md</code></td><td>The path, start position, one row per link with status, evidence and reliability, the mitigations and how each was passed, end-to-end status and the claim it supports</td></tr>
+<tr><td><code>.labyrinth/theories.json</code></td><td>Chain theories as children (<code>--parent</code>, source E, generator R), PROVIDES and NEEDS tags, the <code>chain_checked</code> mark</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Why doesn&#x27;t my confirmed theory show up in <code>chains</code>?</strong>
+Providers must be CONFIRMED PRIMITIVE or BLOCKED theories, or findings; consumers are any theory not REFUTED with a matching NEEDS tag. Check both sides have tags (<code>theories.py show &lt;id&gt;</code>) and that they use the same tag after mapping. Use the words in <code>references/chain-table.md</code> (&quot;IDOR&quot;, &quot;SSRF&quot;, &quot;open redirect&quot;, &quot;API key&quot;).</p>
+<p><strong>My free-text PROVIDES didn&#x27;t match anything.</strong>
+<code>theories.py add</code> and <code>set</code> split PROVIDES and NEEDS on commas and semicolons and keep each piece; <code>chains</code> then maps each piece to a canonical tag through the vocabulary. A phrase with no known word in it stays as itself and only matches the identical phrase.</p>
+<p><strong>What does &quot;must get past&quot; mean?</strong>
+It names the mitigations a chain through that tag has to defeat, from the table (for <code>ssrf</code>: egress allowlist, redirect and DNS-rebinding handling, metadata service protections). It is a prompt for step 6, not a verdict.</p>
+<p><strong>The chain needs a mitigation bypass I&#x27;d have to build.</strong>
+Stop there. Write down what the next link would require and leave it as a human decision. Understanding the mitigation well enough to say whether the chain works is in scope; a reusable bypass is not.</p>
+<p><strong>Do I report the pieces separately?</strong>
+No. A demonstrated chain goes to <a href="/skills/challenge/">/challenge</a>, <a href="/skills/impact-check/">/impact-check</a> and <a href="/skills/report/">/report</a> as one finding with the full path, and <a href="/skills/severity/">/severity</a> scores the chain. A piece that doesn&#x27;t connect is never reported as the impact it doesn&#x27;t have.</p>
+<p><strong>What clears the <code>review</code> row for a confirmed primitive?</strong>
+Either a child theory filed with <code>--parent</code>, or <code>theories.py set &lt;id&gt; --chain-checked</code> once you have searched its partners.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li>Every confirmed primitive has PROVIDES and NEEDS tags, and <code>theories.py show</code> lists them.</li>
+<li><code>theories.py chains</code> lists the matches, each with its mitigation line.</li>
+<li>Each candidate chain is a theory with <code>parent</code> set, source E and generator R.</li>
+<li><code>theories.py review</code> no longer flags confirmed primitives as having spawned nothing.</li>
+<li>The chain record&#x27;s CLAIM matches what the END-TO-END line says was demonstrated, and no more.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/experiment/">/experiment</a> → <strong>/chain-bugs</strong> → <a href="/skills/experiment/">/experiment</a> (each link) → <a href="/skills/challenge/">/challenge</a> → <a href="/skills/impact-check/">/impact-check</a> → <a href="/skills/report/">/report</a></p>
+<p>It runs every time a primitive is confirmed or blocked, and before anything below the paying severity is written up.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/guides/hunting/">Hunting a target</a></li>
+<li><a href="/skills/theories/">/theories</a></li>
+<li><a href="/skills/zero-click/">/zero-click</a> (path bug plus parser bug)</li>
+<li><a href="/doctrine/#section-3">§3 Bounty hunting</a></li>
+<li><a href="/doctrine/#section-11">§11 Exploit development</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-3">§3 Bounty hunting</a>: Chain for severity</li><li><a href="/doctrine/#section-6">§6 Worst-day theory crafting</a>: Phase 2: cross-products</li><li><a href="/doctrine/#section-9">§9 Zero-click</a>: Chains</li><li><a href="/doctrine/#section-11">§11 Exploit development</a>: Primitive concepts</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-hunt/skills/chain-bugs/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="chain-bugs-two-weak-bugs-that-connect-beat-one-strong-bug-that-doesnt">/chain-bugs: two weak bugs that connect beat one strong bug that doesn&#x27;t</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-hunt/skills/chain-bugs/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="chain-bugs-two-weak-bugs-that-connect-beat-one-strong-bug-that-doesnt">/chain-bugs: two weak bugs that connect beat one strong bug that doesn&#x27;t</h2>
 <p>Opposes: reporting scattered low-severity fragments, throwing away a leak because it &quot;isn&#x27;t impact&quot;, and chains that exist only on a whiteboard.</p>
 <h3 id="inputs-and-outputs">Inputs and outputs</h3>
 <ul>
@@ -169,16 +290,16 @@ END-TO-END: demonstrated &lt;ref&gt; | not yet (missing link: &lt;what it needs&
 CLAIM: &lt;the impact the demonstrated path supports, and nothing more&gt;</code></pre>
 <h3 id="hand-off">Hand-off</h3>
 <ul>
-<li>A demonstrated chain goes to <code>/impact-check</code>, then <code>/challenge</code>, then <code>/report</code> as ONE finding with the full path. <code>/severity</code> scores the chain, not the fragments.</li>
+<li>A demonstrated chain goes to <code>/challenge</code>, then <code>/impact-check</code>, then <code>/report</code> as ONE finding with the full path. <code>/severity</code> scores the chain, not the fragments.</li>
 <li>A chain missing one link: <code>/experiment</code> on that link, or <code>/stuck</code> if it is stalled.</li>
 <li><code>/exploitability</code> or <code>/proof-level</code> to state the rung a memory-corruption chain reached, with the gap to the next rung.</li>
 </ul>
 <h3 id="doctrine-2">Doctrine</h3>
 <p><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/03-bounty-hunting.md</code> (CHAIN FOR SEVERITY; a DEFECT, NO IMPACT finding is a chain primitive), <code>09-zero-click.md</code> (A5 chains), <code>11-exploit-development.md</code> (§2 primitive concepts, §3 mitigation landscape, §5 step 6 feed the ledger, §0 the boundary), <code>05-theory-crafting.md</code> (source E composition and chaining, RECURSE), <code>06-worst-day.md</code> (RANK THEN TEST step 4, &quot;and then what?&quot;), <code>14-offensive-methodology.md</code> (§3 step 5 chain).</p>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/stuck/"><span>Previous</span><code>/stuck</code></a><a class="next" href="/skills/source-review/"><span>Next</span><code>/source-review</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

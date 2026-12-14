@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,21 +135,189 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-hunt/">Hunt</a></p>
 <h1><code>/experiment</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">Designs and runs one experiment: a verified oracle, baseline and negative controls, one variable, a predicted observable and what refutes it.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when a theory is TESTABLE and you are about to test it, when a test has just run and its result needs recording, or when a confirmed lead needs its next rung. Designs the smallest experiment that cleanly separates true from false, with a verified oracle, a baseline, a negative control and one variable, then records the result and moves the theory.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/experiment &lt;theory id&gt;</code></pre>
-<p>Typed in full it is <code>/labyrinth-hunt:experiment</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/experiment &lt;theory id&gt;</code></pre><p>Typed in full it is <code>/labyrinth-hunt:experiment</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-hunt@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-hunt/">Hunt</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-hunt@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-hunt/">Hunt</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/experiment</code> tests one theory with the smallest experiment that cleanly separates true from false. Before any result can be written down, the experiment needs a verified oracle (proof that your instrument measures what you think it measures), a baseline (the same request without the trigger), a negative control (the trigger removed or neutralised, showing no effect) and exactly one variable. Each of those points at evidence the logger captured.</p>
+<p><code>experiment.py</code> enforces this: it refuses a second variable, refuses a result until the controls exist, refuses evidence that isn&#x27;t in the ledger, writes each result once, and moves the theory in the ledger to match (supports to CONFIRMED PRIMITIVE, refutes to REFUTED with a post-mortem reason, instrument-error back to TESTABLE). It exists because &quot;I tried it and nothing happened&quot; on a broken instrument reads as a negative, and results described from memory are not evidence.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Run it when a theory is TESTABLE and you are about to test it, when a test has just run and its result needs recording, or when a confirmed lead needs its next rung.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>A TESTABLE theory and a plan to test it</td><td><strong>/experiment</strong></td></tr>
+<tr><td>No theories yet, or none testable</td><td><a href="/skills/attack-ideas/">/attack-ideas</a>, then <a href="/skills/theories/">/theories</a></td></tr>
+<tr><td>The theory is confirmed: what does it combine with?</td><td><a href="/skills/chain-bugs/">/chain-bugs</a></td></tr>
+<tr><td>How far does a confirmed memory bug ladder?</td><td><a href="/skills/exploitability/">/exploitability</a> or <a href="/skills/proof-level/">/proof-level</a></td></tr>
+<tr><td>You want to &quot;just try a few payloads&quot; on a live host not in scope</td><td>Not this. A live experiment needs an asset that is in scope or your lab; reproduce it locally instead</td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A contract from <a href="/skills/setup/">/setup</a>, so core&#x27;s evidence logger records every command and its output into <code>.labyrinth/ledger.jsonl</code>. The references you cite come from there.</li>
+<li>A theory in the ledger at TESTABLE (or already EXPERIMENTING), with both predictions written.</li>
+<li>A target you may touch: your own build or lab (<code>--where local</code> or <code>lab</code>), or a live asset the contract puts in scope. <a href="/skills/lab/">/lab</a> builds a local rig.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Local first.</strong> If the target can be reproduced (source build, container, emulator), test there.</li>
+<li><strong>By hand first.</strong> A tool&#x27;s silence is not a negative.</li>
+<li><strong>Design it.</strong> <code>experiment.py new</code> takes the oracle, the one variable, the refuting observation, where it runs, the kill criteria and the budget. Predictions default to the theory&#x27;s. This moves the theory from TESTABLE to EXPERIMENTING.</li>
+<li><strong>Verify the oracle</strong> with a positive control: a known-true case fires it (<code>experiment.py oracle</code>).</li>
+<li><strong>Baseline:</strong> the same input without the trigger (<code>experiment.py baseline</code>).</li>
+<li><strong>Negative control:</strong> the trigger removed, no effect (<code>experiment.py control</code>).</li>
+<li><strong>Run it.</strong> Smallest input, one variable, everything else held constant. Bisect to the minimal trigger. Book effort with <code>theories.py spend</code>; exit 2 means the budget is spent.</li>
+<li><strong>Record the result, once.</strong>
+<ul>
+<li><code>supports</code> moves the theory to CONFIRMED PRIMITIVE.</li>
+<li><code>refutes</code> needs <code>--reason</code> (wrong-assumption, control-held, unreachable, not-present, untestable-as-framed) and moves it to REFUTED.</li>
+<li><code>instrument-error</code> moves it back to TESTABLE: the method is broken, not the target safe. It is the only outcome accepted without the controls.</li>
+<li><code>inconclusive</code> leaves it EXPERIMENTING; a new run is a new experiment.</li>
+</ul></li>
+<li><strong>Climb only as far as the claim needs.</strong> Each next rung (reliable trigger, controlled corruption, primitive, chain to impact) is a child theory. Prove the rung with a benign observable on your own accounts or build and stop at proof. Anything past proof toward weaponization, or beyond your rig, is a human decision.</li>
+<li><strong>Reliability.</strong> Report a rate (&quot;47/50 on build X&quot;), pin the environment, list the preconditions.</li>
+</ol>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/experiment T-007</code></pre>
+<p>The script:</p>
+<pre data-lang="bash"><code class="language-bash">E=&quot;${CLAUDE_PLUGIN_ROOT}/scripts/experiment.py&quot;
+python3 &quot;$E&quot; new --theory T-007 --oracle &quot;how you will KNOW&quot; --variable &quot;the ONE thing you change&quot; \
+  --refutes &quot;the observation that would refute it&quot; --where local|lab|live [--asset HOST] [--trials N] \
+  [--predict-true P --predict-false Q] --kill &quot;the result that retires the branch&quot; --budget-hours H --budget-trials N
+python3 &quot;$E&quot; oracle E-003 --check &quot;positive control: a known-true case fires it&quot; --evidence ledger:&lt;sha&gt;
+python3 &quot;$E&quot; baseline E-003 --desc &quot;what ran&quot; --evidence ledger:&lt;sha&gt;
+python3 &quot;$E&quot; control E-003 --desc &quot;what ran&quot; --evidence ledger:&lt;sha&gt;
+python3 &quot;$E&quot; result E-003 supports|refutes|inconclusive|instrument-error --observed &quot;what you saw&quot; --evidence ledger:&lt;sha&gt; \
+  [--trials-run N --successes K] [--reason POSTMORTEM] [--surprise &quot;anything unexpected&quot;] [--no-move]
+python3 &quot;$E&quot; show E-003
+python3 &quot;$E&quot; list [--theory T-007]</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Flag</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>--where</code></td><td><code>local</code> (default, your own build on this machine) or <code>lab</code> (a lab host you run); <code>live</code> needs <code>--asset</code> (or the theory&#x27;s asset) that the contract puts in scope or your lab. The same words as <code>theories.py add --where</code></td></tr>
+<tr><td><code>--variable</code></td><td>The one thing you change. Text in (parentheses), [brackets] or quotes is a note and is not checked</td></tr>
+<tr><td><code>--kill</code>, <code>--budget-hours</code>, <code>--budget-trials</code></td><td>Required the first time, when <code>new</code> moves the theory to EXPERIMENTING (unless the theory already has kill criteria and a budget)</td></tr>
+<tr><td><code>--evidence</code></td><td><code>ledger:</code> or <code>blob:</code> and a sha256 prefix of at least 12 hex characters that exists in <code>.labyrinth/ledger.jsonl</code> or <code>.labyrinth/blobs/</code>. Required on <code>oracle</code>, <code>baseline</code>, <code>control</code> and <code>result</code></td></tr>
+<tr><td><code>--no-move</code></td><td>Record the result but leave the theory&#x27;s status alone</td></tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Exit code</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Recorded</td></tr>
+<tr><td>1</td><td><code>refused:</code> (more than one variable, a missing oracle or refuting observation, missing predictions, a result before the controls and the oracle check with evidence, evidence not in the ledger, a <code>--where</code> outside local, lab and live, a second result, a refutation without a reason, a live asset out of scope, a theory not TESTABLE or EXPERIMENTING)</td></tr>
+<tr><td>2</td><td>Bad arguments (argparse)</td></tr>
+</tbody>
+</table></div>
+<h2 id="example">Example</h2>
+<p>The notes lab on port 4310 (<code>PORT=4310 node labs/notes-app/server.js</code>), with the lab contract, and theory T-001 at TESTABLE: &quot;Any signed-in user reads another user&#x27;s note by id&quot;. Commands run in a Claude session, so the evidence logger records each one; the hash Claude cites is the <code>output_sha256</code> of that ledger line. Every output in this run is different, so each output hash names one run. When outputs repeat, cite the <code>input_sha256</code> instead (see the questions below). Alice and bob signed in first with <code>curl -c</code> into cookie jars under <code>.labyrinth/tmp/</code>.</p>
+<p>You type:</p>
+<pre data-lang="text"><code class="language-text">/experiment T-001</code></pre>
+<p>Claude designs it. Two variables in one are refused:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/experiment.py new --theory T-001 --oracle &quot;the owner field in the JSON body&quot; --variable &quot;note id and session&quot; --refutes x --where lab --asset 127.0.0.1
+refused: &#x27;note id and session&#x27; looks like more than one variable (&#x27;and&#x27;). Change one thing at a time (§5 ISOLATE VARIABLES): split it into separate experiments. A note in (parentheses) is not checked
+$ python3 plugins/labyrinth-hunt/scripts/experiment.py new --theory T-001 --oracle &quot;the owner field of the JSON note body&quot; --variable &quot;the note id in the path&quot; --refutes &quot;alice gets 404 or 403 for /api/notes/102&quot; --where lab --asset 127.0.0.1 --trials 3 --kill &quot;404 for every id alice does not own&quot; --budget-hours 1 --budget-trials 10
+E-001 for T-001 (lab). Next: oracle check, baseline, negative control, then run.</code></pre>
+<p>A result before the controls is refused:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/experiment.py result E-001 supports --observed x --evidence ledger:41399d67f09a
+refused: E-001: no result without a baseline with evidence (experiment.py baseline); a negative control with evidence (experiment.py control); an oracle check with evidence (experiment.py oracle --check --evidence). Controls always (§5)</code></pre>
+<p>The oracle check: bob reading his own note proves the <code>owner</code> field names the real owner.</p>
+<pre data-lang="text"><code class="language-text">$ curl -s -b .labyrinth/tmp/bob.jar http://127.0.0.1:4310/api/notes/102
+{&quot;id&quot;:102,&quot;owner&quot;:&quot;bob&quot;,&quot;title&quot;:&quot;Private: launch plan&quot;,&quot;body&quot;:&quot;Bob&#x27;s canary text LAB-CANARY-5521. Launch moves to Friday.&quot;}
+$ python3 plugins/labyrinth-hunt/scripts/experiment.py oracle E-001 --check &quot;bob reading his own note 102 shows owner bob: the field names the real owner&quot; --evidence ledger:406fb2d261b5
+E-001 oracle check recorded</code></pre>
+<p>The baseline (alice reads her own note) and the negative control (no session at all):</p>
+<pre data-lang="text"><code class="language-text">$ curl -s -b .labyrinth/tmp/alice.jar http://127.0.0.1:4310/api/notes/101
+{&quot;id&quot;:101,&quot;owner&quot;:&quot;alice&quot;,&quot;title&quot;:&quot;Groceries&quot;,&quot;body&quot;:&quot;eggs, coffee, lemons&quot;}
+$ python3 plugins/labyrinth-hunt/scripts/experiment.py baseline E-001 --desc &quot;alice reads her own note 101&quot; --evidence ledger:b78226627a9f
+E-001 baseline recorded
+$ curl -s -w &#x27; %{http_code}\n&#x27; http://127.0.0.1:4310/api/notes/102
+{&quot;error&quot;:&quot;sign in&quot;} 401
+$ python3 plugins/labyrinth-hunt/scripts/experiment.py control E-001 --desc &quot;note 102 with no session cookie&quot; --evidence ledger:cc74d8a2678a
+E-001 negative control recorded</code></pre>
+<p>The run, three trials, one variable (the id):</p>
+<pre data-lang="text"><code class="language-text">$ for i in 1 2 3; do curl -s -w &#x27; %{http_code}\n&#x27; -b .labyrinth/tmp/alice.jar http://127.0.0.1:4310/api/notes/102; done
+{&quot;id&quot;:102,&quot;owner&quot;:&quot;bob&quot;,&quot;title&quot;:&quot;Private: launch plan&quot;,&quot;body&quot;:&quot;Bob&#x27;s canary text LAB-CANARY-5521. Launch moves to Friday.&quot;} 200
+{&quot;id&quot;:102,&quot;owner&quot;:&quot;bob&quot;,&quot;title&quot;:&quot;Private: launch plan&quot;,&quot;body&quot;:&quot;Bob&#x27;s canary text LAB-CANARY-5521. Launch moves to Friday.&quot;} 200
+{&quot;id&quot;:102,&quot;owner&quot;:&quot;bob&quot;,&quot;title&quot;:&quot;Private: launch plan&quot;,&quot;body&quot;:&quot;Bob&#x27;s canary text LAB-CANARY-5521. Launch moves to Friday.&quot;} 200
+$ python3 plugins/labyrinth-hunt/scripts/experiment.py result E-001 supports --observed &quot;3 of 3: 200 with owner bob, title &#x27;Private: launch plan&#x27;, canary LAB-CANARY-5521&quot; --evidence ledger:41399d67f09a --trials-run 3 --successes 3
+E-001 supports; T-001 -&gt; CONFIRMED PRIMITIVE
+rate: 3/3
+Next: what does this give you, and what could it combine with? Run /chain-bugs, then /challenge.
+$ python3 plugins/labyrinth-hunt/scripts/experiment.py result E-001 supports --observed again --evidence ledger:41399d67f09a
+refused: E-001 already has a result (supports). Results are written once; a new run is a new experiment
+$ python3 plugins/labyrinth-hunt/scripts/experiment.py list
+E-001   T-001   lab    supports          controls ok  the note id in the path
+1 experiment(s)</code></pre>
+<p>A refuting result needs its post-mortem. For T-003 (a non-numeric id reaching the lookup), both forms got the router&#x27;s plain 404:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/experiment.py result E-002 refutes --observed &quot;both forms get the router&#x27;s text 404; the note handler never sees them&quot; --evidence ledger:bb4664ed890a --trials-run 2 --successes 0
+refused: a refuting result needs --reason, one of wrong-assumption, control-held, unreachable, not-present, untestable-as-framed (§18 post-mortem)
+$ python3 plugins/labyrinth-hunt/scripts/experiment.py result E-002 refutes --observed &quot;both forms get the router&#x27;s text 404; the note handler never sees them&quot; --evidence ledger:bb4664ed890a --trials-run 2 --successes 0 --reason not-present --surprise &quot;the route regex only matches digits, so non-digit ids never reach the handler&quot;
+E-002 refutes; T-003 -&gt; REFUTED
+rate: 0/2</code></pre>
+<p><em>Abridged illustration of Claude&#x27;s report for E-001:</em></p>
+<pre data-lang="text"><code class="language-text">EXPERIMENT E-001 for T-001   WHERE: lab (127.0.0.1)   BUILD: labs/notes-app/server.js, vulnerable (no FIXED)
+ORACLE: owner field of the JSON body, verified by ledger:406fb2d261b5
+VARIABLE: the note id in the path
+PREDICTED IF TRUE / FALSE: 200 with bob&#x27;s note and owner bob / 404 or 403, no body
+BASELINE: ledger:b78226627a9f   NEGATIVE CONTROL: ledger:cc74d8a2678a
+OBSERVED: 3 of 3: 200 with owner bob, canary LAB-CANARY-5521   EVIDENCE: ledger:41399d67f09a
+RESULT: supports   RATE: 3/3
+THEORY NOW: CONFIRMED PRIMITIVE   SURPRISE: none   NEXT: /chain-bugs, then /impact-check</code></pre>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>.labyrinth/experiments.json</code></td><td>One record per experiment: theory, where and asset, oracle and its check, the one variable, both predictions, the refuting observation, planned trials, baseline, negative control, and the result (outcome, observed, evidence, trials and successes, reason, surprise, time)</td></tr>
+<tr><td><code>.labyrinth/theories.json</code></td><td>The theory&#x27;s new status, its experiment ids, evidence, trials spent and surprises</td></tr>
+<tr><td><code>.labyrinth/ledger.jsonl</code>, <code>.labyrinth/blobs/</code></td><td>The captured commands and outputs the references point at (written by core&#x27;s evidence logger)</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>My variable was refused as &quot;more than one variable&quot;, but it is one.</strong>
+The check looks for a comma, semicolon, <code>&amp;</code>, a <code>+</code> between words, or the words &quot;and&quot;, &quot;plus&quot;, &quot;as well as&quot;, &quot;along with&quot; or &quot;together with&quot; in <code>--variable</code>. Text in (parentheses), [brackets] or quotes is skipped, so a note on the values is fine: <code>--variable &quot;the note id in the path (101 mine, 102 bob&#x27;s)&quot;</code>. Otherwise describe the one thing without those words, and put detail in <code>--oracle</code> or <code>--refutes</code>.</p>
+<p><strong>The oracle check was refused for a missing <code>--evidence</code>.</strong>
+The oracle check is a positive control (a known-true case fires the oracle), and like the baseline and the negative control it cites the captured run. Run the known-true case with the logger on and cite it.</p>
+<p><strong>Where do evidence references come from?</strong>
+From the ledger the evidence logger writes while a contract exists: each command gets a line with <code>input_sha256</code> and <code>output_sha256</code>. Cite either as <code>ledger:</code> plus at least 12 hex characters. A hash that isn&#x27;t there is refused (&quot;Evidence is captured, never reconstructed&quot;). Prefer the <code>input_sha256</code>: two commands with identical output (two logins, the same note on two ports) share an <code>output_sha256</code>. When the hash you cite matches more than one ledger row, the step is still recorded, but stderr prints <code>warning: ledger:&lt;hash&gt; matches N ledger rows</code> with each run&#x27;s time and command, and the input hash to cite for each. Two runs of the very same command share an input hash too; rerun with a marker (a comment or a header) to tell them apart.</p>
+<p><strong>The test went wrong because my harness was broken.</strong>
+Record <code>instrument-error</code>. It needs no controls, and it moves the theory back to TESTABLE so you fix the oracle and design a new experiment. A broken instrument is never a refutation.</p>
+<p><strong>Can I change the predictions after the run?</strong>
+No. They default to the theory&#x27;s and can be overridden only when you create the experiment, before the run.</p>
+<p><strong>What&#x27;s the difference between <code>local</code>, <code>lab</code> and <code>live</code>?</strong>
+<code>local</code> is your own build on this machine and <code>lab</code> a lab host you run; neither gets a scope check. <code>live</code> must name an asset the contract classifies as in scope or lab; otherwise <code>new</code> refuses with &quot;Reproduce it locally, or ask the program&quot;.</p>
+<p><strong>I recorded a result, then reran and got something different.</strong>
+Results are written once. A new run is a new experiment: <code>experiment.py new --theory &lt;id&gt;</code> again, with a sharper oracle.</p>
+<p><strong>Is a confirmed theory a finding?</strong>
+Not yet. CONFIRMED PRIMITIVE goes to <a href="/skills/chain-bugs/">/chain-bugs</a>, then <a href="/skills/challenge/">/challenge</a> and <a href="/skills/impact-check/">/impact-check</a>; only IMPACT PROVEN goes on to <a href="/skills/report/">/report</a>.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li><code>experiment.py list</code> shows <code>controls ok</code> before any result is recorded.</li>
+<li>A result without the oracle check, baseline and negative control (each with evidence) prints <code>refused:</code>.</li>
+<li>Every <code>--evidence</code> you pass resolves to a line in <code>.labyrinth/ledger.jsonl</code>.</li>
+<li>The theory&#x27;s status in <code>theories.py list</code> changed in the same step as the result.</li>
+<li>Every refutation carries one of the five post-mortem reasons.</li>
+<li>The report gives a rate (K/N), not &quot;it works&quot;.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/theories/">/theories</a> → <strong>/experiment</strong> → <a href="/skills/chain-bugs/">/chain-bugs</a> → <a href="/skills/challenge/">/challenge</a> → <a href="/skills/impact-check/">/impact-check</a> → <a href="/skills/report/">/report</a></p>
+<p>It is the depth pass of the hunt and the only step that moves a theory to confirmed or refuted. Every result goes back to <a href="/skills/theories/">/theories</a> to recurse; the coverage cell is updated with <code>coverage.py set</code> (<a href="/skills/coverage/">/coverage</a>).</p>
+<p>Related:</p>
+<ul>
+<li><a href="/guides/hunting/">Hunting a target</a></li>
+<li><a href="/guides/first-report/">Your first report</a></li>
+<li><a href="/skills/stuck/">/stuck</a> (when the budget is spent and the line is stalled)</li>
+<li><a href="/doctrine/#section-5">§5 Theory crafting</a></li>
+<li><a href="/doctrine/#section-4">§4 Evidence standard</a></li>
+<li><a href="/doctrine/#section-11">§11 Exploit development</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-2">§2 Autonomy and operations</a>: Manual first</li><li><a href="/doctrine/#section-5">§5 Theory crafting</a>: The loop, Theory status, How to experiment, Recursion discipline</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-hunt/skills/experiment/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="experiment-one-variable-controls-always-the-result-written-once">/experiment: one variable, controls always, the result written once</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-hunt/skills/experiment/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="experiment-one-variable-controls-always-the-result-written-once">/experiment: one variable, controls always, the result written once</h2>
 <p>Opposes: &quot;I tried it and nothing happened&quot;, a silent run on a broken instrument read as a negative, and results described from memory instead of captured.</p>
 <p><code>scripts/experiment.py</code> refuses to record a result until the oracle check, the baseline and the negative control exist, each pointing at captured evidence. It refuses a second variable. It moves the theory in the ledger to match the result, and it writes nothing if that move is illegal.</p>
 <h3 id="inputs-and-outputs">Inputs and outputs</h3>
@@ -148,10 +325,10 @@
 <li>Reads: <code>.labyrinth/theories.json</code> (the theory and its predictions), <code>.labyrinth/contract.json</code> (a live test needs an asset that is in scope or your lab), <code>.labyrinth/ledger.jsonl</code> and <code>.labyrinth/blobs/</code> (evidence references).</li>
 <li>Writes: <code>.labyrinth/experiments.json</code> (through <code>scripts/experiment.py</code>), the theory&#x27;s status and spend in <code>.labyrinth/theories.json</code>.</li>
 </ul>
-<p>Evidence references are <code>ledger:&lt;sha256 prefix&gt;</code> or <code>blob:&lt;sha256 prefix&gt;</code>. While a contract exists, core&#x27;s evidence logger captures every Bash command and fetch with its verbatim output into the ledger; take the reference from there. Never type a result you did not capture.</p>
+<p>Evidence references are <code>ledger:&lt;sha256 prefix&gt;</code> or <code>blob:&lt;sha256 prefix&gt;</code>. While a contract exists, core&#x27;s evidence logger captures every Bash command and fetch with its verbatim output into the ledger; take the reference from there. Cite the row&#x27;s <code>input_sha256</code>: outputs repeat (two logins, the same note on two ports), so an output hash can name more than one run. When a hash matches more than one ledger row the tool still records it, but warns on stderr and lists the runs, with the input hash to cite instead. Never type a result you did not capture.</p>
 <h3 id="steps">Steps</h3>
 <ol>
-<li><strong>Local first.</strong> If the target can be reproduced (source build, container, self-host, emulator, firmware emulation), test there: you can instrument it, snapshot it and run thousands of trials without touching production. <code>/lab</code> builds the rig. Use <code>--where local</code>. A live test (<code>--where live</code>) must name an asset that <code>contract.py check</code> calls in scope; the tool refuses otherwise.</li>
+<li><strong>Local first.</strong> If the target can be reproduced (source build, container, self-host, emulator, firmware emulation), test there: you can instrument it, snapshot it and run thousands of trials without touching production. <code>/lab</code> builds the rig. Use <code>--where local</code> (your own build on this machine) or <code>--where lab</code> (a lab host you run). These are the same words <code>theories.py add --where</code> uses. A live test (<code>--where live</code>) must name an asset that <code>contract.py check</code> calls in scope; the tool refuses otherwise.</li>
 <li><strong>Do it by hand first.</strong> Drive tools where they help; read the code where they don&#x27;t. A tool&#x27;s silence is not a negative.</li>
 <li><strong>Design it.</strong> Then:
 <pre><code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/experiment.py&quot; new --theory T-007 \
@@ -160,8 +337,8 @@
   --refutes &quot;&lt;the observation that would refute the theory&gt;&quot; \
   --where local|lab|live [--asset &lt;host&gt;] [--trials N] \
   --kill &quot;&lt;the result that retires the branch&gt;&quot; --budget-hours H --budget-trials N</code></pre>
-Predictions default to the theory&#x27;s; override with <code>--predict-true</code> / <code>--predict-false</code> only before the run. This moves the theory from TESTABLE to EXPERIMENTING.</li>
-<li><strong>Verify the oracle.</strong> Prove the instrument measures what its name says, on this build, and that its silence means something: <code>experiment.py oracle E-003 --check &quot;&lt;positive control: a known-true case fires it&gt;&quot; --evidence ledger:&lt;sha&gt;</code>.</li>
+Predictions default to the theory&#x27;s; override with <code>--predict-true</code> / <code>--predict-false</code> only before the run. This moves the theory from TESTABLE to EXPERIMENTING. <code>--variable</code> is one thing: a comma, &quot;;&quot;, &quot;&amp;&quot;, a &quot;+&quot; between words, or the words &quot;and&quot;, &quot;plus&quot;, &quot;as well as&quot;, &quot;along with&quot; or &quot;together with&quot; read as more than one and are refused. Text in (parentheses), [brackets] or quotes is a note and is not checked: <code>--variable &quot;the note id in the path (101 mine, 102 bob&#x27;s)&quot;</code>.</li>
+<li><strong>Verify the oracle.</strong> Prove the instrument measures what its name says, on this build, and that its silence means something: <code>experiment.py oracle E-003 --check &quot;&lt;positive control: a known-true case fires it&gt;&quot; --evidence ledger:&lt;sha&gt;</code>. <code>--evidence</code> is required: the positive control is captured like every other control.</li>
 <li><strong>Baseline.</strong> The same request or input without the trigger: <code>experiment.py baseline E-003 --desc &quot;&lt;what ran&gt;&quot; --evidence ledger:&lt;sha&gt;</code>.</li>
 <li><strong>Negative control.</strong> The trigger removed or neutralized, showing no effect: <code>experiment.py control E-003 --desc &quot;&lt;what ran&gt;&quot; --evidence ledger:&lt;sha&gt;</code>.</li>
 <li><strong>Run it.</strong> Smallest input, one variable, everything else held constant. Bisect to the minimal trigger. Fuzz only with intent (aimed at the assumption under test). Probe type, length, encoding, order, repetition, omission, duplication, nesting, concurrency one at a time. Run enough trials to separate signal from noise; anything probabilistic gets a measured rate. Record effort: <code>theories.py spend T-007 --trials N --hours H</code> (exit 2 means the budget is spent: stop and close the branch).</li>
@@ -191,16 +368,16 @@ THEORY NOW: &lt;status&gt;   SURPRISE: &lt;...&gt;   NEXT: &lt;child theory or n
 <h3 id="hand-off">Hand-off</h3>
 <ul>
 <li>Every result goes back to <code>/theories</code> step 6 (recurse). A surprise is the best lead you have.</li>
-<li>CONFIRMED PRIMITIVE: <code>/chain-bugs</code> to look for its complements; <code>/proof-level</code> or <code>/exploitability</code> to state the rung honestly; then <code>/impact-check</code>. Only an IMPACT PROVEN result goes to <code>/challenge</code> and then <code>/report</code>.</li>
-<li><code>coverage.py set ... TESTED-CONFIRMED --evidence &lt;ref&gt;</code> or <code>TESTED-REFUTED</code> for the cell, and <code>/variants</code> on a confirmed bug before the cycle closes.</li>
+<li>CONFIRMED PRIMITIVE: <code>/chain-bugs</code> to look for its complements; <code>/proof-level</code> or <code>/exploitability</code> to state the rung honestly; then <code>/challenge</code> and <code>/impact-check</code>. Only an IMPACT PROVEN verdict goes on to <code>/report</code>.</li>
+<li><code>coverage.py set ... TESTED-CONFIRMED --evidence &lt;ref&gt;</code> for a confirmed cell, and <code>/variants</code> on a confirmed bug before the cycle closes. <code>TESTED-REFUTED</code> claims the whole surface was covered, so <code>coverage.py set</code> refuses it until the surface holds the generation quota of theories (<code>coverage.py quota</code> shows the count). Until then leave the cell as it is and file the rest of the surface&#x27;s theories with <code>/attack-ideas</code>.</li>
 <li>Budget spent or kill criteria fired: close it and, if the whole line is stalled, <code>/stuck</code>.</li>
 </ul>
 <h3 id="doctrine-2">Doctrine</h3>
 <p><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/05-theory-crafting.md</code> (HOW TO EXPERIMENT, the ladder in WEAPONIZATION IS PART OF THE EXPERIMENT read with §11&#x27;s boundary, RECURSION DISCIPLINE, INTEGRITY OF THE PROCESS), <code>02-autonomy-and-operations.md</code> (MANUAL FIRST), <code>11-exploit-development.md</code> (§0 the boundary, §1 the ladder, §4 reliability, §5 assessment workflow, §6 logic/web/crypto ladders, §7 rails), <code>04-evidence-standard.md</code> (captured, never reconstructed), <code>18-measurement.md</code> (§5 post-mortem reasons), <code>01-impact-discipline.md</code>.</p>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/theories/"><span>Previous</span><code>/theories</code></a><a class="next" href="/skills/coverage/"><span>Next</span><code>/coverage</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

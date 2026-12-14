@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/" aria-current="page">Guides</a><a href="/skills/">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/" aria-current="page">Guides</a><a href="/skills/">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -136,14 +145,15 @@ FIXED=1 PORT=4311 node labs/notes-app/server.js   # patched copy, for /retest la
 <p>Accounts: <code>alice</code> / <code>alice-lab-pass</code> and <code>bob</code> / <code>bob-lab-pass</code>.</p>
 <h2 id="2-write-the-contract">2. Write the contract</h2>
 <p>Make a project folder, start Claude Code in it, and run <a href="/skills/setup/"><code>/setup</code></a>. For the lab, tell it the target is your own lab at 127.0.0.1. It amounts to:</p>
-<pre data-lang="bash"><code class="language-bash">python3 contract.py init --program &quot;Notes lab&quot; --platform internal --policy-url labs/notes-app/README.md --lab-host 127.0.0.1
+<pre data-lang="bash"><code class="language-bash">python3 contract.py init --program &quot;Notes lab&quot; --platform lab --policy-url labs/notes-app/README.md --lab-host 127.0.0.1
 python3 contract.py scope 127.0.0.1 DECLARED_IN_SCOPE --source &quot;Own lab, README&quot; --type ip
 python3 contract.py validate</code></pre>
 <p>From now on the evidence logger records every command and its output in <code>.labyrinth/ledger.jsonl</code>.</p>
 <h2 id="3-bring-the-raw-notes">3. Bring the raw notes</h2>
 <p>Copy the lab&#x27;s finding folder into the project. This is how a hunter&#x27;s notes really look: terse, out of order, with a secret that must stay out of the pictures.</p>
 <pre data-lang="bash"><code class="language-bash">mkdir -p .labyrinth/findings/notes-idor
-cp path/to/labyrinth/labs/notes-app/finding/* .labyrinth/findings/notes-idor/</code></pre>
+cp -r path/to/labyrinth/labs/notes-app/finding/. .labyrinth/findings/notes-idor/</code></pre>
+<p>The plans cite the lab&#x27;s code through <code>&quot;source_root&quot;: &quot;labs/notes-app&quot;</code>, which the final check reads from the plan&#x27;s folder, then from the project. Unless your project folder holds <code>labs/</code> (a checkout of the repository does), set <code>source_root</code> in the copied plans to the absolute path of <code>labs/notes-app</code>, so the check can find <code>server.js</code>.</p>
 <p><code>notes.md</code> says, among other things: tried <code>/api/notes/102</code>, got Bob&#x27;s note with canary <code>LAB-CANARY-5521</code>; signed out gets 401; &quot;alice api key shown on /account, keep out of screenshots&quot;.</p>
 <p>The folder also holds <code>finding.json</code> (the verdict, the header block, the product and the impact claims) and <code>sections/</code>, the parts of the report only a hunter can write: the executive summary, root cause, taint chain, exposure, defenses, remediation, limitations and prior art. The pipeline fills in everything the evidence supports and never invents the rest.</p>
 <h2 id="4-challenge-it-before-writing-a-word">4. Challenge it before writing a word</h2>
@@ -161,7 +171,7 @@ cp path/to/labyrinth/labs/notes-app/finding/* .labyrinth/findings/notes-idor/</c
 <li><strong>Redact.</strong> Alice&#x27;s API key is masked before the picture is taken; text artifacts are scrubbed afterwards and every redaction is logged.</li>
 <li><strong>Clean-room replay.</strong> <code>poc.sh</code> is built from the plan&#x27;s steps, with setup and cleanup, and exits 0 only when the exploit expectation holds. <code>replay.py</code> runs it three times in a fresh folder with a clean environment, after checking its target against the contract. Every run must pass (the plan&#x27;s <code>replay.runs</code> and <code>replay.min_pass_rate</code> can say otherwise). A failed replay blocks the report. <code>replay.py --fixed</code> runs the same PoC against the patched copy on port 4311: every run should exit 1, and replay.py says the fixed build did not reproduce (the expected result) and exits 1.</li>
 <li><strong>Write.</strong> <code>build-report.py</code> fills the 15 sections of the evidence standard from the captured evidence and your <code>sections/</code> files, then shapes a copy for your platform. It refuses anything below IMPACT PROVEN, and anything the evidence cannot support stays as a <code>[NEEDS: ...]</code> marker for you to fill.</li>
-<li><strong>QA.</strong> <a href="/skills/final-check/"><code>/final-check</code></a> runs <code>check-report.py</code>: all 15 sections in order, every impact claim labelled DEMONSTRATED or IMPLIED, no <code>[NEEDS: ...]</code> left, every image present, hashes matching, no secret anywhere in the bundle, a passing replay of the current <code>poc.sh</code>, a baseline and a negative control that passed, and a CVSS score that matches its vector. It also checks that the summary&#x27;s impact words rest on DEMONSTRATED claims, the target is in scope, every <code>file:line</code> points inside its file, prior art has a link or a <code>Not checked:</code> line, and the evidence zip matches the folder. It also fails a claim whose evidence points at a file the reader does not get, such as your raw notes. The triager agent, started as a subagent, then lists every unanswered &quot;but did you&quot; and ends PASS, PASS-with-gaps or BLOCK. <code>check-report.py</code> says READY (exit 0) only when every box is checked and qa.md holds a triager PASS of the current report.md; until then <code>--qa</code> says OPEN (exit 3), and a rebuild after the read makes it OPEN again. Any unchecked box says NOT READY (exit 1) and sends the report back to the step that failed.</li>
+<li><strong>QA.</strong> <a href="/skills/final-check/"><code>/final-check</code></a> runs <code>check-report.py</code>: a report.md built from the current <code>sections/</code>, all 15 sections in order, every impact claim labelled DEMONSTRATED or IMPLIED, no <code>[NEEDS: ...]</code> left, every image present, hashes matching, no secret anywhere in the bundle, a passing replay of the current <code>poc.sh</code>, a baseline and a negative control that passed, and a CVSS score that matches its vector. It also checks that the summary&#x27;s impact words rest on DEMONSTRATED claims, the target is in scope, every <code>file:line</code> points inside its file, prior art has a link or a <code>Not checked:</code> line, and the evidence zip matches the folder. It also fails a claim whose evidence points at a file the reader does not get, such as your raw notes. The triager agent, started as a subagent, then lists every unanswered &quot;but did you&quot; and ends PASS, PASS-with-gaps or BLOCK. <code>check-report.py</code> says READY (exit 0) only when every box is checked and qa.md holds a triager PASS of the current report.md; until then <code>--qa</code> says OPEN (exit 3), and a rebuild after the read makes it OPEN again. Any unchecked box says NOT READY (exit 1) and sends the report back to the step that failed.</li>
 </ol>
 <p>Nothing is ever submitted for you. <a href="/skills/submit/"><code>/submit</code></a> prepares the submission for your approval.</p>
 <h2 id="6-what-you-get">6. What you get</h2>

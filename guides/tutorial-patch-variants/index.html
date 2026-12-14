@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorial: turn a patch into a variant hunt · Labyrinth</title>
+<meta name="description" content="Diff a fix with patch_diff.py, test what it might have missed, turn the fixed pattern into a stored grep query, sweep with it, and keep the lesson as a technique card.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0d0f12">
+<link rel="canonical" href="https://sean-mcrae.github.io/guides/tutorial-patch-variants/">
+<link rel="icon" type="image/png" href="/assets/icon.png">
+<link rel="apple-touch-icon" href="/assets/icon.png">
+<link rel="alternate" type="application/rss+xml" title="Labyrinth changelog" href="/feed.xml">
+<meta property="og:title" content="Tutorial: turn a patch into a variant hunt">
+<meta property="og:description" content="Diff a fix with patch_diff.py, test what it might have missed, turn the fixed pattern into a stored grep query, sweep with it, and keep the lesson as a technique card.">
+<meta property="og:image" content="https://sean-mcrae.github.io/assets/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sean-mcrae.github.io/guides/tutorial-patch-variants/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}d.setAttribute("data-theme",t)}catch(e){d.setAttribute("data-theme","dark")}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+<div class="topbar-inner">
+<button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/" aria-current="page">Guides</a><a href="/skills/">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<div class="search js-only" role="search">
+<label class="visually-hidden" for="search-input">Search the docs</label>
+<input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
+<kbd class="search-key" aria-hidden="true">/</kbd>
+<ul id="search-results" class="search-results" role="listbox" aria-label="Search results" hidden></ul>
+</div>
+<button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch between dark and light mode"><svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg></button>
+</div>
+</header>
+<div class="layout has-toc">
+<nav id="sidebar" class="sidebar" aria-label="Documentation">
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<p class="nav-title">Guides</p><ul>
+<li><a href="/guides/install/">Install and first run</a></li>
+<li><a href="/guides/engagement/">Set up an engagement</a></li>
+<li><a href="/guides/first-report/">Your first report</a></li>
+<li><a href="/guides/screenshots/">Screenshots and redaction</a></li>
+<li><a href="/guides/hunting/">Hunting a target</a></li>
+<li><a href="/guides/research/">Research workflows</a></li>
+<li><a href="/guides/autopilot/">Running autopilot safely</a></li>
+<li><a href="/guides/settings/">Settings reference</a></li>
+<li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/" aria-current="page">Turn a patch into a variant hunt</a></li>
+</ul>
+<p class="nav-title">Skills</p>
+<details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
+<li><a href="/skills/setup/">/setup</a></li>
+<li><a href="/skills/next/">/next</a></li>
+<li><a href="/skills/doctrine/">doctrine</a></li>
+<li><a href="/skills/impact-discipline/">impact-discipline</a></li>
+<li><a href="/skills/target-profile/">target-profile</a></li>
+<li><a href="/skills/challenge/">/challenge</a></li>
+<li><a href="/skills/impact-check/">/impact-check</a></li>
+<li><a href="/skills/scope-gate/">scope-gate</a></li>
+<li><a href="/skills/handoff/">/handoff</a></li>
+<li><a href="/skills/untrusted-content/">untrusted-content</a></li>
+</ul></details>
+<details class="nav-group"><summary>Report <span class="count">15</span></summary><ul>
+<li><a href="/skills/report/">/report</a></li>
+<li><a href="/skills/screenshots/">/screenshots</a></li>
+<li><a href="/skills/evidence-log/">/evidence-log</a></li>
+<li><a href="/skills/root-cause/">/root-cause</a></li>
+<li><a href="/skills/proof-level/">/proof-level</a></li>
+<li><a href="/skills/severity/">/severity</a></li>
+<li><a href="/skills/summary/">/summary</a></li>
+<li><a href="/skills/detections/">/detections</a></li>
+<li><a href="/skills/retest/">/retest</a></li>
+<li><a href="/skills/dupe-check/">/dupe-check</a></li>
+<li><a href="/skills/submit/">/submit</a></li>
+<li><a href="/skills/polish/">/polish</a></li>
+<li><a href="/skills/final-check/">/final-check</a></li>
+<li><a href="/skills/redact/">redact</a></li>
+<li><a href="/skills/platform-format/">platform-format</a></li>
+</ul></details>
+<details class="nav-group"><summary>Hunt <span class="count">12</span></summary><ul>
+<li><a href="/skills/pick-program/">/pick-program</a></li>
+<li><a href="/skills/recon/">/recon</a></li>
+<li><a href="/skills/attack-ideas/">/attack-ideas</a></li>
+<li><a href="/skills/theories/">/theories</a></li>
+<li><a href="/skills/experiment/">/experiment</a></li>
+<li><a href="/skills/coverage/">/coverage</a></li>
+<li><a href="/skills/verify-controls/">/verify-controls</a></li>
+<li><a href="/skills/stuck/">/stuck</a></li>
+<li><a href="/skills/chain-bugs/">/chain-bugs</a></li>
+<li><a href="/skills/source-review/">/source-review</a></li>
+<li><a href="/skills/zero-click/">/zero-click</a></li>
+<li><a href="/skills/enumerate-first/">enumerate-first</a></li>
+</ul></details>
+<details class="nav-group"><summary>Research <span class="count">13</span></summary><ul>
+<li><a href="/skills/variants/">/variants</a></li>
+<li><a href="/skills/patch-diff/">/patch-diff</a></li>
+<li><a href="/skills/fuzz/">/fuzz</a></li>
+<li><a href="/skills/crash-triage/">/crash-triage</a></li>
+<li><a href="/skills/exploitability/">/exploitability</a></li>
+<li><a href="/skills/reverse/">/reverse</a></li>
+<li><a href="/skills/firmware/">/firmware</a></li>
+<li><a href="/skills/protocol/">/protocol</a></li>
+<li><a href="/skills/mobile/">/mobile</a></li>
+<li><a href="/skills/technique-card/">/technique-card</a></li>
+<li><a href="/skills/study/">/study</a></li>
+<li><a href="/skills/new-bug-class/">/new-bug-class</a></li>
+<li><a href="/skills/parser-differential/">parser-differential</a></li>
+</ul></details>
+<details class="nav-group"><summary>Autopilot <span class="count">4</span></summary><ul>
+<li><a href="/skills/autopilot/">/autopilot</a></li>
+<li><a href="/skills/stats/">/stats</a></li>
+<li><a href="/skills/benchmark/">/benchmark</a></li>
+<li><a href="/skills/lab/">/lab</a></li>
+</ul></details>
+<p class="nav-title">Reference</p><ul>
+<li><a href="/skills/">All skills</a></li>
+<li><a href="/plugins/">Plugins</a></li>
+<li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
+<li><a href="/guides/settings/">Settings</a></li>
+<li><a href="/changelog/">Changelog</a></li>
+</ul></nav>
+<main id="main" tabindex="-1">
+<p class="crumbs"><a href="/guides/">Guides</a></p><h1>Tutorial: turn a patch into a variant hunt</h1><p class="lead">Diff a fix with patch_diff.py, test what it might have missed, turn the fixed pattern into a stored grep query, sweep with it, and keep the lesson as a technique card.</p>
+<div class="prose"><p>A security patch tells you exactly where a developer made a mistake, and a developer who made it once may have made it elsewhere. This tutorial turns one patch into a query you keep, using the fuzz lab&#x27;s parser as the patched project.</p>
+<p>You build a two-tag git repository from <code>labs/fuzz-lab/rec.c</code>, diff the tags with <a href="/skills/patch-diff/">/patch-diff</a>, test the incomplete-fix questions it raises, then write and sweep a query with <a href="/skills/variants/">/variants</a> and record the technique with <a href="/skills/technique-card/">/technique-card</a>.</p>
+<p>Every output block comes from a real run, trimmed with <code>...</code> lines, with paths made relative. The blocks write the research plugin&#x27;s script folder as <code>$RES</code>. All the code involved is the lab&#x27;s, so you are allowed to analyze it.</p>
+<h2 id="1-build-a-project-with-a-real-patch-in-it">1. Build a project with a real patch in it</h2>
+<p><code>rec.c</code> holds both versions of the parser behind <code>FIXED_CHECKSUM</code> and <code>FIXED_APPEND</code> switches. A vendor&#x27;s tree has one version per release, so resolve the switches into two commits. This short script keeps one side of every <code>FIXED</code> branch, and drops the lab&#x27;s own comments that name the bugs:</p>
+<pre data-lang="python"><code class="language-python"># resolve.py SRC OUT vulnerable|fixed: keep one side of every FIXED_* branch in rec.c
+import re, sys
+src, out, mode = sys.argv[1:4]
+keep, stack, lines = True, [], []
+for ln in open(src).read().split(&quot;\n&quot;):
+    s = ln.strip()
+    if s.startswith(&quot;#ifdef FIXED&quot;):
+        stack.append(mode == &quot;fixed&quot; and s != &quot;#ifdef FIXED&quot;); continue
+    if stack and s == &quot;#else&quot;:
+        stack[-1] = not stack[-1]; continue
+    if stack and s == &quot;#endif&quot;:
+        stack.pop(); continue
+    if all(stack):
+        lines.append(ln)
+t = &quot;\n&quot;.join(lines)
+t = re.sub(r&quot;\n */\* -DFIXED patches.*?\*/&quot;, &quot;&quot;, t, flags=re.S)   # the lab&#x27;s notes on its own bugs
+t = re.sub(r&quot;\n */\* BUG 2 \(without FIXED\).*?\*/&quot;, &quot;&quot;, t)
+t = re.sub(r&quot; */\* BUG 1:.*?\*/&quot;, &quot;&quot;, t)
+open(out, &quot;w&quot;).write(t)</code></pre>
+<p>Save it as <code>work/resolve.py</code> in a new project folder, then make the repository:</p>
+<pre data-lang="bash"><code class="language-bash">L=~/labyrinth RES=$L/plugins/labyrinth-research/scripts
+mkdir -p patch-hunt/work &amp;&amp; cd patch-hunt     # resolve.py goes in work/
+mkdir rec-repo &amp;&amp; cd rec-repo &amp;&amp; git init -q -b main .
+python3 ../work/resolve.py $L/labs/fuzz-lab/rec.c rec.c vulnerable &amp;&amp; cp $L/labs/fuzz-lab/rec.h .
+git add . &amp;&amp; git commit -qm &quot;record parser 1.0&quot; &amp;&amp; git tag v1.0
+python3 ../work/resolve.py $L/labs/fuzz-lab/rec.c rec.c fixed
+git commit -qam &quot;fix two memory-safety bugs in the record parser&quot; &amp;&amp; git tag v1.1
+git log --oneline --decorate &amp;&amp; git diff --stat v1.0 v1.1 &amp;&amp; cd ..</code></pre>
+<pre data-lang="text"><code class="language-text">7f18351 (HEAD -&gt; main, tag: v1.1) fix two memory-safety bugs in the record parser
+7dbd1ab (tag: v1.0) record parser 1.0
+ rec.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)</code></pre>
+<p>The whole patch is three lines:</p>
+<pre data-lang="diff"><code class="language-diff">@@ -50,6 +50,7 @@ static int rec_append(struct rec_ctx *c, const uint8_t *p, size_t n) {
+     c-&gt;name = grown;
+     c-&gt;name_len += n;
+     c-&gt;name[c-&gt;name_len] = 0;
++    c-&gt;tag = c-&gt;name;
+     return 0;
+ }
+ 
+@@ -82,7 +83,7 @@ int rec_parse(const uint8_t *buf, size_t len) {
+         case &#x27;C&#x27;: {
+             if (rlen &lt; 2) { rc = -1; break; }
+             size_t count = (size_t)p[0] &lt;&lt; 8 | p[1];
+-            if (count &gt; rlen) { rc = -1; break; }
++            if (count &gt; rlen - 2) { rc = -1; break; }
+             c.sum ^= rec_checksum(p + 2, count);
+             break;
+         }</code></pre>
+<h2 id="2-diff-the-fix-with-patch-diff">2. Diff the fix with /patch-diff</h2>
+<p>You type:</p>
+<pre data-lang="text"><code class="language-text">/patch-diff rec-repo v1.0 v1.1</code></pre>
+<p>Claude runs <code>patch_diff.py</code>. It names the function each hunk sits in, reads the changed lines for security signals, and writes an incomplete-fix checklist per function:</p>
+<pre data-lang="bash"><code class="language-bash">python3 $RES/patch_diff.py git rec-repo v1.0 v1.1 --id rec-1.1</code></pre>
+<pre data-lang="text"><code class="language-text">note: id &#x27;rec-1.1&#x27; is stored as rec-1-1
+# Patch diff
+
+- Diff: v1.0..v1.1 in rec-repo
+...
+- Files changed: 1; functions changed: 2
+...
+## rec_append (rec.c), modified
+
+Hunks: -50,6 +50,7
+Signals: lifetime
+...
+## rec_parse (rec.c), modified
+
+Hunks: -82,7 +83,7
+Signals: bounds-check, size-math
+Checks added:
+    if (count &gt; rlen - 2) { rc = -1; break; }
+...
+Incomplete-fix checklist:
+...
+- [ ] Enumerate every equivalent form of the fixed input (other encodings, lengths 0, 1 and max, negative or wrapped values, duplicates and reordering, other message types or entry points that reach the same code) and test each against the PATCHED build.
+- [ ] Does the new check clamp both sides? Test the smallest and the largest value, and check later arithmetic that assumes &#x27;at least header size&#x27; for underflow (case study B).
+- [ ] Sibling code paths: does each have the same check? none found by name; look for handlers of the same message, format or field by hand.
+- [ ] Other callers not updated by the patch: does each still pass unchecked data, or rely on the old behavior? none found by name.
+...
+- [ ] Same pattern unfixed elsewhere: turn the fixed pattern into a query (/variants) and sweep the tree, its dependencies and sibling implementations.
+
+Wrote .labyrinth/patch-diff/rec-1-1/diff.json and checklist.md</code></pre>
+<p>Everything it prints is a lead. &quot;None found by name&quot; means the script found no sibling or other caller in this small tree, not that none exist.</p>
+<h2 id="3-work-the-checklist-against-both-builds">3. Work the checklist against both builds</h2>
+<p>Two items ask for tests. Does <code>rlen - 2</code> underflow? Reading the code says no: the line above returns when <code>rlen &lt; 2</code>. Testing says the same. Build a reproducer for each tag with the harness and driver from <a href="/guides/tutorial-fuzz/">Tutorial: fuzz a parser and triage the crashes</a>, then feed both the edge values:</p>
+<pre data-lang="bash"><code class="language-bash">mkdir -p trees/1.0 trees/1.1 edge
+git -C rec-repo archive v1.0 | tar -x -C trees/1.0 &amp;&amp; git -C rec-repo archive v1.1 | tar -x -C trees/1.1
+H=../fuzz-hunt/.labyrinth/fuzz/rec-parse
+for v in 1.0 1.1; do gcc -g -O0 -fsanitize=address,undefined -fno-sanitize-recover=undefined -Itrees/$v $H/harness.c $H/repro_main.c trees/$v/rec.c -o work/repro-$v; done
+python3 - &lt;&lt;&#x27;PY&#x27;
+import struct
+def rec(t, p): return t.encode() + struct.pack(&quot;&gt;H&quot;, len(p)) + p
+H = b&quot;LREC\x02&quot;
+cases = {&quot;count-0-rlen-2&quot;: H + rec(&quot;C&quot;, b&quot;\x00\x00&quot;),
+         &quot;count-eq-rlen-minus-2&quot;: H + rec(&quot;C&quot;, b&quot;\x00\x01a&quot;),
+         &quot;count-eq-rlen-minus-1&quot;: H + rec(&quot;C&quot;, b&quot;\x00\x02a&quot;),
+         &quot;count-eq-rlen&quot;: H + rec(&quot;C&quot;, b&quot;\x00\x03a&quot;),
+         &quot;rlen-1&quot;: H + rec(&quot;C&quot;, b&quot;\x00&quot;),
+         &quot;two-appends&quot;: H + rec(&quot;N&quot;, b&quot;x&quot;) + rec(&quot;A&quot;, b&quot;yy&quot;) + rec(&quot;A&quot;, b&quot;zzzz&quot;)}
+for n, b in cases.items(): open(f&quot;edge/{n}.bin&quot;, &quot;wb&quot;).write(b)
+PY
+for f in edge/*.bin; do for v in 1.0 1.1; do ./work/repro-$v $f 2&gt;work/log; rc=$?; echo &quot;$v $(basename $f .bin): exit $rc $(grep -m1 -o &#x27;AddressSanitizer: [a-z-]*&#x27; work/log)&quot;; done; done</code></pre>
+<pre data-lang="text"><code class="language-text">1.0 count-0-rlen-2: exit 0 
+1.1 count-0-rlen-2: exit 0 
+1.0 count-eq-rlen-minus-1: exit 1 AddressSanitizer: heap-buffer-overflow
+1.1 count-eq-rlen-minus-1: exit 0 
+1.0 count-eq-rlen-minus-2: exit 0 
+1.1 count-eq-rlen-minus-2: exit 0 
+1.0 count-eq-rlen: exit 1 AddressSanitizer: heap-buffer-overflow
+1.1 count-eq-rlen: exit 0 
+1.0 rlen-1: exit 0 
+1.1 rlen-1: exit 0 
+1.0 two-appends: exit 1 AddressSanitizer: heap-use-after-free
+1.1 two-appends: exit 0 </code></pre>
+<p>Version 1.0 over-reads at both bad counts and frees under two appends. Version 1.1 holds at every edge, including the smallest record. The fix is complete for these inputs; the next question is where else the same mistake lives.</p>
+<h2 id="4-abstract-the-bug-and-write-a-grep-query">4. Abstract the bug and write a grep query</h2>
+<p>Say the broken property in one sentence first: a count read from inside a record is checked against the whole record length, not the bytes left after the count field. The code shape is a count compared with a record length and nothing subtracted. As a grep extended regex, kept in <code>work/count-vs-record-length.regex</code>:</p>
+<pre data-lang="text"><code class="language-text">\b(count|cnt|num|n) *&gt; *(rlen|reclen|len|size) *\)</code></pre>
+<p>Start precise. A query must hit the original bug on the vulnerable version and miss it on the fixed one, or it is wrong:</p>
+<pre data-lang="bash"><code class="language-bash">python3 $RES/query_library.py validate work/count-vs-record-length.regex --engine grep
+grep -rEn -f work/count-vs-record-length.regex trees/1.0; echo &quot;rc=$?&quot;
+grep -rEn -f work/count-vs-record-length.regex trees/1.1; echo &quot;rc=$?&quot;</code></pre>
+<pre data-lang="text"><code class="language-text">ok
+trees/1.0/rec.c:85:            if (count &gt; rlen) { rc = -1; break; }
+rc=0
+rc=1</code></pre>
+<p>One hit on 1.0, none on 1.1. A grep query file holds one pattern per line; keep it free of blank lines, because <code>grep -f</code> reads an empty pattern as &quot;match everything&quot;.</p>
+<h2 id="5-store-it-with-query-librarypy-add">5. Store it with query_library.py add</h2>
+<pre data-lang="bash"><code class="language-bash">python3 $RES/query_library.py add work/count-vs-record-length.regex --engine grep \
+  --class &quot;length field checked against the wrong bound&quot; --origin &quot;patch-diff:rec-1-1&quot; \
+  --property &quot;a count read from inside a record is checked against the whole record length, not the bytes left after the count field&quot; \
+  --lang c --tag parser
+python3 $RES/query_library.py list</code></pre>
+<pre data-lang="text"><code class="language-text">stored length-field-checked-count-vs in .labyrinth/queries/length-field-checked-count-vs
+length-field-checked-count-vs grep     c        length field checked aga runs=0 hits=0 real=0  origin=patch-diff:rec-1-1</code></pre>
+<p>The id comes from the class and the file name. <code>show</code>, <code>path</code> and <code>record-run</code> take any prefix that names one query. Queries derived from a target are sensitive: they stay in <code>.labyrinth/queries/</code> and never go into a public service or search.</p>
+<h2 id="6-sweep-triage-and-record-each-run">6. Sweep, triage and record each run</h2>
+<p><a href="/skills/variants/">/variants</a> sweeps the patched project, then your other code. Here that is the repository&#x27;s own labs and plugins:</p>
+<pre data-lang="bash"><code class="language-bash">Q=$(python3 $RES/query_library.py path length-field)
+grep -rEn -f &quot;$Q&quot; trees/1.0 trees/1.1
+(cd &quot;$L&quot; &amp;&amp; grep -rEn --include=&#x27;*.c&#x27; --include=&#x27;*.h&#x27; -f &quot;$Q&quot; labs plugins)</code></pre>
+<pre data-lang="text"><code class="language-text">trees/1.0/rec.c:85:            if (count &gt; rlen) { rc = -1; break; }
+labs/fuzz-lab/rec.c:98:            if (count &gt; rlen) { rc = -1; break; }   /* BUG 1: forgets the 2-byte count field */</code></pre>
+<p>Read every hit. The second one is the lab&#x27;s own source of the same bug, behind its <code>#else</code> branch, so it is not a new variant. On a real target, each hit you cannot rule out by reading becomes a theory, confirmed with <a href="/skills/experiment/">/experiment</a> or a directed run of <a href="/skills/fuzz/">/fuzz</a>, never reported from the grep alone. Record each sweep so the query&#x27;s hit rate is known:</p>
+<pre data-lang="bash"><code class="language-bash">python3 $RES/query_library.py record-run length-field --target &quot;rec v1.0&quot; --version v1.0 --hits 1 --true-positives 1 --note &quot;rec.c:85, the bug the patch fixed: the query finds the original&quot;
+python3 $RES/query_library.py record-run length-field --target &quot;rec v1.1&quot; --version v1.1 --hits 0 --true-positives 0 --note &quot;the patched check no longer matches&quot;
+python3 $RES/query_library.py record-run length-field --target &quot;labyrinth labs and plugins, C sources&quot; --hits 1 --true-positives 0 --note &quot;labs/fuzz-lab/rec.c:98 is the lab source of the same bug, not a new variant&quot;</code></pre>
+<pre data-lang="text"><code class="language-text">length-field-checked-count-vs: 1 run(s), 1 hit(s), 1 real
+length-field-checked-count-vs: 2 run(s), 1 hit(s), 1 real
+length-field-checked-count-vs: 3 run(s), 2 hit(s), 1 real</code></pre>
+<p>Run it again on every new release; <code>query_library.py list --lang c</code> shows what to run. Then widen the query: tabs as well as spaces, and other names for the record length.</p>
+<h2 id="7-keep-the-lesson-with-technique-cardpy-new">7. Keep the lesson with technique_card.py new</h2>
+<p>A query catches one shape. A technique card keeps the reasoning, so the next parser you read gets the same questions. You type <code>/technique-card</code> on the patch; Claude runs:</p>
+<pre data-lang="bash"><code class="language-bash">python3 $RES/technique_card.py new --title &quot;Inner length checked against the outer length&quot; \
+  --citation &quot;rec v1.1 patch, fix two memory-safety bugs in the record parser (v1.0..v1.1, rec.c rec_parse)&quot; \
+  --assumption &quot;a count inside a record fits in the record because it is no larger than the record&#x27;s length&quot; \
+  --rule &quot;For every length or count read from inside a framed record, find the bound it is checked against&quot; \
+  --rule &quot;The bound must be the bytes left after the field itself and every header before it, not the frame length&quot; \
+  --rule &quot;Put the record last in the input, so an over-read runs off the end of the buffer instead of into the next record&quot; \
+  --rule &quot;Test count equal to rlen, rlen - 1 and rlen - header against the patched build, and check the subtraction cannot wrap&quot; \
+  --where &quot;other record types in the same parser that carry their own count or offset&quot; \
+  --where &quot;TLV and chunk parsers in the same codebase and its dependencies&quot; \
+  --class &quot;length field checked against the wrong bound&quot; --property &quot;inner length &lt;= bytes left after the length field&quot; \
+  --method &quot;patch diff of v1.0..v1.1, then a grep sweep&quot; --fix &quot;compare the count with rlen - 2, after checking rlen &gt;= 2&quot; \
+  --verification &quot;the grep query hits rec.c:85 on v1.0 and nothing on v1.1&quot; --tag parser</code></pre>
+<pre data-lang="text"><code class="language-text">warning: not converted into capability yet: link a query, harness, checklist line, theory or re-test
+stored card inner-length-checked-against-the-outer-length in .labyrinth/cards</code></pre>
+<p>The warning is the point: a card that changes nothing you do is only a note. Link what it became, the query and a re-test step for the next patch of this kind:</p>
+<pre data-lang="bash"><code class="language-bash">python3 $RES/technique_card.py link inner-length-checked-against-the-outer-length --query length-field-checked-count-vs
+python3 $RES/technique_card.py link inner-length-checked-against-the-outer-length --retest &quot;on any patch to a framed parser, test count = rlen and rlen - header against the fixed build&quot;
+python3 $RES/technique_card.py show inner-length-checked-against-the-outer-length --md</code></pre>
+<pre data-lang="text"><code class="language-text">inner-length-checked-against-the-outer-length length field checked against the rules=4 converted=1/5
+inner-length-checked-against-the-outer-length length field checked against the rules=4 converted=2/5
+...
+## Converted into
+
+- (a) theory templates: none yet
+- (b) SAST rules: length-field-checked-count-vs
+- (c) differential or fuzz harnesses: none yet
+- (d) checklist lines: none yet
+- (e) re-test steps for patches: on any patch to a framed parser, test count = rlen and rlen - header against the fixed build</code></pre>
+<p>The other slots are open work: a fuzz harness link (<code>--harness</code>) for the campaign from the fuzz tutorial, and a checklist line for <a href="/skills/source-review/">/source-review</a>.</p>
+<p>The <code>rec_append</code> hunk deserves the same treatment: the pattern is a pointer into a block that <code>realloc</code> may move. Grep can list <code>realloc(</code> call sites to read, but &quot;an interior pointer not updated afterwards&quot; is a dataflow question, which is what a CodeQL query in the same library is for.</p>
+<h2 id="what-you-learned">What you learned</h2>
+<ul>
+<li><code>patch_diff.py</code> turns a diff into changed functions, security signals and an incomplete-fix checklist, all leads.</li>
+<li>Test the checklist&#x27;s questions on both builds before you trust a fix; here 1.1 held at every edge.</li>
+<li>A query must hit the original on the vulnerable version and miss it on the fixed one. <code>query_library.py add</code> stores it, <code>path</code> hands it to the engine, and <code>record-run</code> keeps its hit rate.</li>
+<li>A hit is a lead to read and test, never a finding.</li>
+<li><code>technique_card.py new</code> keeps the assumption and the hunt rules; <code>link</code> records what the card became.</li>
+</ul>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="/guides/tutorial-retest/">Tutorial: retest a fix and its variants</a></li>
+<li><a href="/guides/research/">Research workflows</a></li>
+<li><a href="/guides/hunting/">Hunting a target</a></li>
+</ul>
+</div><nav class="pager" aria-label="More guides"><a class="prev" href="/guides/tutorial-fuzz/"><span>Previous</span>Tutorial: fuzz a parser and triage the crashes</a><a class="next" href="/guides/glossary/"><span>Next</span>Glossary</a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#1-build-a-project-with-a-real-patch-in-it">1. Build a project with a real patch in it</a></li><li><a href="#2-diff-the-fix-with-patch-diff">2. Diff the fix with /patch-diff</a></li><li><a href="#3-work-the-checklist-against-both-builds">3. Work the checklist against both builds</a></li><li><a href="#4-abstract-the-bug-and-write-a-grep-query">4. Abstract the bug and write a grep query</a></li><li><a href="#5-store-it-with-query-librarypy-add">5. Store it with query_library.py add</a></li><li><a href="#6-sweep-triage-and-record-each-run">6. Sweep, triage and record each run</a></li><li><a href="#7-keep-the-lesson-with-technique-cardpy-new">7. Keep the lesson with technique_card.py new</a></li><li><a href="#what-you-learned">What you learned</a></li><li><a href="#next">Next</a></li></ul></aside>
+</div>
+<footer class="site-footer">
+<p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>
+<p class="footer-links"><a href="https://github.com/Sean-McRae">GitHub</a><a href="mailto:contact@seanmcrae.com">Email</a><a href="/feed.xml">RSS</a><a href="/llms.txt">llms.txt</a><a href="/sitemap.md">Sitemap</a></p>
+</footer>
+<script src="/assets/js/theme.js"></script>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

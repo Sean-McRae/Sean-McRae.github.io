@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/" aria-current="page">Guides</a><a href="/skills/">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/" aria-current="page">Guides</a><a href="/skills/">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -135,13 +144,13 @@
 <p><a href="/skills/enumerate-first/"><code>enumerate-first</code></a> loads on its own: wide before deep, and re-enumerate after every new credential, role, host or version.</p>
 <h2 id="3-generate-theories">3. Generate theories</h2>
 <p><a href="/skills/attack-ideas/"><code>/attack-ideas</code></a> produces a large, specific, ranked catalog of ways one application could fail. It models the app first, then runs four generators (function by function, control failure modes, the worst day worked backward, and defense in depth), crosses them, and gates the result on quantity and novelty. You get a one-page worst-day summary on top.</p>
-<p><a href="/skills/theories/"><code>/theories</code></a> keeps the ledger in <code>.labyrinth/theories.json</code>. Each theory moves from IDEA through testing to CONFIRMED, REFUTED, BLOCKED or PARKED, with depth, budget and kill criteria so one idea can&#x27;t eat the week.</p>
+<p><a href="/skills/theories/"><code>/theories</code></a> keeps the ledger in <code>.labyrinth/theories.json</code>. Each theory moves from IDEA through testing to CONFIRMED PRIMITIVE, REFUTED, BLOCKED or PARKED, with depth, budget and kill criteria so one idea can&#x27;t eat the week.</p>
 <h2 id="4-test-one-theory-at-a-time">4. Test one theory at a time</h2>
-<p><a href="/skills/experiment/"><code>/experiment</code></a> designs and runs a single experiment: a verified oracle, a baseline, a negative control, one variable, a predicted observable, and what would refute it. The evidence logger records every command and its output while you work, so the proof already exists when you need it.</p>
+<p><a href="/skills/experiment/"><code>/experiment</code></a> designs and runs a single experiment: a verified oracle, a baseline, a negative control, one variable, a predicted observable, and what would refute it. The evidence logger records every command and its output while you work, so the proof already exists when you need it. The oracle check, the baseline, the negative control and the result each cite a ledger line; cite the line&#x27;s input hash, because the same output can come back from two different runs. A theory and its experiments say where they run with the same words: local, lab or live (a theory not placed yet is any).</p>
 <h2 id="5-make-sure-you-looked-everywhere">5. Make sure you looked everywhere</h2>
 <ul>
-<li><a href="/skills/coverage/"><code>/coverage</code></a> keeps the asset by surface by bug-class matrix. Its checks show cells nobody looked at.</li>
-<li><a href="/skills/verify-controls/"><code>/verify-controls</code></a> asks two questions of every control: is it enforced on every route, and what catches it when it fails?</li>
+<li><a href="/skills/coverage/"><code>/coverage</code></a> keeps the asset by surface by bug-class matrix. Its checks show cells nobody looked at, and <code>coverage.py quota</code> shows which surfaces still lack enough theories.</li>
+<li><a href="/skills/verify-controls/"><code>/verify-controls</code></a> asks two questions of every control: is it enforced on every route, and what catches it when it fails? Routes a control does not cover by design (sign-in for an owner check) are marked N/A with a reason.</li>
 <li><a href="/skills/source-review/"><code>/source-review</code></a> works white-box: source to sink to chain, auth first, then a variant sweep.</li>
 <li><a href="/skills/zero-click/"><code>/zero-click</code></a> maps where attacker bytes are parsed with no interaction and grades the interaction a bug really needs.</li>
 </ul>

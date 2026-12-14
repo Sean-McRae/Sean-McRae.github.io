@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/" aria-current="page">Guides</a><a href="/skills/">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/" aria-current="page">Guides</a><a href="/skills/">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/" aria-current="page">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -133,14 +142,16 @@
 <tr><td><code>is a DISCOVERED_CANDIDATE</code></td><td>Recon found it, but the policy doesn&#x27;t list it.</td><td>Collect ownership and coverage evidence, then mark it <code>DECLARED_IN_SCOPE</code> with that evidence as the source.</td></tr>
 <tr><td><code>is not in the contract&#x27;s scope, and this command probes or writes</code></td><td>An unknown host met a scanner or a write request.</td><td>Check it with <code>contract.py check &lt;host&gt;</code>. Unknown means out of scope.</td></tr>
 <tr><td><code>shares a domain with the program but is not declared in scope</code></td><td>A sibling of an in-scope host.</td><td>Treat it as out of scope until you verify it.</td></tr>
+<tr><td><code>is marked UNKNOWN (...) in the contract</code></td><td>The contract lists the host as <code>UNKNOWN</code>, so even a plain read is blocked.</td><td>Ask the program, then record its answer with <code>/setup</code> and the policy line as <code>--source</code>.</td></tr>
+<tr><td><code>contract.json can&#x27;t be read</code> or <code>is not a contract</code></td><td>The contract file is broken. Every request except to loopback is blocked.</td><td>Fix the JSON by hand, or run <code>contract.py init --force</code> and record the entries again.</td></tr>
 <tr><td><code>no engagement contract exists</code></td><td>You&#x27;re in a folder with no <code>.labyrinth/contract.json</code>.</td><td>Run <code>/setup</code>, or confirm the target is your own (the gate asks rather than blocks here).</td></tr>
 </tbody>
 </table></div>
 <p>Loopback addresses are always allowed, and so is any host you passed to <code>contract.py init --lab-host</code>. Plain reads of unrelated public pages (documentation, a CVE entry) are allowed; probes and writes need a host in scope.</p>
 <h2 id="no-engagement-contract-from-a-script">&quot;No engagement contract&quot; from a script</h2>
-<p>The report scripts and the clean-room replay refuse to run without a contract (exit code 4). Run <code>/setup</code> in the project folder. If you did, check you started Claude Code in that folder: the hooks and scripts use <code>CLAUDE_PROJECT_DIR</code>, or the current folder when it&#x27;s unset.</p>
+<p>The report scripts and the clean-room replay refuse to run without a contract (exit code 4). Run <code>/setup</code> in the project folder. If you did, check you started Claude Code in that folder: the hooks and scripts use <code>CLAUDE_PROJECT_DIR</code>; when it&#x27;s unset, the nearest folder at or above the current one that has a <code>.labyrinth/</code> folder (never the home folder or above), else the current folder.</p>
 <h2 id="the-contract-wont-validate">The contract won&#x27;t validate</h2>
-<p><code>contract.py validate</code> prints one line per problem. The usual ones: a scope entry with no <code>--source</code>, a state that isn&#x27;t one of the five, or a secret in an account entry. Accounts take a name and a role only; keep passwords and tokens in your credential store or the plugin&#x27;s sensitive settings.</p>
+<p><code>contract.py validate</code> prints one line per problem. The usual ones: a scope entry with no <code>--source</code>, a state that isn&#x27;t one of the five, a platform that isn&#x27;t one of the nine, or a secret in an account entry. Most of these are now refused when written (an empty <code>--source</code> or <code>--policy-url</code>, an unknown <code>--platform</code>, an <code>automated_scanning</code> value outside allowed, restricted and prohibited), so validate mostly catches hand edits. Accounts take a name and a role only; keep passwords and tokens in your credential store or the plugin&#x27;s sensitive settings.</p>
 <h2 id="the-browser-wont-start">The browser won&#x27;t start</h2>
 <div class="table-wrap"><table>
 <thead><tr><th>Symptom</th><th>Fix</th></tr></thead>
@@ -154,9 +165,11 @@
 </tbody>
 </table></div>
 <h2 id="the-rig-guard-blocked-a-command">The rig guard blocked a command</h2>
-<p>You ran something from a quarantine or downloads folder, or piped a download into a shell. Run it inside your lab container (<code>docker run</code>, <code>podman run</code>, <code>bwrap</code>, <code>firejail</code>, <code>nsjail</code> or a VM all pass), or set <code>rig.wrapper</code> in the contract to your sandbox command. See <a href="/skills/lab/"><code>/lab</code></a>.</p>
+<p>You ran something from a quarantine or downloads folder, from a tree unpacked from a downloaded image (<code>.labyrinth/firmware/&lt;image&gt;/extract/</code>, a folder under <code>.labyrinth/mobile/&lt;app&gt;/</code>), unpacked a quarantined image on the host (<code>binwalk -e</code>, <code>unblob</code>, <code>jadx</code>, <code>apktool d</code>), or piped a download into a shell. The message says the file &quot;is in a quarantine, downloads or unpacked-image folder, so it is treated as downloaded&quot;: the folder decides, not where the file really came from. Run it inside your lab container (<code>docker run</code>, <code>podman run</code>, <code>bwrap</code>, <code>firejail</code>, <code>nsjail</code> or a VM all pass), or set your sandbox command with <code>contract.py rig &quot;WRAPPER&quot;</code>. See <a href="/skills/lab/"><code>/lab</code></a>.</p>
+<h2 id="a-fuzz-build-fails-with-cannot-find-libclang-rt">A fuzz build fails with <code>cannot find ... libclang_rt</code></h2>
+<p><code>build.sh</code> (from <a href="/skills/fuzz/"><code>/fuzz</code></a>) stops at link time with <code>/usr/bin/ld: cannot find .../libclang_rt.fuzzer-x86_64.a</code> or <code>libclang_rt.asan-x86_64.a</code>. Clang is installed but its compiler-rt runtimes are not. Install them (Ubuntu: <code>libclang-rt-18-dev</code>, matching your clang version). Until then, gcc links ASan and UBSan, so build only the reproducer and replay saved crash inputs with it: <code>CC=gcc TARGETS=repro SRC=&#x27;...&#x27; sh .labyrinth/fuzz/&lt;name&gt;/build.sh</code>. That build cannot fuzz; it is enough for <a href="/skills/crash-triage/"><code>/crash-triage</code></a>.</p>
 <h2 id="the-query-leak-guard-asked-about-a-search">The query leak guard asked about a search</h2>
-<p>The query names an in-scope host or a term from an open finding&#x27;s <code>leak_terms</code>. Rephrase it as a generic question about the technology or bug class. Approve it only if you&#x27;re sure nothing unreported leaks.</p>
+<p>The query names an in-scope host or a term from an open finding&#x27;s <code>leak_terms</code>. Loopback, lab hosts and local file entries don&#x27;t count. Rephrase it as a generic question about the technology or bug class. Approve it only if you&#x27;re sure nothing unreported leaks.</p>
 <h2 id="hooks-dont-seem-to-run">Hooks don&#x27;t seem to run</h2>
 <ul>
 <li>Restart Claude Code after installing or updating a plugin.</li>
@@ -168,9 +181,9 @@
 <p>The context reload hook puts rule zero, the contract summary and your last handoff back after a compaction or restart, but it can only restore what was written down. Run <a href="/skills/handoff/"><code>/handoff</code></a> before breaks and when context is getting full, then <a href="/skills/next/"><code>/next</code></a> to pick up.</p>
 <h2 id="still-stuck">Still stuck</h2>
 <p>Email <a href="mailto:contact@seanmcrae.com">contact@seanmcrae.com</a>. If you found a way around the scope gate or a hook that leaks data, report it privately rather than in a public issue.</p>
-</div><nav class="pager" aria-label="More guides"><a class="prev" href="/guides/settings/"><span>Previous</span>Settings reference</a></nav>
+</div><nav class="pager" aria-label="More guides"><a class="prev" href="/guides/settings/"><span>Previous</span>Settings reference</a><a class="next" href="/guides/tutorial-web-bug/"><span>Next</span>Tutorial: from an empty folder to a report on a web bug</a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#the-scope-gate-blocked-a-command">The scope gate blocked a command</a></li><li><a href="#no-engagement-contract-from-a-script">&quot;No engagement contract&quot; from a script</a></li><li><a href="#the-contract-wont-validate">The contract won&#x27;t validate</a></li><li><a href="#the-browser-wont-start">The browser won&#x27;t start</a></li><li><a href="#the-rig-guard-blocked-a-command">The rig guard blocked a command</a></li><li><a href="#the-query-leak-guard-asked-about-a-search">The query leak guard asked about a search</a></li><li><a href="#hooks-dont-seem-to-run">Hooks don&#x27;t seem to run</a></li><li><a href="#claude-lost-track-after-a-long-session">Claude lost track after a long session</a></li><li><a href="#still-stuck">Still stuck</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#the-scope-gate-blocked-a-command">The scope gate blocked a command</a></li><li><a href="#no-engagement-contract-from-a-script">&quot;No engagement contract&quot; from a script</a></li><li><a href="#the-contract-wont-validate">The contract won&#x27;t validate</a></li><li><a href="#the-browser-wont-start">The browser won&#x27;t start</a></li><li><a href="#the-rig-guard-blocked-a-command">The rig guard blocked a command</a></li><li><a href="#a-fuzz-build-fails-with-cannot-find-libclang-rt">A fuzz build fails with cannot find ... libclang_rt</a></li><li><a href="#the-query-leak-guard-asked-about-a-search">The query leak guard asked about a search</a></li><li><a href="#hooks-dont-seem-to-run">Hooks don&#x27;t seem to run</a></li><li><a href="#claude-lost-track-after-a-long-session">Claude lost track after a long session</a></li><li><a href="#still-stuck">Still stuck</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

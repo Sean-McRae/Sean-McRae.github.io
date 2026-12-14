@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/" aria-current="page">Guides</a><a href="/skills/">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/" aria-current="page">Guides</a><a href="/skills/">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/" aria-current="page">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/" aria-current="page">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -167,7 +176,13 @@
 </tbody>
 </table></div>
 <h2 id="per-project-doctrine-settings">Per-project doctrine settings</h2>
-<p>The doctrine names three personal things: your research workspace folder, your browsing tool and your source-review agent. Set them as Core&#x27;s options above, or override them for one project in <code>.labyrinth/doctrine-settings.json</code>:</p>
+<p>The doctrine names three personal things: your research workspace folder, your browsing tool and your source-review agent. Set them as Core&#x27;s options above, or override them for one project in <code>.labyrinth/doctrine-settings.json</code>. Later sources win:</p>
+<ol>
+<li>The plugin&#x27;s <code>references/doctrine/settings.json</code> (the defaults shown below).</li>
+<li>Core&#x27;s plugin option of the same name, when it is not empty (Claude Code passes it as <code>CLAUDE_PLUGIN_OPTION_&lt;KEY&gt;</code>).</li>
+<li><code>.labyrinth/doctrine-settings.json</code> in the project.</li>
+</ol>
+<p><code>python3 path/to/labyrinth/plugins/labyrinth-core/scripts/contract.py settings</code> prints each value and where it came from. The project file:</p>
 <pre data-lang="json"><code class="language-json">{
   &quot;workspace_dir&quot;: &quot;../VR&quot;,
   &quot;browse_tool&quot;: &quot;Pyris Browse&quot;,
@@ -179,11 +194,25 @@
 <thead><tr><th>Path</th><th>Written by</th><th>What it holds</th></tr></thead>
 <tbody>
 <tr><td><code>contract.json</code></td><td><code>/setup</code></td><td>Program, scope entries with state and source, rules of engagement, test accounts by name, lab hosts, rig wrapper. Never secrets.</td></tr>
-<tr><td><code>ledger.jsonl</code></td><td>Evidence logger</td><td>One line per command or fetch: UTC time, tool, input, and the sha256 of its full output.</td></tr>
+<tr><td><code>ledger.jsonl</code></td><td>Evidence logger</td><td>One line per command or fetch: UTC time, tool, input, and the sha256 of its full output. Obvious secrets in the input (passwords, tokens, Authorization and Cookie headers, <code>-u user:pass</code>) are stored as <code>***</code> and the line gets <code>input_masked: true</code>; <code>input_sha256</code> is still the hash of the original input.</td></tr>
 <tr><td><code>blobs/&lt;sha256&gt;</code></td><td>Evidence logger</td><td>The verbatim output behind each ledger line.</td></tr>
 <tr><td><code>findings/&lt;id&gt;/</code></td><td>You, <code>/challenge</code>, <code>/report</code></td><td><code>finding.json</code>, notes, the challenge record, evidence and the report.</td></tr>
 <tr><td><code>theories.json</code></td><td><code>/theories</code></td><td>The theory ledger.</td></tr>
-<tr><td><code>handoff.md</code></td><td><code>/handoff</code></td><td>Where you are and the single next step, read back after a restart.</td></tr>
+<tr><td><code>experiments.json</code></td><td><code>/experiment</code></td><td>One record per experiment: oracle and its check, the one variable, predictions, baseline, negative control and the result, each with its evidence reference.</td></tr>
+<tr><td><code>inventory.json</code></td><td><code>/recon</code></td><td>The asset inventory: every host or app with its scope state, sources, ports, technologies, endpoints, parameters and functions.</td></tr>
+<tr><td><code>coverage.json</code></td><td><code>/coverage</code></td><td>The coverage matrix: its config and one cell per asset x surface x class, with status, weight, reason and evidence.</td></tr>
+<tr><td><code>controls.json</code></td><td><code>/verify-controls</code></td><td>The control matrix: each control, its layer and the layer behind it, one row per route and one per failure mode.</td></tr>
+<tr><td><code>programs.json</code></td><td>You, <code>/pick-program</code></td><td>The program list <code>/pick-program</code> ranks (the <code>programs_file</code> option moves it).</td></tr>
+<tr><td><code>program-ranking.md</code></td><td><code>/pick-program</code></td><td>The ranked table, the pick, the explore pick and the skipped programs.</td></tr>
+<tr><td><code>model/</code></td><td><code>/attack-ideas</code></td><td><code>&lt;app&gt;.md</code>, the written model, and <code>&lt;app&gt;-worst-day.md</code>, the worst-day summary.</td></tr>
+<tr><td><code>recon/</code></td><td><code>/recon</code></td><td><code>&lt;run-id&gt;.md</code>, the summary of each recon run.</td></tr>
+<tr><td><code>asm/</code></td><td><code>/recon</code></td><td>Copies of earlier program data from your workspace, with where and when each came from.</td></tr>
+<tr><td><code>source-review/</code></td><td><code>/source-review</code></td><td><code>&lt;component&gt;.md</code>, the review record of sinks, auth decisions and leads.</td></tr>
+<tr><td><code>queries/</code></td><td><code>/source-review</code>, <code>/variants</code></td><td>The pattern queries kept from variant sweeps.</td></tr>
+<tr><td><code>chains/</code></td><td><code>/chain-bugs</code></td><td><code>&lt;chain-id&gt;.md</code>, one record per chain.</td></tr>
+<tr><td><code>stuck/</code></td><td><code>/stuck</code></td><td><code>&lt;target&gt;-&lt;utc&gt;.md</code>, the stuck note and its outcome.</td></tr>
+<tr><td><code>zero-click/</code></td><td><code>/zero-click</code></td><td><code>&lt;target&gt;.md</code>, the pipeline map and the build and device matrix.</td></tr>
+<tr><td><code>handoff.md</code></td><td><code>/handoff</code></td><td>Where you are and the single next step, read back after a restart (up to 800 characters per section, 6000 in all). The PreCompact hook keeps one <code>&lt;!-- compaction at ... --&gt;</code> line at its end.</td></tr>
 <tr><td><code>quarantine/</code></td><td>You</td><td>Downloaded code waiting to run inside the lab container.</td></tr>
 </tbody>
 </table></div>
@@ -195,7 +224,7 @@
 <tr><td><code>LABYRINTH_LOG_ALWAYS=1</code></td><td>The evidence logger records even before a contract exists.</td></tr>
 <tr><td><code>LABYRINTH_CHROMIUM=/path/to/chrome</code></td><td>The report capture uses this Chrome or Chromium instead of Playwright&#x27;s download.</td></tr>
 <tr><td><code>CLAUDE_PLUGIN_DATA</code></td><td>Set by Claude Code. Where the report plugin installs Playwright and its browser.</td></tr>
-<tr><td><code>CLAUDE_PROJECT_DIR</code></td><td>Set by Claude Code. The project whose <code>.labyrinth/</code> folder the hooks and scripts use; the current folder when unset.</td></tr>
+<tr><td><code>CLAUDE_PROJECT_DIR</code></td><td>Set by Claude Code. The project whose <code>.labyrinth/</code> folder the hooks and scripts use. When unset: the nearest folder at or above the current one that has a <code>.labyrinth/</code> folder (never the home folder or above), else the current folder.</td></tr>
 </tbody>
 </table></div>
 </div><nav class="pager" aria-label="More guides"><a class="prev" href="/guides/autopilot/"><span>Previous</span>Running autopilot safely</a><a class="next" href="/guides/troubleshooting/"><span>Next</span>Troubleshooting</a></nav>

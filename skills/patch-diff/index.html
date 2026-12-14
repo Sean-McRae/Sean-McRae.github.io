@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,21 +135,176 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-research/">Research</a></p>
 <h1><code>/patch-diff</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">Diffs a fix (source or binary) and runs the incomplete-fix procedure for bypass candidates and unpatched siblings.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when a security release, fix commit or advisory lands for a target or one of its dependencies, when a CVE names a component you hunt, or when an area was &quot;just patched&quot;. Diffs the fix at source or binary level, states exactly what behavior it changed, runs the incomplete-fix checklist (equivalent forms, siblings, copies, callers, new state bugs, fail-open), and turns the fixed pattern into a variant query.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/patch-diff &lt;repo old-ref new-ref | old-dir new-dir | advisory&gt;</code></pre>
-<p>Typed in full it is <code>/labyrinth-research:patch-diff</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/patch-diff &lt;repo old-ref new-ref | old-dir new-dir | advisory&gt;</code></pre><p>Typed in full it is <code>/labyrinth-research:patch-diff</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-research@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-research/">Research</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-research@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-research/">Research</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/patch-diff</code> reads a security fix the way an attacker does: as a map of where the bug was and a hint of where the next one is. You give it two git refs, two source trees or an advisory. It runs <code>patch_diff.py</code>, which lists the changed files and hunks, names the function each hunk sits in, flags security signals in the changed lines, and finds callers the patch did not update, same-name copies elsewhere, similar sibling functions and risky calls near the fix. It writes an incomplete-fix checklist per changed function. Claude then states in one sentence what behavior the patch changed, tests each checklist item on the patched build in the lab, and turns the fixed pattern into a variant query. Incomplete and wrong-direction fixes are some of the best-paying findings there are, and a fresh patch tells you exactly where the maintainers were wrong once already.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Reach for it when a security release, fix commit or advisory lands for a target or one of its dependencies, when a CVE names a component you hunt, or when someone says an area was &quot;just patched&quot;. It is the first move on any fix; <code>/variants</code> usually follows it.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>A fix commit or security release just shipped for something you hunt</td><td><strong>/patch-diff</strong> <code>&lt;repo old-ref new-ref&gt;</code></td></tr>
+<tr><td>You have vulnerable and patched binaries but no source</td><td><a href="/skills/reverse/">/reverse</a> on both, then <strong>/patch-diff</strong> at binary level</td></tr>
+<tr><td>You already know the fixed pattern and want every other place it lives</td><td><a href="/skills/variants/">/variants</a></td></tr>
+<tr><td>The advisory names a component you do not understand yet</td><td><a href="/skills/study/">/study</a> first</td></tr>
+<tr><td>You have a crash, not a patch</td><td><a href="/skills/crash-triage/">/crash-triage</a></td></tr>
+<tr><td>You want to claim the pre-patch bug is exploitable from the diff alone</td><td>Don&#x27;t. Reproduce it on a build you own, then <a href="/skills/exploitability/">/exploitability</a></td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>Python 3 (standard library only).</li>
+<li>Git, if you diff refs. The script runs git itself with external diff drivers, textconv filters and fsmonitor turned off.</li>
+<li>The code, in <code>.labyrinth/quarantine/&lt;name&gt;/</code>: a clone with both refs, or two unpacked trees. Downloaded source is untrusted; reading and diffing are fine anywhere, building and running happen only in the lab rig (see <a href="/skills/lab/">/lab</a>).</li>
+<li>A lab build of the patched version, to test the checklist items. Without one you only have leads.</li>
+<li>For a binary diff: both binaries, a decompiler and <a href="/skills/reverse/">/reverse</a> notes.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Runs the diff.</strong> <code>patch_diff.py git</code> or <code>dirs</code> compares the two sides with Python&#x27;s own differ. It never runs <code>git diff</code>, hooks or the repository&#x27;s scripts, so a hostile repository&#x27;s config cannot run code.</li>
+<li><strong>Maps hunks to functions</strong> and marks each function added, removed or modified.</li>
+<li><strong>Reads the changed lines for signals:</strong> bounds check, NULL check, error return, size math, type width, lock, refcount, lifetime, validation, state reset, path handling, authorization. Size names count with a prefix or suffix (<code>rlen</code>, <code>buf_len</code>, <code>bufLen</code>), and a pointer re-derived from its buffer in a function that calls <code>realloc</code> counts as lifetime. Added <code>if</code> lines are listed under &quot;Checks added&quot;. Signals only point; Claude reads the hunks itself.</li>
+<li><strong>Looks outward from the fix:</strong> callers in files the patch touched and in files it did not (prototypes and other declarations are skipped), the same function name defined elsewhere (vendored or forked copies), similar sibling names, risky calls in the hunks and their other call sites in untouched files.</li>
+<li><strong>Writes the checklist</strong> to <code>.labyrinth/patch-diff/&lt;id&gt;/checklist.md</code> and the structured result to <code>diff.json</code>.</li>
+<li><strong>States the exact behavior</strong> the patch targets in one sentence: the check added, the bound tightened, the lifetime corrected, the state cleared.</li>
+<li><strong>Works the incomplete-fix procedure</strong> on the patched build in the rig: equivalent forms of the fixed input, both bounds, siblings, copies, callers not updated, new state bugs the patch added, and what the new code does on error (fail-open).</li>
+<li><strong>Hands the fixed pattern to <a href="/skills/variants/">/variants</a></strong> as a query, seeded with the untouched risky call sites.</li>
+<li><strong>Reconstructs the pre-patch defect</strong> only conceptually. It goes to <a href="/skills/exploitability/">/exploitability</a> only if you reproduce it on a build you own. It never claims impact from the diff.</li>
+</ol>
+<p>Gates: everything the diff shows is a LEAD until tested on the patched build. Patch analyses are sensitive, so an unpatched sibling never goes into a public query or search.</p>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/patch-diff &lt;repo&gt; &lt;old-ref&gt; &lt;new-ref&gt;
+/patch-diff &lt;old-dir&gt; &lt;new-dir&gt;
+/patch-diff &lt;advisory, CVE or changelog entry&gt;</code></pre>
+<p>The script the skill runs:</p>
+<pre data-lang="bash"><code class="language-bash">python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/patch_diff.py&quot; git REPO OLD_REF NEW_REF [--id ID] [--json] [--max-sites N] [--no-write]
+python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/patch_diff.py&quot; dirs OLD_DIR NEW_DIR [--id ID] [--json] [--max-sites N] [--no-write]</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Flag</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>--id ID</code></td><td>Folder name under <code>.labyrinth/patch-diff/</code>. It is lowercased, every run of other characters than letters and digits becomes one dash, and it is cut at 64 characters (<code>fuzz-lab-1.1</code> is stored as <code>fuzz-lab-1-1</code>, and stderr says <code>note: id &#x27;fuzz-lab-1.1&#x27; is stored as fuzz-lab-1-1</code>). Write ids with dashes to keep them as typed. Default: built from the refs or folders</td></tr>
+<tr><td><code>--json</code></td><td>Print the JSON result instead of the markdown checklist</td></tr>
+<tr><td><code>--max-sites N</code></td><td>Cap on listed callers and sites per function (default 25)</td></tr>
+<tr><td><code>--no-write</code></td><td>Print only; write nothing under <code>.labyrinth/</code></td></tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Exit</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Diff done (and written, unless <code>--no-write</code>)</td></tr>
+<tr><td>1</td><td>The two sides are identical: <code>the two sides are identical: nothing changed</code></td></tr>
+<tr><td>2</td><td>Bad input, for example <code>error: &#x27;v9&#x27; is not a commit in ...</code> or <code>error: no such folder: ...</code></td></tr>
+</tbody>
+</table></div>
+<h2 id="example">Example</h2>
+<p>The fuzz lab (<code>labs/fuzz-lab/rec.c</code>) has two planted bugs and a <code>-DFIXED</code> build that patches both. To get a real fix commit, the example builds a two-commit git repository in <code>.labyrinth/quarantine/fuzz-lab/</code>: tag <code>v1.0</code> is <code>rec.c</code> with the <code>#ifdef FIXED</code> branches resolved to the vulnerable side, tag <code>v1.1</code> with them resolved to the fixed side (the lab&#x27;s <code>BUG</code> comments removed, so the diff reads like a real fix). Then:</p>
+<pre data-lang="text"><code class="language-text">/patch-diff .labyrinth/quarantine/fuzz-lab v1.0 v1.1</code></pre>
+<p>Claude runs the script:</p>
+<pre data-lang="text"><code class="language-text">$ python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/patch_diff.py&quot; git .labyrinth/quarantine/fuzz-lab v1.0 v1.1 --id fuzz-lab-1-1
+# Patch diff
+
+- Diff: v1.0..v1.1 in .labyrinth/quarantine/fuzz-lab
+- Generated: 2026-12-14T11:15:22Z
+- Files changed: 1; functions changed: 2
+...
+## rec_append (rec.c), modified
+
+Hunks: -49,6 +49,7
+Signals: lifetime
+
+```diff
++    c-&gt;tag = c-&gt;name;
+```
+...
+## rec_parse (rec.c), modified
+
+Hunks: -81,7 +82,7
+Signals: bounds-check, size-math
+Checks added:
+    if (count &gt; rlen - 2) { rc = -1; break; }
+
+```diff
+-            if (count &gt; rlen) { rc = -1; break; }
++            if (count &gt; rlen - 2) { rc = -1; break; }
+```
+
+Incomplete-fix checklist:
+- [ ] State the exact behavior the patch targets in rec_parse: ...
+- [ ] Sibling code paths: does each have the same check? none found by name; look for handlers of the same message, format or field by hand.
+- [ ] Other callers not updated by the patch: does each still pass unchecked data, or rely on the old behavior? none found by name.
+...
+Wrote .labyrinth/patch-diff/fuzz-lab-1-1/diff.json and checklist.md</code></pre>
+<p>The bound on <code>rlen</code> reads as a bounds check and size math, and re-pointing <code>c-&gt;tag</code> after the <code>realloc</code> in <code>rec_append</code> reads as lifetime. The prototype in <code>rec.h</code> is not listed as a caller. Signals only point, so Claude still reads every hunk itself. <em>Abridged illustration of Claude&#x27;s reply:</em></p>
+<blockquote>
+<p><strong>Behavior changed.</strong> <code>rec_parse</code>: the <code>C</code> record&#x27;s 16-bit count is now bounded by the bytes left after the 2-byte count field (<code>rlen - 2</code>), not by the whole record. <code>rec_append</code>: <code>ctx-&gt;tag</code> is re-pointed at the name after <code>realloc</code> moves it.</p>
+<p><strong>Equivalent forms to test on v1.1:</strong> count equal to <code>rlen</code> with the record last in the input; count <code>rlen - 1</code>; <code>rlen</code> of 0 and 1 (already rejected by <code>rlen &lt; 2</code>); several <code>A</code> records in a row.</p>
+<p><strong>Callers:</strong> none besides the fixed code. <strong>Copies:</strong> none in this tree.</p>
+<p><strong>Next:</strong> the fixed bound becomes a grep query for <a href="/skills/variants/">/variants</a>.</p>
+</blockquote>
+<p>Testing the first equivalent form on both builds of the lab, with a small ASan driver around <code>rec_parse</code> (the input is <code>LREC</code>, version 2, then a <code>C</code> record of length 2 whose count is 2):</p>
+<pre data-lang="text"><code class="language-text">$ ./build/replay work/count-eq-rlen.rec
+==6057==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x50200000001a ...
+READ of size 1 at 0x50200000001a thread T0
+    #0 0x55fb54ff461b in rec_checksum labs/fuzz-lab/rec.c:32
+    #1 0x55fb54ff4eca in rec_parse labs/fuzz-lab/rec.c:100
+...
+$ ./build/replay-fixed work/count-eq-rlen.rec
+rec_parse returned -1</code></pre>
+<p>The patched build rejects it. To see the copies check fire, the same diff was run in <code>dirs</code> mode with an unpatched <code>vendor/rec.c</code> left in both trees:</p>
+<pre data-lang="text"><code class="language-text">- [ ] Same function defined elsewhere (vendored, forked or per-platform copies). Was each patched? vendor/rec.c:63
+- [ ] Other callers not updated by the patch: does each still pass unchecked data, or rely on the old behavior? none found by name.</code></pre>
+<p>That vendored copy is the incomplete fix: a LEAD until it is replayed in the lab.</p>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>.labyrinth/patch-diff/&lt;id&gt;/diff.json</code></td><td>Source (mode, refs and commit SHAs, or folders), changed files, and per changed function: hunks, added and removed lines, signals, checks added, callers in and outside the patch, same-name copies, siblings, risky calls and their untouched call sites, and the checklist items</td></tr>
+<tr><td><code>.labyrinth/patch-diff/&lt;id&gt;/checklist.md</code></td><td>The same as readable markdown, one section per changed function, with tick boxes. Add your test results under each item</td></tr>
+<tr><td>A finding folder per confirmed gap</td><td>Verdict LEAD until proven on the patched build</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Does it run anything from the repository?</strong>
+No. It reads blobs through git with external diff drivers, textconv and fsmonitor disabled, and diffs them in Python. Building or running the repository&#x27;s code is your step, and it happens only in the lab rig.</p>
+<p><strong>It says &quot;Signals: none&quot; on a real security fix. Is the patch harmless?</strong>
+No. Signals are patterns over the changed lines and they miss things, for example a check written as a call to a helper with an unrelated name. The checklist still prints for every changed function. Read the hunks.</p>
+<p><strong>Does a prototype in a header count as a caller not updated?</strong>
+No. A line where only type words come before the name (<code>int rec_parse(const uint8_t *buf, size_t len);</code>) is a declaration and is skipped. Real calls, including ones in a vendored copy, are still listed.</p>
+<p><strong>I passed <code>--id libfoo-2.4.1</code> and the folder is <code>libfoo-2-4-1</code>. Why?</strong>
+The id is lowercased and every dot or other punctuation becomes a dash. stderr says so (<code>note: id &#x27;libfoo-2.4.1&#x27; is stored as libfoo-2-4-1</code>), and the last line (<code>Wrote ...</code>) shows the real folder. Use dashes in ids to avoid the surprise.</p>
+<p><strong>Exit 1 with &quot;the two sides are identical&quot;.</strong>
+You passed the same ref twice, or two identical trees. Check the tag names or that the trees are the two versions you meant.</p>
+<p><strong>Can it diff binaries?</strong>
+The script is source only. For binaries, diff inside the rig with your decompiler&#x27;s version tracking or a BinDiff or Diaphora style plugin, map each security-shaped change back to behavior with <a href="/skills/reverse/">/reverse</a>, then run the same checklist steps by hand.</p>
+<p><strong>How is it different from /variants?</strong>
+<code>/patch-diff</code> starts from a fix and asks what it missed. <a href="/skills/variants/">/variants</a> starts from a known pattern and sweeps for it. A patch diff usually ends by handing its fixed pattern to <code>/variants</code>.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li><code>.labyrinth/patch-diff/&lt;id&gt;/</code> holds <code>diff.json</code> and <code>checklist.md</code>, and <code>diff.json</code> records both commit SHAs.</li>
+<li>Every changed function in the fix has its own section in <code>checklist.md</code>.</li>
+<li>You have one sentence stating exactly what behavior the patch changed.</li>
+<li>Each checklist item has a test result written under it, run on the patched build.</li>
+<li>Any gap you report is a LEAD that reproduces on the patched build, not a line from the diff.</li>
+<li>A query for the fixed pattern exists in the library (<code>query_library.py list</code>).</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/study/">/study</a> → <strong>/patch-diff</strong> → <a href="/skills/variants/">/variants</a> → <a href="/skills/exploitability/">/exploitability</a> → <a href="/skills/challenge/">/challenge</a> → <a href="/skills/report/">/report</a></p>
+<p>Diff the security releases of your targets and their key dependencies as they ship: the unpatched sibling is only yours until everyone else diffs the same commit. An incomplete fix of a known bug follows the program&#x27;s duplicate rules, so run <a href="/skills/dupe-check/">/dupe-check</a> before you write it up.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/skills/variants/">/variants</a>, <a href="/skills/reverse/">/reverse</a>, <a href="/skills/fuzz/">/fuzz</a> (directed mode at the patched function)</li>
+<li><a href="/skills/exploitability/">/exploitability</a>, <a href="/skills/dupe-check/">/dupe-check</a></li>
+<li><a href="/guides/research/">Research workflows</a></li>
+<li><a href="/doctrine/#section-13">§13 Program analysis</a>, <a href="/doctrine/#section-8">§8 Technique library</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-1">§1 Impact discipline</a>: Prior art and intelligence</li><li><a href="/doctrine/#section-8">§8 Technique library</a></li><li><a href="/doctrine/#section-9">§9 Zero-click</a>: Discovery methods, Safari/WebKit hunt recipes</li><li><a href="/doctrine/#section-13">§13 Program analysis</a>: Patch-diffing</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-research/skills/patch-diff/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="patch-diff-a-fix-discloses-where-the-bug-was">/patch-diff: a fix discloses where the bug was</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-research/skills/patch-diff/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="patch-diff-a-fix-discloses-where-the-bug-was">/patch-diff: a fix discloses where the bug was</h2>
 <p>Opposes: reading a patch as proof the bug is gone. Incomplete and wrong-direction fixes are among the highest-yield findings there are, and a just-patched area means the maintainers&#x27; model of that code was wrong once already.</p>
 <h3 id="rules">Rules</h3>
 <ul>
@@ -160,8 +324,8 @@
 <ol>
 <li><strong>Run the diff:</strong>
 <pre><code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/patch_diff.py&quot; git .labyrinth/quarantine/libfoo v2.4.0 v2.4.1 --id libfoo-cve-2026-1234
-python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/patch_diff.py&quot; dirs old/ new/ --id libfoo-2.4.1</code></pre>
-You get changed files, hunks, the function each hunk sits in, security signals in the changed lines (bounds check, NULL check, error return, size math, type width, lock, refcount, lifetime, validation, state reset, path handling, authorization), callers updated and not updated, same-name copies elsewhere, similar sibling functions, and risky calls near the fix with their other call sites.</li>
+python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/patch_diff.py&quot; dirs old/ new/ --id libfoo-2-4-1</code></pre>
+You get changed files, hunks, the function each hunk sits in, security signals in the changed lines (bounds check, NULL check, error return, size math, type width, lock, refcount, lifetime, validation, state reset, path handling, authorization), callers updated and not updated (prototypes and other declarations are not callers), same-name copies elsewhere, similar sibling functions, and risky calls near the fix with their other call sites. Lifetime also fires when the fix re-derives a pointer from its buffer (<code>c-&gt;tag = c-&gt;name;</code>, <code>p = buf-&gt;data + off;</code>) in a function that calls <code>realloc</code>. The id becomes the folder name: lowercase letters, digits and dashes, anything else turned into a dash (<code>libfoo-2.4.1</code> would be stored as <code>libfoo-2-4-1</code>, with a note on stderr), so write ids with dashes.</li>
 <li><strong>State the exact behavior the patch targets</strong> in one sentence: the check added, the bound tightened, the type or lifetime corrected, the state cleared. Read the hunks yourself; the signals only point.</li>
 <li><strong>Run the incomplete-fix procedure</strong> (§8 §5 step 4) from <code>checklist.md</code>, testing each item on the patched build in the rig:
 <ul>
@@ -198,10 +362,10 @@ You get changed files, hunks, the function each hunk sits in, security signals i
 <li><code>/exploitability</code> for a reproduced pre-patch or bypass defect.</li>
 <li><code>/dupe-check</code> (an incomplete fix of a known bug follows the program&#x27;s duplicate rules), then <code>/challenge</code> and <code>/report</code>.</li>
 </ul>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/variants/"><span>Previous</span><code>/variants</code></a><a class="next" href="/skills/fuzz/"><span>Next</span><code>/fuzz</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>
