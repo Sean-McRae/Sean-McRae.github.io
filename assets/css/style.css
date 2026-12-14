@@ -410,7 +410,7 @@ a.pending { color: var(--text-dim); text-decoration-style: dotted; }
   .about .links { justify-content: center; }
   .doctrine-index ol { columns: 1; }
   .pager a { max-width: 100%; }
-  .quickstart { grid-template-columns: 1fr; }
+  .quickstart { grid-template-columns: minmax(0, 1fr); }
   .skills-table td:first-child { white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) {
