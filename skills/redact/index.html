@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a><a href="/writing/">Writing</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li><li><a href="/writing/">Writing</a></li></ul>
+<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -143,16 +143,16 @@
 <p>Opposes: a HAR with a live session cookie in the attachments, and a &quot;redacted&quot; value nobody can match.</p>
 <h3 id="steps">Steps</h3>
 <ol>
-<li><code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/redact.py&quot; &lt;finding&gt;/evidence --plan &lt;finding&gt;/replay.json</code>
+<li><code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/redact.py&quot; &lt;ev&gt; --plan &lt;plan&gt;</code> (<code>&lt;plan&gt;</code> is the plan the capture ran, default <code>&lt;finding&gt;/replay.json</code>; <code>&lt;ev&gt;</code> its evidence folder, default <code>&lt;finding&gt;/evidence</code>)
 <ul>
 <li>Masks plan secrets, credentials, cookies, keys, tokens, JWTs, sensitive URL and form parameters, secret-named JSON fields, emails, and (strict, the default) every token-shaped string, in every text file, HAR and trace zip entry. Pictures are not rewritten; they were masked at capture.</li>
 <li>Each value becomes <code>abcd…[sha256:&lt;12 hex&gt;]</code> so the vendor can match it.</li>
 <li>Originals go to <code>.labyrinth/blobs/&lt;sha256&gt;</code>, outside the evidence folder, with a ledger line. Never attach blobs.</li>
-<li>Writes <code>redactions.md</code> and <code>redactions.json</code> and rewrites <code>hashes.txt</code>.</li>
+<li>Writes <code>redactions.md</code> and <code>redactions.json</code> and rewrites <code>hashes.txt</code>, every time. After a re-capture into the same folder the old log is replaced, not extended.</li>
 </ul></li>
-<li>Prove it: <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/verify-shots.py&quot; &lt;finding&gt;/evidence --plan &lt;finding&gt;/replay.json --all-files</code>.</li>
-<li>Running it again changes nothing. <code>--check</code> reports without writing (exit 1 if anything would change). Use <code>--mode standard</code> only when strict masks something the reader needs and you have checked it is not a secret; say so in the report.</li>
-<li>Data from another person (a real user&#x27;s record, another tenant) shows only its shape. If you reached real user data, say so in Exposure detail and stop on that path.</li>
+<li>Prove it: <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/verify-shots.py&quot; &lt;ev&gt; --plan &lt;plan&gt; --all-files</code>.</li>
+<li>Running it again on the same capture changes nothing. <code>--check</code> reports without writing (exit 1 if anything would change). Use <code>--mode standard</code> only when strict masks something the reader needs and you have checked it is not a secret; say so in the report.</li>
+<li>Data of your own test accounts (listed in the contract&#x27;s <code>accounts</code>) is how a cross-account bug is proven, and may show in the evidence. Data from anyone else (a real user&#x27;s record, another tenant) shows only its shape. If you reached real user data, say so in Exposure detail and stop on that path.</li>
 </ol>
 <p>Rules in full: <code>${CLAUDE_PLUGIN_ROOT}/references/redaction-rules.md</code>.</p>
 <h3 id="doctrine-enforced">Doctrine enforced</h3>

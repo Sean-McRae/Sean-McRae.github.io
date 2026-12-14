@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a><a href="/writing/">Writing</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li><li><a href="/writing/">Writing</a></li></ul>
+<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -143,25 +143,28 @@
 <div class="skill-body"><h2 id="screenshots-capture-the-proof-never-describe-it">/screenshots: capture the proof, never describe it</h2>
 <p>Opposes: screenshots taken by hand, cropped or edited, with a secret in the corner and no way to tell which run they came from.</p>
 <h3 id="before-the-first-capture">Before the first capture</h3>
-<p>capture.mjs needs Playwright and Chromium. If <code>node &quot;${CLAUDE_PLUGIN_ROOT}/scripts/capture.mjs&quot; --help</code> works but a capture exits 3 with &quot;Missing dependency&quot;, ask the user before installing anything:</p>
+<p>capture.mjs needs Playwright for request and browser steps, and Chromium for browser steps and pictures; a shell-only plan needs neither. If a capture exits 6 with &quot;Missing npm package&quot;, ask the user before installing anything:</p>
 <blockquote>
 <p>The report plugin needs Playwright and Chromium (about 150 MB), installed once into the plugin&#x27;s data folder (<code>${CLAUDE_PLUGIN_DATA}</code>), not into your project. Install now?</p>
 </blockquote>
-<p>Only on a yes: <code>bash &quot;${CLAUDE_PLUGIN_ROOT}/scripts/setup.sh&quot;</code>. If the browser download is blocked, say so: HTTP and shell steps still capture as text evidence, and browser steps need a machine that can install Chromium.</p>
+<p>Only on a yes: <code>bash &quot;${CLAUDE_PLUGIN_ROOT}/scripts/setup.sh&quot;</code>. If the browser download is blocked, say so: HTTP and shell steps still capture as text evidence (no frame pictures), and browser steps need a machine that can install Chromium.</p>
 <h3 id="steps">Steps</h3>
 <ol>
 <li>Check the plan against <code>${CLAUDE_PLUGIN_ROOT}/references/replay-plan.md</code>: baseline and control steps present, <code>prove</code> selector on browser steps, every secret in <code>redact.secrets</code>, the fields that show one in <code>redact.selectors</code>.</li>
-<li>Capture: <code>node &quot;${CLAUDE_PLUGIN_ROOT}/scripts/capture.mjs&quot; &lt;finding&gt;/replay.json --out &lt;finding&gt;/evidence --project &quot;$CLAUDE_PROJECT_DIR&quot;</code>.
+<li>Capture: <code>node &quot;${CLAUDE_PLUGIN_ROOT}/scripts/capture.mjs&quot; &lt;plan&gt; --out &lt;ev&gt; --project &quot;$CLAUDE_PROJECT_DIR&quot;</code> (<code>&lt;plan&gt;</code> defaults to <code>&lt;finding&gt;/replay.json</code>, <code>&lt;ev&gt;</code> to <code>&lt;finding&gt;/evidence</code>; for replay-api.json use evidence-api). Pass the plan&#x27;s variables in the environment, e.g. <code>TARGET=... node ...</code>.
 <ul>
+<li>Evidence already there: a new capture replaces the old one (it deletes the step files, HARs, traces, steps.json, hashes and redaction log first). Exit 2 means <code>&lt;ev&gt;</code> holds a file a capture does not write: move it out rather than deleting someone&#x27;s notes.</li>
 <li>Exit 5: a host is out of scope. Nothing was sent. Stop.</li>
 <li>Exit 4: no contract. Send the user to /setup.</li>
+<li>Exit 6: an npm package is missing; see above.</li>
 <li>Exit 1: a step did not meet its expectation, or a shot would have shown a secret (no picture is written then). Read <code>steps.json</code>, fix the plan or the masks, run again. Never keep a run with a failed exploit step as proof.</li>
 </ul></li>
-<li>Check the pixels: <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/verify-shots.py&quot; &lt;finding&gt;/evidence --plan &lt;finding&gt;/replay.json</code> (add <code>--ocr</code> if tesseract is installed). Every mask must be solid, every banner present, every proving element outlined.</li>
-<li>Run redact.py on the folder (the redact skill) before anyone else sees it: HAR and trace files hold raw traffic.</li>
+<li>Redact, before anything else reads the folder: <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/redact.py&quot; &lt;ev&gt; --plan &lt;plan&gt;</code> (the redact skill). The step <code>.txt</code> files, HAR and trace still hold cookies, auth headers and tokens in clear until it runs; it masks them, keeps the originals in <code>.labyrinth/blobs/</code>, logs every mask in <code>redactions.md</code> and rewrites <code>hashes.txt</code>.</li>
+<li>Then check: <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/verify-shots.py&quot; &lt;ev&gt; --plan &lt;plan&gt; --all-files</code> (add <code>--ocr</code> if tesseract is installed). Every mask must be solid, every banner present, every proving element outlined, and no file may hold a listed secret. Its last line says what was checked; a text-only run has no pixels to check, and it says so. This is the same order /report uses: capture, redact, verify.</li>
+<li>Files the plan&#x27;s shell steps write go under <code>cleanup_paths</code>; capture deletes them at the end. Anything else the run leaves (a server you started, an account you created) is in <code>cleanup</code>: undo it.</li>
 </ol>
 <h3 id="what-one-run-writes">What one run writes</h3>
-<p>Per step: <code>step-NN-full.png</code> (whole page, banner with URL, UTC time and step number, masks painted, proving element outlined in red), <code>step-NN-element.png</code>, <code>step-NN-http.txt</code> or <code>step-NN-terminal.txt</code> with a terminal frame PNG. The frame is drawn from text already run through the redaction scrubber, so cookies, auth headers and tokens show as masks in the picture, and <code>verify-shots.py --ocr</code> reads every frame back and fails on any credential header that shows a value. Per run: <code>run*.har</code>, <code>trace*.zip</code>, <code>run.webm</code> (only when the plan names no secrets), <code>steps.json</code> (expected versus observed, mask positions, tool versions), <code>hashes.txt</code>, and a ledger line per artifact in <code>.labyrinth/ledger.jsonl</code>.</p>
+<p>Per step: <code>step-NN-full.png</code> (whole page, banner with URL, UTC time and step number, masks painted, proving element outlined in red), <code>step-NN-element.png</code>, <code>step-NN-http.txt</code> or <code>step-NN-terminal.txt</code> with a terminal frame PNG. What is masked when: plan secrets (<code>redact.secrets</code>) are masked everywhere at capture time. Cookies, auth headers and tokens are masked at capture time only in the pictures: each terminal frame is drawn from text already run through the redaction scrubber, and <code>verify-shots.py --ocr</code> reads every frame back and fails on any credential header that shows a value. The <code>.txt</code>, HAR and trace files keep those values until redact.py runs (step 3), which is why it runs before anyone sees the folder. Per run: <code>run*.har</code>, <code>trace*.zip</code>, <code>run.webm</code> (only when the plan names no secrets), <code>steps.json</code> (expected versus observed, mask positions, the tools this run used with their versions, the plain variables it ran with), <code>hashes.txt</code>, and a ledger line per artifact in <code>.labyrinth/ledger.jsonl</code>. Its last line counts the files: <code>N files written (N-1 hashed in hashes.txt, plus hashes.txt)</code>.</p>
 <h3 id="output">Output</h3>
 <p>The pass/fail line per step, the evidence folder path, and verify-shots&#x27; result. Quote nothing that is not in <code>evidence/</code>.</p>
 <h3 id="doctrine-enforced">Doctrine enforced</h3>

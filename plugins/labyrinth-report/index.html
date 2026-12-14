@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/">Skills</a><a href="/plugins/" aria-current="page">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a><a href="/writing/">Writing</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/">Skills</a><a href="/plugins/" aria-current="page">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li><li><a href="/writing/">Writing</a></li></ul>
+<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -159,11 +159,12 @@
   -&gt; capture.mjs        evidence/: shots, http/terminal text, HAR, trace, steps.json, hashes.txt
   -&gt; redact.py          scrub text, HAR and trace in place; originals to .labyrinth/blobs/
   -&gt; verify-shots.py    masks, banners and outlines checked from the pixels; no secret in any file
-  -&gt; build-report.py --poc-only   poc.sh with SETUP, RUN, RESULT, CLEANUP
-  -&gt; replay.py          poc.sh 3 times in fresh temp folders: 3/3 against the target
-  -&gt; build-report.py    report.md (15 sections), submission.md, replay.shared.json
-  -&gt; check-report.py    READY or NOT READY, written to qa.md
-  -&gt; triager agent      BLOCK, PASS-with-gaps or PASS
+  -&gt; build-report.py --poc-only   poc.sh (SETUP, RUN, RESULT, CLEANUP) and bundle.json; prints the replay commands
+  -&gt; replay.py          poc.sh 3 times in fresh temp folders: 3/3 against the target (--fixed: 0/3, exit 1)
+  -&gt; build-report.py    report.md (15 sections), submission.md, replay.shared.json, &lt;evidence&gt;.zip, bundle.json
+  -&gt; check-report.py    every box checked? NOT READY (exit 1) or OPEN (exit 3), written to qa.md
+  -&gt; triager agent      BLOCK, PASS-with-gaps or PASS, pasted under ## Triager in qa.md
+  -&gt; check-report.py    READY (exit 0) only with a triager PASS of the current report.md
   -&gt; render-pdf.mjs     report.pdf
   -&gt; /submit            you send it; status tracked in submission-status.json
   -&gt; retest.py          later: fixed or not fixed against the fixed build</code></pre>
@@ -177,9 +178,9 @@
 <tr><td><code>verify-shots.py</code></td><td>Checks every shot&#x27;s masks, banner and outline from the pixels, and every file for listed secrets</td></tr>
 <tr><td><code>redact.py</code></td><td>Scrubs secrets from text, HAR and trace files; writes redactions.md; keeps originals outside the bundle</td></tr>
 <tr><td><code>build-report.py</code></td><td>Builds report.md, poc.sh and submission.md (hackerone, bugcrowd, vendor, cna, internal) from captured evidence; refuses below IMPACT PROVEN</td></tr>
-<tr><td><code>replay.py</code></td><td>Clean-room replay of the PoC; writes replay-result.json</td></tr>
-<tr><td><code>retest.py</code></td><td>Replays the PoC against a fixed build; writes fixed, not fixed or inconclusive</td></tr>
-<tr><td><code>check-report.py</code></td><td>The final checklist; exit 0 only when every box is checked</td></tr>
+<tr><td><code>replay.py</code></td><td>Clean-room replay of the PoC; writes replay-result.json (<code>--fixed</code>: replay-result-fixed.json, exit 1 when the fix held)</td></tr>
+<tr><td><code>retest.py</code></td><td>Replays the PoC (and any <code>--variant</code> plan) against a fixed build: 0 fixed, 1 not fixed, 3 inconclusive</td></tr>
+<tr><td><code>check-report.py</code></td><td>The final checklist: 0 READY (every box checked and a triager PASS of the current report.md), 1 NOT READY, 3 OPEN (triager read missing, stale or not PASS), 2 bad input</td></tr>
 <tr><td><code>render-pdf.mjs</code></td><td>report.md to report.pdf (exit 3 without a browser; <code>--html</code> needs none)</td></tr>
 <tr><td><code>evidence.py</code></td><td>The evidence store&#x27;s command line: add, get, list, verify</td></tr>
 <tr><td><code>cvss.py</code></td><td>CVSS 3.1 base score from a vector; checks a 4.0 vector&#x27;s shape</td></tr>

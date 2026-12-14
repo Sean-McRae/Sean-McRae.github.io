@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a><a href="/writing/">Writing</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li><li><a href="/writing/">Writing</a></li></ul>
+<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -144,20 +144,29 @@
 <p>Opposes: &quot;fixed&quot; because someone said so, and retests that change the PoC until it fails.</p>
 <h3 id="steps">Steps</h3>
 <ol>
-<li>Confirm the fixed build is in scope (contract) and get its address or path. Use the same accounts and data as the original run.</li>
+<li>Confirm the fixed build is in scope (contract) and get its address or path. The plan&#x27;s <code>fixed</code> says how it is selected: an <code>env</code> switch on the same target (the CLI lab: the same unpack.py with <code>FIXED=1</code>), or another target to point TARGET at. Use the same accounts and data as the original run.</li>
 <li>Run the report&#x27;s own PoC, unchanged:
-<code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/retest.py&quot; &lt;finding&gt; --env TARGET=&lt;fixed target&gt; --pass-env &lt;SECRET_VAR&gt; --label &quot;&lt;build, version or commit&gt;&quot;</code>
-It runs <code>poc.sh</code> three times in fresh temp folders and decides:
+<code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/retest.py&quot; &lt;finding&gt; --env TARGET=&lt;target&gt; --label &quot;&lt;build, version or commit&gt;&quot;</code>
 <ul>
+<li>It adds the plan&#x27;s <code>fixed.env</code> itself and prints what it added (<code>--no-plan-fixed</code> to leave it out, <code>--plan &lt;plan&gt;</code> for a finding whose PoC plan is not the default).</li>
+<li>Only when the plan has secret variables: <code>export NAME=...</code> first, then add <code>--pass-env NAME</code>. If one is unset, ask the user; a variable poc.sh needs that is missing stops the retest (exit 2) before it runs.
+It runs <code>poc.sh</code> three times in fresh temp folders and decides:</li>
 <li>every run exits 1 (exploit failed, setup and controls held): <strong>fixed</strong> (exit 0)</li>
 <li>any run exits 0 (exploit still works): <strong>not fixed</strong> (exit 1)</li>
 <li>anything else (controls or setup failed, mixed results): <strong>inconclusive</strong> (exit 3). The environment is not as expected; fix that and retest. Inconclusive is never reported as fixed.</li>
+<li>retest.py itself also exits 2 (bad input, or a variable poc.sh needs was not passed), 4 (no contract) or 5 (out of scope); nothing runs then.
+poc.sh&#x27;s own codes, which decide each run: 0 reproduced, 1 not reproduced while setup, baseline and controls held, 2 inconclusive or a variable missing.</li>
 </ul></li>
-<li>Read <code>retest.md</code>. If not fixed, say which step still succeeds. If fixed, check the fix covers the root cause and not just this input: run any variant you know of (/variants) the same way.</li>
-<li>Rebuild the report so Remediation shows the last retest: <code>build-report.py &lt;finding&gt;</code>.</li>
+<li>Read <code>retest.md</code>. If not fixed, say which step still succeeds. If fixed, check the fix covers the root cause and not just this input. For each variant you know of (/variants: another input to the same root cause, such as a tar archive or <code>../../</code>):
+<ul>
+<li>Write it as its own plan of the same shape as the finding&#x27;s PoC plan (setup, baseline, exploit, control steps; the same variables), e.g. <code>&lt;finding&gt;/variant-tar.json</code>. Never edit poc.sh by hand.</li>
+<li>Prove it on the vulnerable build first: <code>node &quot;${CLAUDE_PLUGIN_ROOT}/scripts/capture.mjs&quot; &lt;finding&gt;/variant-tar.json --out &lt;finding&gt;/evidence-variant-tar --project &quot;$CLAUDE_PROJECT_DIR&quot;</code> with the same variables, then redact.py on that folder. A variant whose exploit step fails there is not a variant: drop it.</li>
+<li>Retest the main PoC and every variant together: add <code>--variant &lt;finding&gt;/variant-tar.json</code> (repeatable) to the step 2 command. retest.py builds each variant&#x27;s PoC with build-report.py&#x27;s own generator into <code>&lt;finding&gt;/variants/&lt;plan name&gt;.sh</code>, scope-checks it and runs it three times like poc.sh. FIXED needs the PoC and every variant fixed; one variant that reproduces makes it NOT FIXED. retest.md lists each variant&#x27;s runs.</li>
+</ul></li>
+<li>Rebuild the report so Remediation shows the last retest: <code>build-report.py &lt;finding&gt; --plan &lt;plan&gt; --evidence &lt;ev&gt;</code>.</li>
 </ol>
 <h3 id="files">Files</h3>
-<p>Reads <code>poc.sh</code>, <code>.labyrinth/contract.json</code>. Writes <code>retest.json</code> (every retest, appended) and <code>retest.md</code> (the last one: <code># Retest: FIXED</code>, <code>NOT FIXED</code> or <code>INCONCLUSIVE</code>), full outputs in <code>.labyrinth/blobs/</code>.</p>
+<p>Reads <code>poc.sh</code>, any <code>--variant</code> plans, <code>.labyrinth/contract.json</code>. Writes <code>variants/&lt;plan name&gt;.sh</code> (one per variant), <code>retest.json</code> (every retest, appended) and <code>retest.md</code> (the last one: <code># Retest: FIXED</code>, <code>NOT FIXED</code> or <code>INCONCLUSIVE</code>), full outputs in <code>.labyrinth/blobs/</code>.</p>
 <h3 id="output">Output</h3>
 <p>One line, <code>fixed</code>, <code>not fixed</code> or <code>inconclusive</code>, with the label, the exit codes and the path of retest.md.</p>
 <h3 id="doctrine-enforced">Doctrine enforced</h3>

@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/" aria-current="page">Guides</a><a href="/skills/">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a><a href="/writing/">Writing</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/guides/" aria-current="page">Guides</a><a href="/skills/">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li><li><a href="/writing/">Writing</a></li></ul>
+<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -137,7 +137,7 @@
 <p>A replay plan is a JSON file of numbered steps. The notes lab&#x27;s <code>labs/notes-app/finding/replay.json</code> is a complete example.</p>
 <pre data-lang="json"><code class="language-json">{
   &quot;finding&quot;: &quot;notes-idor&quot;,
-  &quot;target&quot;: &quot;http://127.0.0.1:4300&quot;,
+  &quot;target&quot;: &quot;http://127.0.0.1:4310&quot;,
   &quot;redact&quot;: {&quot;secrets&quot;: [&quot;sk_lab_alice_7f3a9c2e5b1d4f60&quot;], &quot;selectors&quot;: [&quot;#api-key&quot;]},
   &quot;steps&quot;: [
     {&quot;id&quot;: 1, &quot;kind&quot;: &quot;setup&quot;, &quot;title&quot;: &quot;Sign in as alice&quot;, &quot;context&quot;: &quot;alice&quot;,
@@ -186,7 +186,7 @@
 </ol>
 <pre data-lang="bash"><code class="language-bash">F=.labyrinth/findings/notes-idor
 python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/redact.py&quot; $F/evidence --plan $F/replay.json
-python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/verify-shots.py&quot; $F/evidence --plan $F/replay.json --ocr</code></pre>
+python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/verify-shots.py&quot; $F/evidence --plan $F/replay.json --all-files --ocr</code></pre>
 <p>Data from your own test accounts stays in full. The <code>redaction</code> setting picks <code>strict</code>, the default, which masks every token-shaped string and every email, or <code>standard</code>, which masks known secrets and credential patterns and keeps your own test accounts&#x27; emails.</p>
 <h2 id="when-a-capture-stops">When a capture stops</h2>
 <div class="table-wrap"><table>

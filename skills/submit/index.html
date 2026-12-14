@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a><a href="/writing/">Writing</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li><li><a href="/writing/">Writing</a></li></ul>
+<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -145,10 +145,10 @@
 <p>This skill never sends, posts, uploads or emails anything. It prepares; the user submits on the platform or sends the message themselves.</p>
 <h3 id="prepare">Prepare</h3>
 <ol>
-<li><code>check-report.py &lt;finding&gt;</code> must say READY and the triager must not have said BLOCK. If either fails, stop and go back to /final-check.</li>
-<li>Read the program&#x27;s policy again (<code>.labyrinth/contract.json</code> program.policy_url) for submission rules: title format, required fields, attachment limits, where to send.</li>
+<li><code>check-report.py &lt;finding&gt; --qa</code> must say READY and exit 0: every box checked and a triager PASS read of the current report.md in qa.md. Exit 1 (NOT READY) or 3 (OPEN: the triager read is missing, stale or not PASS): stop and go back to /final-check.</li>
+<li>Read the program&#x27;s policy again (<code>.labyrinth/contract.json</code> program.policy_url) for submission rules: title format, required fields, attachment limits, where to send. If it has none, say so to the user, use the platform&#x27;s own form as the platform-format skill describes it (for a vendor, the channel in SECURITY.md or security.txt), and keep the defaults: one finding per report, the attachments below, nothing sent by you.</li>
 <li>Make sure <code>submission.md</code> is for the right platform (the platform-format skill).</li>
-<li>List exactly what to attach: <code>report.md</code> or <code>report.pdf</code>, <code>poc.sh</code>, the redacted <code>evidence/</code> folder as a zip, <code>replay.shared.json</code>. Never <code>.labyrinth/blobs/</code>, never an unredacted file.</li>
+<li>List exactly what to attach, as submission.md&#x27;s Attachments list (and bundle.json <code>attach</code>) gives it: report.md (and report.pdf when render-pdf.mjs wrote one), poc.sh, <code>&lt;ev&gt;.zip</code> (the redacted evidence folder; build-report.py writes it in the finding folder, e.g. <code>&lt;finding&gt;/evidence.zip</code> or <code>&lt;finding&gt;/evidence-api.zip</code>; rerun build-report.py if it is missing), replay.shared.json, replay-result.json, replay-result-fixed.json (when the fixed build was replayed) and retest.md (after a retest). The list names only files that exist, except that a PDF rendered after the last build is not in it until build-report.py runs again. Give each as its full path. Never <code>.labyrinth/blobs/</code>, never an unredacted file.</li>
 <li>Tell the user: where to submit (the program page or the vendor address from <code>disclosure.contact</code>), what to paste in which field, what to attach. Then wait.</li>
 </ol>
 <h3 id="track">Track</h3>

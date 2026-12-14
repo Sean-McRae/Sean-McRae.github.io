@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a><a href="/writing/">Writing</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li><li><a href="/writing/">Writing</a></li></ul>
+<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -144,13 +144,23 @@
 <p>Opposes: &quot;close enough&quot; and the triager who finds the gap you skipped.</p>
 <h3 id="steps">Steps</h3>
 <ol>
-<li>Run <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/check-report.py&quot; &lt;finding&gt; --qa</code>. It checks the boxes in <code>${CLAUDE_PLUGIN_ROOT}/references/final-checklist.md</code> (sections in order, labels, no NEEDS markers, hashes, redaction, no secret anywhere in the bundle, curl and raw HTTP per request, clean-room replay for this exact poc.sh, controls, CVSS) and writes them into <code>qa.md</code>.</li>
+<li>Run <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/check-report.py&quot; &lt;finding&gt; --qa</code>. It reads the plan and evidence folder from bundle.json; pass <code>--plan &lt;plan&gt; --evidence &lt;ev&gt;</code> to name them (and <code>--source-root &lt;dir&gt;</code> for cited code outside the project and the plan&#x27;s <code>source_root</code>). It checks the boxes in <code>${CLAUDE_PLUGIN_ROOT}/references/final-checklist.md</code> (sections in order, summary words against DEMONSTRATED claims, scope, file:line references, every claim&#x27;s evidence in the bundle, prior art, labels, no NEEDS markers, hashes, redaction, no secret anywhere in the bundle or the evidence zip, curl and raw HTTP per request, clean-room replay for this exact poc.sh, fixed-build replay, controls, CVSS) and writes them into <code>qa.md</code>. Under <code>## Triager</code> it writes the placeholder and a <code>report.md sha256: &lt;hex&gt;</code> line naming the report.md the triager is to read.</li>
 <li>Fix each unchecked box at its source (<code>sections/</code>, <code>finding.json</code>, the plan, the evidence) and rebuild. Never edit report.md to make a check pass. If a box cannot be fixed, downgrade the claim.</li>
-<li>When READY, give the triager agent the finding folder path and nothing else (not your conclusions). Append its answer to <code>qa.md</code>.</li>
-<li>Ready means: check-report READY and triager PASS. PASS-with-gaps: fix each gap or write it into Limitations, then rerun. BLOCK: do not submit.</li>
+<li>When every box is checked, the last line says OPEN until a current PASS read is in qa.md. Start the triager agent as a subagent (Agent tool) and give it only the finding folder&#x27;s absolute path, nothing else (not your conclusions). It finds the rest itself: the project root by walking up to the folder that holds <code>.labyrinth/</code>, the plan and evidence folder from the finding&#x27;s <code>bundle.json</code> (<code>plan</code>, <code>poc_plan</code>, <code>evidence</code>), and the plugin&#x27;s doctrine and scripts from <code>${CLAUDE_PLUGIN_ROOT}</code>. Paste its whole answer under <code>## Triager</code> in qa.md in place of the placeholder line, keeping the <code>report.md sha256:</code> line, and rerun check-report.
+<ul>
+<li>If no subagent can be started, do the read yourself with the triager&#x27;s instructions (<code>${CLAUDE_PLUGIN_ROOT}/agents/triager.md</code>) and begin the section with <code>Not a cold read: &lt;why&gt;</code>, then the verdict line. It counts only when the verdict is PASS, and check-report keeps it visible as a NOTE in qa.md; say so when you hand the report over.</li>
+</ul></li>
+<li>Ready means check-report READY, which needs every box checked and a triager verdict line of PASS for the current report.md:
+<ul>
+<li>PASS-with-gaps: fix each gap or write it into Limitations, rebuild, and run the triager again.</li>
+<li>BLOCK: do not submit. Fix the blocking item or downgrade the claim, rebuild, run the triager again.</li>
+<li>Any rebuild changes report.md, so the read goes stale (OPEN) and the triager runs again on the new report.</li>
+</ul></li>
 </ol>
+<h3 id="exit-codes">Exit codes</h3>
+<p><code>check-report.py</code>: 0 READY, 1 NOT READY (a box is unchecked), 3 OPEN (every box checked, but the triager&#x27;s read is missing, stale, not PASS, or does not name the report.md it read), 2 bad input. CI and scripts can tell OPEN from READY by the code alone.</p>
 <h3 id="output">Output</h3>
-<p>check-report&#x27;s verdict line, the triager&#x27;s first line, and the list of what is left.</p>
+<p>check-report&#x27;s verdict line (READY, OPEN or NOT READY) and its exit code, the triager&#x27;s first line, any NOTE, and the list of what is left.</p>
 <h3 id="doctrine-enforced">Doctrine enforced</h3>
 <ul>
 <li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/01-impact-discipline.md</code>: Hard rules on language.</li>

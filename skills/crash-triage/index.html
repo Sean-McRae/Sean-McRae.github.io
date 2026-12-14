@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a><a href="/writing/">Writing</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li><li><a href="/writing/">Writing</a></li></ul>
+<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -151,7 +151,7 @@
 </ul>
 <h3 id="inputs">Inputs</h3>
 <ul>
-<li>Crash logs: sanitizer output (ASan, UBSan, MSan, TSan, LSan), libFuzzer output, or gdb backtraces. One log per crash input is best. Name the log after the input (<code>crash-abc.log</code> next to <code>crash-abc</code>), or keep libFuzzer&#x27;s &quot;Test unit written to&quot; line, so the script links each report to its reproducer.</li>
+<li>Crash logs: sanitizer output (ASan, UBSan, MSan, TSan, LSan), libFuzzer output, or gdb backtraces. One log per crash input is best. Name the log after the input (<code>crash-abc.log</code> next to <code>crash-abc</code>), or keep libFuzzer&#x27;s &quot;Test unit written to&quot; line, so the script links each report to its reproducer. libFuzzer writes that path relative to the folder it ran in, so run triage from the campaign folder (or keep the log next to the input).</li>
 <li>The campaign from <code>/fuzz</code>: <code>.labyrinth/fuzz/&lt;campaign&gt;/campaign.json</code>.</li>
 </ul>
 <p>If you only have crash inputs, replay each one in the rig to produce a log, for example <code>./repro_&lt;name&gt; crashes/crash-X 2&gt; crashes/crash-X.log</code>.</p>
@@ -159,7 +159,7 @@
 <ol>
 <li><strong>Bucket.</strong>
 <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/crash_triage.py&quot; triage &lt;logs or folder&gt; --campaign &lt;name&gt;</code>
-Buckets use bug kind + access type + top 3 frames, plus the free and allocation sites for lifetime bugs. Allocator, sanitizer, libc and fuzzer-driver frames are stripped first. Use <code>--frames 5</code> if distinct bugs share a top-3 stack. <code>--with-lines</code> splits by line number. Re-running merges and keeps your marks.</li>
+Buckets use bug kind + access type + top 3 frames, plus the free and allocation sites for lifetime bugs. Allocator, sanitizer, libc and fuzzer-driver frames are stripped first, and every stack is cut below <code>LLVMFuzzerTestOneInput</code>, so the same bug buckets the same whether libFuzzer, the AFL++ driver or <code>repro_&lt;name&gt;</code> ran it. Use <code>--frames 5</code> if distinct bugs share a top-3 stack. <code>--with-lines</code> splits by line number. Re-running merges and keeps your marks.</li>
 <li><strong>Read every bucket.</strong> The hash is a starting point. Different inputs can share a bucket, and one bug can span buckets. When reading shows two buckets are the same defect:
 <code>crash_triage.py mark &lt;B&gt; --campaign &lt;name&gt; --merge-into &lt;A&gt; --note &quot;same missing length check in parse_box&quot;</code></li>
 <li><strong>Minimize</strong> each bucket&#x27;s representative: the engine&#x27;s minimizer first (<code>-minimize_crash=1</code>, <code>afl-tmin</code>), then by hand. Record it:

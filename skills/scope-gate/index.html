@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a><a href="/writing/">Writing</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li><li><a href="/writing/">Writing</a></li></ul>
+<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -161,8 +161,10 @@
 <li>writes (POST, PUT, uploads) to hosts outside scope are blocked.</li>
 </ul>
 <p>If the hook blocks something you believe is in scope, fix the contract with the policy line that covers it (<code>/setup</code>). Never route around the hook (an IP instead of a name, a different tool, a proxy). Set <code>LABYRINTH_SCOPE_GATE=off</code> only for work with no live target at all.</p>
+<h3 id="local-targets">Local targets</h3>
+<p>A file, command-line tool or package you run on your own machine has no host, and the hook does not gate it. Check it yourself: <code>contract.py check &lt;path or package&gt;</code> must print <code>DECLARED_IN_SCOPE</code> from a <code>package</code>, <code>executable</code>, <code>app</code> or <code>other</code> entry. Without one, add it through /setup before testing.</p>
 <h3 id="rules-of-engagement">Rules of engagement</h3>
-<p>Also check the contract&#x27;s <code>rules</code>: rate limit, automated-scanning status, prohibited actions, excluded classes, required headers. A program that forbids automated scanning gets passive data only.</p>
+<p>Also check the contract&#x27;s <code>rules</code>: rate limit, automated-scanning status, prohibited actions, excluded classes, required headers. A program that forbids automated scanning gets passive data only. Reading or changing data across accounts is allowed only between the test accounts listed in the contract&#x27;s <code>accounts</code> (yours); never a real user&#x27;s.</p>
 <p>Full text: <code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/03-bounty-hunting.md</code> (SCOPE IS AUTHORIZATION) and <code>10-asm.md</code> (§1, §2, §8).</p>
 </div>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/impact-check/"><span>Previous</span><code>/impact-check</code></a><a class="next" href="/skills/handoff/"><span>Next</span><code>/handoff</code></a></nav>

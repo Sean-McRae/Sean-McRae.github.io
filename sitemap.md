@@ -92,10 +92,6 @@
 - [Doctrine](https://sean-mcrae.github.io/doctrine/)
 - [Changelog](https://sean-mcrae.github.io/changelog/)
 
-## Page
-
-- [Writing](https://sean-mcrae.github.io/writing/)
-
 ## Machine-readable
 
 - [llms.txt](https://sean-mcrae.github.io/llms.txt)

@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a><a href="/writing/">Writing</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li><li><a href="/writing/">Writing</a></li></ul>
+<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -158,10 +158,11 @@ States, from the doctrine (§10.1):
 <li><code>DISCOVERED_CANDIDATE</code>: found by discovery and plausibly covered, but not literally listed. Needs ownership and coverage evidence before any active work.</li>
 <li><code>THIRD_PARTY</code>: SaaS, CDN, cloud or vendor infrastructure. Inventory it, never test it.</li>
 <li><code>UNKNOWN</code>: unresolved. Treated as out of scope.
-When an asset&#x27;s status is ambiguous, record it as <code>UNKNOWN</code> and note the question to ask the program.</li>
+When an asset&#x27;s status is ambiguous, record it as <code>UNKNOWN</code> and note the question to ask the program.
+A local target with no host (a file or command-line tool you run, a package) gets an entry of type <code>package</code>, <code>executable</code>, <code>app</code> or <code>other</code> naming its path or package name, e.g. <code>contract.py scope labs/tool/unpack.py DECLARED_IN_SCOPE --source &quot;own lab&quot; --type executable</code>. <code>contract.py check &lt;path&gt;</code> reads it back.</li>
 </ul></li>
 <li><strong>Record the rules of engagement.</strong> <code>contract.py rule rate_limit_rps &lt;n&gt;</code>, <code>contract.py rule automated_scanning &lt;allowed|restricted|prohibited&gt;</code>, <code>contract.py exclude-class &quot;&lt;class&gt;&quot;</code> for each excluded class, and any required header with <code>contract.py rule required_header &quot;&lt;Header: value&gt;&quot;</code>.</li>
-<li><strong>Record test accounts by name and role only.</strong> <code>contract.py account &lt;name&gt; &lt;role&gt;</code>. Passwords, tokens and cookies never go in the contract; keep them in your credential store or the plugin&#x27;s sensitive settings.</li>
+<li><strong>Record test accounts by name and role only.</strong> <code>contract.py account &lt;name&gt; &lt;role&gt;</code>. Passwords, tokens and cookies never go in the contract; keep them in your credential store or the plugin&#x27;s sensitive settings. A cross-account bug (one account reading or changing another&#x27;s data) is proven with two of these accounts, both yours: that is what the default rule &quot;accessing data of anyone other than the test accounts listed in accounts&quot; allows. A real user&#x27;s data stays off limits whatever the policy says about test accounts.</li>
 <li><strong>Set the sandbox.</strong> If you analyze downloaded code, set <code>rig.wrapper</code> to the command that runs things in your lab container (see <code>/lab</code> in the autopilot plugin). The rig guard blocks downloaded code that runs outside it.</li>
 <li><strong>Validate.</strong> <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/contract.py&quot; validate</code>. Fix every line it prints.</li>
 <li><strong>Show the user the contract</strong> as a short table: in scope, out of scope, third party, unknown, and the rules. Ask them to confirm it matches the policy. Their confirmation is the start of the engagement.</li>
