@@ -15,12 +15,19 @@
 - [Running autopilot safely](https://sean-mcrae.github.io/guides/autopilot/)
 - [Settings reference](https://sean-mcrae.github.io/guides/settings/)
 - [Troubleshooting](https://sean-mcrae.github.io/guides/troubleshooting/)
+- [Tutorial: from an empty folder to a report on a web bug](https://sean-mcrae.github.io/guides/tutorial-web-bug/)
+- [Tutorial: retest a fix and its variants](https://sean-mcrae.github.io/guides/tutorial-retest/)
+- [Tutorial: fuzz a parser and triage the crashes](https://sean-mcrae.github.io/guides/tutorial-fuzz/)
+- [Tutorial: turn a patch into a variant hunt](https://sean-mcrae.github.io/guides/tutorial-patch-variants/)
+- [Glossary](https://sean-mcrae.github.io/guides/glossary/)
+- [FAQ](https://sean-mcrae.github.io/guides/faq/)
 
 ## Index
 
 - [Skills](https://sean-mcrae.github.io/skills/)
 - [Plugins](https://sean-mcrae.github.io/plugins/)
 - [Guides](https://sean-mcrae.github.io/guides/)
+- [Learn](https://sean-mcrae.github.io/learn/)
 
 ## Skills
 
@@ -89,6 +96,7 @@
 
 ## Reference
 
+- [Command line reference](https://sean-mcrae.github.io/reference/cli/)
 - [Doctrine](https://sean-mcrae.github.io/doctrine/)
 - [Changelog](https://sean-mcrae.github.io/changelog/)
 

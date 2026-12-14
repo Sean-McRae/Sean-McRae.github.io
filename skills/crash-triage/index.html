@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,21 +135,207 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-research/">Research</a></p>
 <h1><code>/crash-triage</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">Dedupes crashes by root cause, minimizes them, and checks reachability and attacker influence before any impact claim.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when a fuzzer, test run or crash report has produced one or more crashes, when a crashes/ folder is growing, or before calling any crash a bug. Buckets crashes by root cause rather than crashing address, minimizes and replays each one on a clean build, records reachability and attacker influence, and ranks them for /exploitability.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/crash-triage &lt;crash logs or folder&gt; [--campaign NAME]</code></pre>
-<p>Typed in full it is <code>/labyrinth-research:crash-triage</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/crash-triage &lt;crash logs or folder&gt; [--campaign NAME]</code></pre><p>Typed in full it is <code>/labyrinth-research:crash-triage</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-research@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-research/">Research</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-research@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-research/">Research</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/crash-triage</code> turns a folder of crash files into a short list of understood bugs. It runs <code>crash_triage.py</code>, which parses ASan, UBSan, MSan, TSan, LSan, libFuzzer and gdb reports, strips allocator, sanitizer, libc and fuzzer-driver frames, and buckets each crash by bug kind, access type and top stack frames (plus the free and allocation sites for lifetime bugs). Claude then reads every bucket, merges the ones that are one defect, minimizes each representative, replays it on a clean sanitizer build, names the root cause, and records reachability and attacker influence. Each bucket gets a rung (R0 or R1) and the gates still missing. It exists because a hundred crashes are often two bugs, addresses move between runs, and a fuzzer&#x27;s report is not proof until it replays.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Reach for it as soon as a fuzzer, a test run or a crash report gives you crash inputs or logs, and before you call any crash a bug. It stops at R1 by design; how far a bug climbs past that is <a href="/skills/exploitability/">/exploitability</a>&#x27;s question.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td><code>crashes/</code> is filling up, or you were handed sanitizer logs</td><td><strong>/crash-triage</strong> <code>crashes/ --campaign &lt;name&gt;</code></td></tr>
+<tr><td>You have no crashes yet, only a parser to test</td><td><a href="/skills/fuzz/">/fuzz</a></td></tr>
+<tr><td>A bucket is marked ready and you need &quot;how far does it go?&quot;</td><td><a href="/skills/exploitability/">/exploitability</a></td></tr>
+<tr><td>A bug is root-caused and you want its siblings</td><td><a href="/skills/variants/">/variants</a></td></tr>
+<tr><td>A one-sided crash came out of a parser differential</td><td><strong>/crash-triage</strong> on its log</td></tr>
+<tr><td>You want to report a crash as a vulnerability right now</td><td>Don&#x27;t. Triage it, then <a href="/skills/challenge/">/challenge</a> and <a href="/skills/impact-check/">/impact-check</a></td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>Crash logs: one sanitizer report, libFuzzer report or gdb backtrace per input is best. A log named after its input (<code>crash-abc.log</code> next to <code>crash-abc</code>), or libFuzzer&#x27;s &quot;Test unit written to&quot; line, links the report to its reproducer.</li>
+<li>If you only have inputs: a reproducer build to replay them into logs (<code>repro_&lt;name&gt;</code> from <a href="/skills/fuzz/">/fuzz</a>), run inside the lab rig.</li>
+<li>Ideally the campaign from <a href="/skills/fuzz/">/fuzz</a>: <code>.labyrinth/fuzz/&lt;campaign&gt;/campaign.json</code>.</li>
+<li>Python 3. No other tool is needed to bucket; the engine&#x27;s minimizer (<code>-minimize_crash=1</code> needs a libFuzzer build, or <code>afl-tmin</code>) helps with step 3.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Bucket.</strong> <code>crash_triage.py triage</code> parses every log, cuts each stack below <code>LLVMFuzzerTestOneInput</code> so libFuzzer, the AFL++ driver and the reproducer bucket the same bug the same way, and keys on kind + access + top 3 frames. Re-running merges with what is there and keeps your marks.</li>
+<li><strong>Reads every bucket.</strong> The hash is a starting point. When two buckets are one defect, Claude merges them with <code>mark --merge-into</code> and a note saying why.</li>
+<li><strong>Minimizes</strong> each representative: the engine&#x27;s minimizer first, then by hand, and records the path.</li>
+<li><strong>Distrusts the instrument.</strong> Replays the minimized input outside the fuzzer on a clean sanitizer build, checks the report is not a harness artifact (wrong length, missing init, a harness-owned buffer), and records the build.</li>
+<li><strong>Root-causes</strong> from the code at the top frame: the defect class, the invariant that broke, the input field that drives it.</li>
+<li><strong>Records reachability and influence.</strong> <code>harness-only</code> is honest when no real path is shown, and it keeps the bucket at R0.</li>
+<li><strong>Ranks and routes</strong> with <code>show</code>: the table, then each open bucket&#x27;s rung, its missing gates and &quot;ready for /exploitability&quot; where it applies. Ready buckets go to <a href="/skills/exploitability/">/exploitability</a>, which opens a finding folder for each; the rest are filed as LEADs.</li>
+<li><strong>Feeds the variant engine:</strong> every root-caused bug becomes a <a href="/skills/variants/">/variants</a> query and a directed-fuzz prior.</li>
+</ol>
+<p>Rules it holds to: crash inputs never leave <code>.labyrinth/</code> or the rig, never go into a search or a third-party service, reproducers run only in the rig, and nothing is reported without a stored reproducer that replays on a named build. The rung ceiling here is R1. R0 needs a stored reproducer; R1 also needs a sanitizer-attributed memory-safety kind, an attacker-reachable path and recorded influence.</p>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/crash-triage crashes/
+/crash-triage crashes/ --campaign &lt;name&gt;
+/crash-triage &lt;one or more log files&gt;</code></pre>
+<p>The script, run from the campaign folder so libFuzzer&#x27;s relative &quot;Test unit written to&quot; paths resolve:</p>
+<pre data-lang="bash"><code class="language-bash">python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/crash_triage.py&quot; triage PATH [PATH ...] [--campaign NAME | --db FILE] [--frames N] [--with-lines] [--alloc-frames N] [--json]
+python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/crash_triage.py&quot; mark BUCKET [--campaign NAME | --db FILE] [options]
+python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/crash_triage.py&quot; show [--campaign NAME | --db FILE] [--json]</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th><code>triage</code> flag</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>--campaign NAME</code></td><td>Folder under <code>.labyrinth/triage/</code> (default <code>default</code>)</td></tr>
+<tr><td><code>--db FILE</code></td><td>An explicit <code>buckets.json</code> instead</td></tr>
+<tr><td><code>--frames N</code></td><td>Top frames in the bucket key (default 3). Use 5 when distinct bugs share a top-3 stack</td></tr>
+<tr><td><code>--with-lines</code></td><td>Add the top frame&#x27;s file:line to the key, splitting by line</td></tr>
+<tr><td><code>--alloc-frames N</code></td><td>Free and allocation frames for lifetime bugs (default 1)</td></tr>
+<tr><td><code>--json</code></td><td>Print the database as JSON</td></tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead><tr><th><code>mark</code> flag</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>--minimized PATH</code></td><td>The minimized reproducer</td></tr>
+<tr><td><code>--reproducer PATH</code></td><td>Override the representative input</td></tr>
+<tr><td><code>--build TEXT</code></td><td>The build it replays on, named (version, commit, compiler, sanitizers)</td></tr>
+<tr><td><code>--reachability R</code></td><td><code>unknown</code>, <code>harness-only</code>, <code>local</code>, <code>post-auth</code>, <code>pre-auth</code>, <code>zero-click</code></td></tr>
+<tr><td><code>--influence I</code></td><td><code>unknown</code>, <code>none</code>, <code>partial</code>, <code>full</code></td></tr>
+<tr><td><code>--driving-field TEXT</code></td><td>The input field that drives the fault</td></tr>
+<tr><td><code>--status S</code></td><td><code>new</code>, <code>triaged</code>, <code>handed-off</code>, <code>filed</code>, <code>duplicate</code>, <code>not-a-bug</code></td></tr>
+<tr><td><code>--merge-into BUCKET</code></td><td>Fold this bucket into another</td></tr>
+<tr><td><code>--note TEXT</code></td><td>Why (for a merge or a status)</td></tr>
+</tbody>
+</table></div>
+<p>A bucket id can be given by any prefix that matches only one bucket.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Exit</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Success</td></tr>
+<tr><td>1</td><td>Nothing could be triaged: <code>nothing could be triaged: no sanitizer report or backtrace found</code></td></tr>
+<tr><td>2</td><td>Bad input, for example <code>error: no single bucket matches zzz</code> or <code>error: no triage database at ...</code></td></tr>
+</tbody>
+</table></div>
+<h2 id="example">Example</h2>
+<p>This continues the <a href="/skills/fuzz/">/fuzz</a> example on the fuzz lab. libFuzzer is not available here, so the four crash inputs are the known ones that <code>labs/run-fuzz.sh</code> uses in replay-only mode, copied into the campaign&#x27;s <code>crashes/</code> (with clang and libFuzzer, the fuzzer writes them there itself). You type:</p>
+<pre data-lang="text"><code class="language-text">/crash-triage .labyrinth/fuzz/rec-parse/crashes/ --campaign rec-parse</code></pre>
+<p>Claude first replays each input on the reproducer build into a log next to it. Every one crashes:</p>
+<pre data-lang="text"><code class="language-text">$ cd .labyrinth/fuzz/rec-parse
+$ for c in crashes/crash-*; do case $c in *.log) continue;; esac; ./repro_rec_parse &quot;$c&quot; 2&gt; &quot;$c.log&quot;; echo &quot;$c exit $?&quot;; done
+crashes/crash-3085995337cfe988352aa7e6e82641832e6bff37 exit 1
+crashes/crash-97a0b46ec29cb9c6baf5d956cd02735de35e4596 exit 1
+crashes/crash-fb41910aeb031cd396542957608ab650bb252e42 exit 1
+crashes/crash-ff407b0f1a7b4d4efae1faae9aedbe8d5e3a1536 exit 1</code></pre>
+<p>Then buckets them:</p>
+<pre data-lang="text"><code class="language-text">$ python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/crash_triage.py&quot; triage crashes/ --campaign rec-parse
+bucket        kind                         acc     n  rung  reach        top frames
+3a92b8bf3a26  heap-use-after-free          READ    2  R0    unknown      rec_finish &gt; rec_parse &gt; LLVMFuzzerTestOneInput
+dff89019067e  heap-buffer-overflow         READ    2  R0    unknown      rec_checksum &gt; rec_parse &gt; LLVMFuzzerTestOneInput
+
+4 of 4 file(s) parsed, 2 new bucket(s), 2 total. Wrote .labyrinth/triage/rec-parse/buckets.json
+Updated metrics.unique_crash_buckets in .labyrinth/fuzz/rec-parse/campaign.json</code></pre>
+<p>Four inputs, two bugs. Because <code>--campaign rec-parse</code> names the <a href="/skills/fuzz/">/fuzz</a> campaign, its <code>campaign.json</code> now reads <code>&quot;unique_crash_buckets&quot;: 2</code>. <code>triage.md</code> lists what each bucket still lacks (excerpt):</p>
+<pre data-lang="markdown"><code class="language-markdown">## 3a92b8bf3a26: heap-use-after-free in rec_finish
+
+- Signature: `heap-use-after-free | READ | rec_finish &gt; rec_parse &gt; LLVMFuzzerTestOneInput | free:rec_append | alloc:rec_set_name`
+- Free site: rec_append; allocation site: rec_set_name
+- Reproducer: .labyrinth/fuzz/rec-parse/crashes/crash-ff407b0f1a7b4d4efae1faae9aedbe8d5e3a1536
+- Minimized: no; build: not named
+- Reachability: unknown; influence: unknown; driving field: -
+- Rung: R0
+  - gate: reachability is unknown: show the path attacker input takes
+  - gate: not minimized
+  - gate: no named build
+- Members: 2 log(s)</code></pre>
+<p>Claude reads <code>rec.c</code> at each top frame. The over-read: a <code>C</code> record&#x27;s 16-bit count is checked against the record length instead of the bytes left after the count field. The use after free: an <code>A</code> record grows the name with <code>realloc</code> and leaves <code>ctx-&gt;tag</code> pointing into the freed block. That gives two hand-minimized inputs, 10 and 12 bytes, both of which replay as the same kind:</p>
+<pre data-lang="text"><code class="language-text">$ printf &#x27;LREC\002C\000\002\000\001&#x27; &gt; crashes/min-dff89019067e
+$ printf &#x27;LREC\002N\000\000A\000\001q&#x27; &gt; crashes/min-3a92b8bf3a26
+$ for m in crashes/min-*; do ./repro_rec_parse $m 2&gt;&amp;1 | grep -E &quot;^running|SUMMARY&quot;; done
+running crashes/min-3a92b8bf3a26 (12 bytes)
+SUMMARY: AddressSanitizer: heap-use-after-free labs/fuzz-lab/rec.c:69 in rec_finish
+running crashes/min-dff89019067e (10 bytes)
+SUMMARY: AddressSanitizer: heap-buffer-overflow labs/fuzz-lab/rec.c:32 in rec_checksum</code></pre>
+<p>Then it records what reading and replaying showed. The lab has no real caller, so both buckets are <code>harness-only</code> and stay at R0:</p>
+<pre data-lang="text"><code class="language-text">$ python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/crash_triage.py&quot; mark dff89019067e --campaign rec-parse \
+    --minimized crashes/min-dff89019067e --build &quot;fuzz-lab rec.c, gcc 13.3, ASan+UBSan, -O0 reproducer&quot;
+dff89019067e: rung R0
+  gate: reachability is unknown: show the path attacker input takes
+$ python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/crash_triage.py&quot; mark dff89019067e --campaign rec-parse \
+    --reachability harness-only --influence full \
+    --driving-field &quot;C record: u16 count at payload offset 0, checked against rlen not rlen-2&quot;
+dff89019067e: rung R0
+  gate: reachability is harness-only: show the path attacker input takes
+$ python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/crash_triage.py&quot; mark 3a92b8bf3a26 --campaign rec-parse \
+    --minimized crashes/min-3a92b8bf3a26 --build &quot;fuzz-lab rec.c, gcc 13.3, ASan+UBSan, -O0 reproducer&quot; \
+    --reachability harness-only --influence partial \
+    --driving-field &quot;an A record after an N record (realloc leaves ctx-&gt;tag stale)&quot;
+3a92b8bf3a26: rung R0
+  gate: reachability is harness-only: show the path attacker input takes
+$ python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/crash_triage.py&quot; show --campaign rec-parse
+bucket        kind                         acc     n  rung  reach        top frames
+3a92b8bf3a26  heap-use-after-free          READ    2  R0    harness-only rec_finish &gt; rec_parse &gt; LLVMFuzzerTestOneInput
+dff89019067e  heap-buffer-overflow         READ    2  R0    harness-only rec_checksum &gt; rec_parse &gt; LLVMFuzzerTestOneInput
+
+3a92b8bf3a26: rung R0
+  gate: reachability is harness-only: show the path attacker input takes
+
+dff89019067e: rung R0
+  gate: reachability is harness-only: show the path attacker input takes
+
+0 bucket(s) ready for /exploitability</code></pre>
+<p>On a real target where you had shown a pre-auth path, the same <code>mark</code> with <code>--reachability pre-auth</code> (and influence, minimized input and build already recorded) prints <code>dff89019067e: rung R1; ready for /exploitability</code>, and <code>show</code> prints the same line under the table. Here, Claude files both as LEADs and hands the over-read&#x27;s property to <a href="/skills/variants/">/variants</a>.</p>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>.labyrinth/triage/&lt;campaign&gt;/buckets.json</code></td><td>Per bucket: id, signature, kind, access, top frames, free and alloc sites, member logs with input sha256, representative and minimized reproducer, build, reachability, influence, driving field, rung, missing gates, <code>ready_for_exploitability</code>, status</td></tr>
+<tr><td><code>.labyrinth/triage/&lt;campaign&gt;/triage.md</code></td><td>The same as a table plus one section per bucket with its gates, for reading</td></tr>
+<tr><td><code>.labyrinth/fuzz/&lt;campaign&gt;/campaign.json</code></td><td>When <code>--campaign</code> names a <a href="/skills/fuzz/">/fuzz</a> campaign: <code>metrics.unique_crash_buckets</code>, the buckets not merged into another, kept up to date by <code>triage</code> and <code>mark</code></td></tr>
+<tr><td><code>crashes/&lt;input&gt;.log</code></td><td>The replay log for each input, next to it</td></tr>
+<tr><td><code>crashes/min-&lt;bucket&gt;</code></td><td>The minimized reproducer you recorded</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Where did my <code>buckets.json</code> go? There is a <code>.labyrinth</code> inside the campaign folder.</strong>
+The scripts write under <code>$CLAUDE_PROJECT_DIR/.labyrinth/</code>. Inside Claude Code that variable points at the project. When it is unset, they use the nearest folder at or above the current one that already has a <code>.labyrinth/</code>, so a run by hand from <code>.labyrinth/fuzz/rec-parse</code> writes to the project&#x27;s <code>.labyrinth/triage/</code>. A nested <code>.labyrinth/</code> inside a campaign comes from an older version, or from a <code>CLAUDE_PROJECT_DIR</code> set to the campaign folder: move its <code>triage/</code> folder up into the project&#x27;s <code>.labyrinth/</code>.</p>
+<p><strong>It said <code>nothing could be triaged: no sanitizer report or backtrace found</code> (exit 1).</strong>
+The files it read hold no ASan, UBSan, MSan, TSan, LSan, libFuzzer or gdb report. Check that you captured stderr (<code>2&gt; crash.log</code>), and that the build had sanitizers on. The files it could not parse are listed under <code>unparsed</code>.</p>
+<p><strong>The bucket has no reproducer.</strong>
+The log was not linked to an input. Name the log after the input (<code>crash-abc.log</code> next to <code>crash-abc</code>), keep libFuzzer&#x27;s &quot;Test unit written to&quot; line and run triage from the folder libFuzzer ran in, or set it with <code>mark --reproducer PATH</code>.</p>
+<p><strong>Two buckets are clearly the same bug, or one bucket holds two bugs.</strong>
+Merge with <code>mark B --merge-into A --note &quot;why&quot;</code>. For the other case, re-run <code>triage</code> with <code>--frames 5</code> or <code>--with-lines</code> to split finer.</p>
+<p><strong>Why does my bucket stay at R0 after I marked everything?</strong>
+R1 needs a memory-safety kind from a sanitizer, recorded influence, and reachability other than <code>unknown</code> or <code>harness-only</code>. The gate lines that <code>mark</code> prints, and <code>triage.md</code>, say which one is missing. <code>harness-only</code> is an honest answer when you have not shown a real path.</p>
+<p><strong>Does <code>show</code> tell me which buckets are ready?</strong>
+Yes. Under the table it lists each open bucket&#x27;s rung and missing gates, adds &quot;ready for /exploitability&quot; to the ones that are, and ends with the count. <code>show --json</code> has the same as <code>&quot;ready_for_exploitability&quot;: true</code>.</p>
+<p><strong>How is this different from /exploitability?</strong>
+Triage answers &quot;how many bugs, which ones, and do they replay&quot;. <a href="/skills/exploitability/">/exploitability</a> answers &quot;how far up the ladder does one bug go&quot;, and never starts from an unminimized, unreplayed crash.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li>The number of buckets is close to the number of distinct bugs, not the number of crash files.</li>
+<li>Duplicate inputs of one bug land in one bucket, whichever driver ran them.</li>
+<li>Each bucket names a reproducer, and the minimized input replays as the same kind on the build you named.</li>
+<li>No bucket reads R1 without a real reachability value and recorded influence.</li>
+<li><code>triage.md</code> gate lists, and the gate lines under <code>show</code>, shrink as you mark buckets.</li>
+<li>The campaign&#x27;s <code>metrics.unique_crash_buckets</code> matches the bucket count after merges.</li>
+<li>Crash inputs and logs are still only under <code>.labyrinth/</code>.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/fuzz/">/fuzz</a> → <strong>/crash-triage</strong> → <a href="/skills/exploitability/">/exploitability</a> → <a href="/skills/challenge/">/challenge</a> → <a href="/skills/report/">/report</a></p>
+<p>Triage is the honesty step between a fuzzer and a claim: fewer, understood bugs, each with a reproducer that replays on a named build. Every root-caused bucket also goes to <a href="/skills/variants/">/variants</a>.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/skills/fuzz/">/fuzz</a></li>
+<li><a href="/skills/exploitability/">/exploitability</a></li>
+<li><a href="/skills/variants/">/variants</a></li>
+<li><a href="/skills/root-cause/">/root-cause</a></li>
+<li><a href="/guides/research/">Research workflows</a></li>
+<li><a href="/doctrine/#section-12">Fuzzing</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-11">§11 Exploit development</a></li><li><a href="/doctrine/#section-12">§12 Fuzzing</a>: Triage</li><li><a href="/doctrine/#section-13">§13 Program analysis</a></li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-research/skills/crash-triage/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="crash-triage-from-a-pile-of-crashes-to-understood-bugs">/crash-triage: from a pile of crashes to understood bugs</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-research/skills/crash-triage/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="crash-triage-from-a-pile-of-crashes-to-understood-bugs">/crash-triage: from a pile of crashes to understood bugs</h2>
 <p>Opposes: counting crashes instead of bugs, bucketing by address (ASLR and input changes move it), and trusting a fuzzer&#x27;s report without replaying it.</p>
 <h3 id="rules">Rules</h3>
 <ul>
@@ -161,20 +356,20 @@
 <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/crash_triage.py&quot; triage &lt;logs or folder&gt; --campaign &lt;name&gt;</code>
 Buckets use bug kind + access type + top 3 frames, plus the free and allocation sites for lifetime bugs. Allocator, sanitizer, libc and fuzzer-driver frames are stripped first, and every stack is cut below <code>LLVMFuzzerTestOneInput</code>, so the same bug buckets the same whether libFuzzer, the AFL++ driver or <code>repro_&lt;name&gt;</code> ran it. Use <code>--frames 5</code> if distinct bugs share a top-3 stack. <code>--with-lines</code> splits by line number. Re-running merges and keeps your marks.</li>
 <li><strong>Read every bucket.</strong> The hash is a starting point. Different inputs can share a bucket, and one bug can span buckets. When reading shows two buckets are the same defect:
-<code>crash_triage.py mark &lt;B&gt; --campaign &lt;name&gt; --merge-into &lt;A&gt; --note &quot;same missing length check in parse_box&quot;</code></li>
+<code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/crash_triage.py&quot; mark &lt;B&gt; --campaign &lt;name&gt; --merge-into &lt;A&gt; --note &quot;same missing length check in parse_box&quot;</code></li>
 <li><strong>Minimize</strong> each bucket&#x27;s representative: the engine&#x27;s minimizer first (<code>-minimize_crash=1</code>, <code>afl-tmin</code>), then by hand. Record it:
-<code>crash_triage.py mark &lt;B&gt; --campaign &lt;name&gt; --minimized &lt;path&gt;</code></li>
+<code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/crash_triage.py&quot; mark &lt;B&gt; --campaign &lt;name&gt; --minimized &lt;path&gt;</code></li>
 <li><strong>Distrust the instrument.</strong> Replay the minimized input outside the fuzzer, on a clean sanitizer build. Confirm the report is a real violation, not a harness artifact (wrong length passed, missing init, a harness-owned buffer). Record the build:
-<code>crash_triage.py mark &lt;B&gt; --campaign &lt;name&gt; --build &quot;libfoo 2.4.1 @ 1a2b3c, clang 18, ASan+UBSan&quot;</code></li>
+<code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/crash_triage.py&quot; mark &lt;B&gt; --campaign &lt;name&gt; --build &quot;libfoo 2.4.1 @ 1a2b3c, clang 18, ASan+UBSan&quot;</code></li>
 <li><strong>Root-cause.</strong> Name the defect class (§11 §2 vocabulary), the invariant that broke, and the input field that drives it. Read the code at the top frame; do not guess from the stack.</li>
 <li><strong>Reachability and influence.</strong> Is the path reachable pre-auth or zero-click on a default build, or only from the harness? Do attacker bytes reach the dangerous operands (size, offset, the freed object)?
-<code>crash_triage.py mark &lt;B&gt; --campaign &lt;name&gt; --reachability pre-auth --influence full --driving-field &quot;box.size (u32 at offset 0)&quot;</code>
+<code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/crash_triage.py&quot; mark &lt;B&gt; --campaign &lt;name&gt; --reachability pre-auth --influence full --driving-field &quot;box.size (u32 at offset 0)&quot;</code>
 Use <code>harness-only</code> when you have not shown a real path. That is honest, and it keeps the bucket at R0.</li>
-<li><strong>Rank and route.</strong> <code>crash_triage.py show --campaign &lt;name&gt;</code> lists each bucket with its rung and missing gates. Hand R1 buckets marked ready to <code>/exploitability</code>. File the rest as LEADs; a dull crash can be a chain component later.</li>
+<li><strong>Rank and route.</strong> <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/crash_triage.py&quot; show --campaign &lt;name&gt;</code> prints the bucket table, then each open bucket&#x27;s rung, the gates it still misses, &quot;ready for /exploitability&quot; on the buckets that are, and how many are ready. Hand those to <code>/exploitability</code>; it opens a finding folder for each (see its Inputs). File the rest as LEADs; a dull crash can be a chain component later.</li>
 <li><strong>Feed the variant engine.</strong> Every root-caused bug becomes a query (<code>/variants</code>) and a directed-fuzz prior.</li>
 </ol>
 <h3 id="output">Output</h3>
-<p><code>.labyrinth/triage/&lt;campaign&gt;/buckets.json</code> and <code>triage.md</code>. Per bucket: id, kind, access, frames, free/alloc sites, inputs, representative reproducer, minimized path, build, reachability, influence, driving field, rung (none, R0 or R1), missing gates, status.</p>
+<p><code>.labyrinth/triage/&lt;campaign&gt;/buckets.json</code> and <code>triage.md</code>. When <code>--campaign</code> names a <code>/fuzz</code> campaign, <code>triage</code> and <code>mark</code> also set <code>metrics.unique_crash_buckets</code> in <code>.labyrinth/fuzz/&lt;campaign&gt;/campaign.json</code> to the number of buckets not merged into another. Per bucket: id, kind, access, frames, free/alloc sites, inputs, representative reproducer, minimized path, build, reachability, influence, driving field, rung (none, R0 or R1), missing gates, status.</p>
 <p>The verdict per bucket stays a LEAD until <code>/exploitability</code> and <code>/impact-check</code> say otherwise. A crash is R0, &quot;reachable defect&quot;, never a security claim by itself.</p>
 <h3 id="doctrine-2">Doctrine</h3>
 <ul>
@@ -188,10 +383,10 @@ Use <code>harness-only</code> when you have not shown a real path. That is hones
 <li><code>/variants</code> for every root-caused bug.</li>
 <li><code>/challenge</code> before any bucket becomes a finding, then <code>/root-cause</code> and <code>/report</code> (labyrinth-report).</li>
 </ul>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/fuzz/"><span>Previous</span><code>/fuzz</code></a><a class="next" href="/skills/exploitability/"><span>Next</span><code>/exploitability</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

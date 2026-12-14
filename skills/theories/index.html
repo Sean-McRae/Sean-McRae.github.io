@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,21 +135,175 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-hunt/">Hunt</a></p>
 <h1><code>/theories</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">The recursive theory loop with its ledger (IDEA through CONFIRMED, REFUTED, BLOCKED or PARKED), sources A to N, and depth, budget and kill criteria.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when filing, reviewing, re-ranking or closing theories, at the start of a hunting session, after any experiment result, or when asked what is open. Keeps the theory ledger honest: exact statuses, only experiments move them, every branch has a budget and kill criteria, and every result spawns the next theories.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/theories [list | review | &lt;theory id&gt;]</code></pre>
-<p>Typed in full it is <code>/labyrinth-hunt:theories</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/theories [list | review | &lt;theory id&gt;]</code></pre><p>Typed in full it is <code>/labyrinth-hunt:theories</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-hunt@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-hunt/">Hunt</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-hunt@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-hunt/">Hunt</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/theories</code> keeps the theory ledger, <code>.labyrinth/theories.json</code>, honest. Every theory has exactly one status (IDEA, TESTABLE, EXPERIMENTING, CONFIRMED PRIMITIVE, REFUTED, BLOCKED or PARKED), and <code>theories.py</code> refuses the moves the doctrine forbids: no testing without both predictions, no experimenting without kill criteria and a budget, no confirmation or refutation without a recorded experiment, no parking without the condition that would bring it back.</p>
+<p>It also makes every result spawn the next theories, reviews the ledger for spent budgets and missing reasons, re-ranks what is open, and mines the post-mortems for what keeps going wrong. The ledger is the continuity between sessions: theories that live only in context get forgotten, promoted on reasoning alone, or never die.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Run it at the start of a session, after any experiment result, when you want to file, review, re-rank or close theories, or when someone asks what is open.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>&quot;What&#x27;s open, and what should I test next?&quot;</td><td><strong>/theories</strong></td></tr>
+<tr><td>The ledger is thin for an app</td><td><a href="/skills/attack-ideas/">/attack-ideas</a></td></tr>
+<tr><td>A theory is TESTABLE and you are about to test it</td><td><a href="/skills/experiment/">/experiment</a> (it moves the status for you)</td></tr>
+<tr><td>A theory is confirmed and you want its chain partners</td><td><a href="/skills/chain-bugs/">/chain-bugs</a></td></tr>
+<tr><td>You want to call a theory a finding</td><td>Not this. A theory is never reported; confirmed primitives go to <a href="/skills/impact-check/">/impact-check</a></td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A contract from <a href="/skills/setup/">/setup</a> (live tests need an in-scope or lab asset).</li>
+<li>Nothing else: the first <code>theories.py add</code> creates the ledger.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Re-ground.</strong> Read the contract&#x27;s scope and <code>theories.py list --open --rank</code> before anything else. Never rely on context for what was predicted or refuted.</li>
+<li><strong>File new theories</strong> with the full record (every flag is on the <a href="/skills/attack-ideas/">/attack-ideas</a> page). Near-duplicates are refused by semantic signature: surface, class, assumption and mechanism.</li>
+<li><strong>Make it testable.</strong> <code>move &lt;id&gt; TESTABLE</code> needs a surface or target, the assumption, the manipulation and both predictions, written before the test.</li>
+<li><strong>Open the branch</strong> with <a href="/skills/experiment/">/experiment</a>, which moves the theory to EXPERIMENTING with kill criteria and a budget. Effort is booked with <code>theories.py spend</code>; exit 2 means the budget is spent.</li>
+<li><strong>Close by result, never by mood.</strong> Experiments confirm and refute. By hand you only BLOCK (with a reason) or PARK (with a reason and an unpark condition).</li>
+<li><strong>Recurse on every result.</strong> Children are filed with <code>--parent</code>; depth is tracked and refused past the limit (5 by default). A confirmed primitive gets <a href="/skills/chain-bugs/">/chain-bugs</a> and <code>--chain-checked</code>; a refutation asks what the component assumes instead; a surprise asks why.</li>
+<li><strong>Review.</strong> <code>theories.py review</code> exits 1 on spent budgets, branches without kill criteria, theories past their depth limit, missing predictions or reasons, PARKED without an unpark condition, CONFIRMED without evidence, and CONFIRMED that spawned nothing.</li>
+<li><strong>Re-rank</strong> with <code>list --open --rank</code>.</li>
+<li><strong>Mine the post-mortems</strong> with <code>stats</code> and the REFUTED reasons: a control that keeps holding is a strength and a <a href="/skills/verify-controls/">/verify-controls</a> input; unused sources A to N are the next place to look.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th>Move</th><th>What the tool requires</th></tr></thead>
+<tbody>
+<tr><td>to TESTABLE</td><td>surface or target, assumption, manipulation, both predictions</td></tr>
+<tr><td>to EXPERIMENTING</td><td>kill criteria and a budget (hours or trials); a live test needs an in-scope or lab asset</td></tr>
+<tr><td>to CONFIRMED PRIMITIVE</td><td>a recorded experiment that supports it, and <code>--evidence</code></td></tr>
+<tr><td>to REFUTED</td><td>a recorded experiment that refutes it, and <code>--reason</code>: wrong-assumption, control-held, unreachable, not-present or untestable-as-framed</td></tr>
+<tr><td>to BLOCKED</td><td><code>--reason</code></td></tr>
+<tr><td>to PARKED</td><td><code>--reason</code> and <code>--unpark</code></td></tr>
+<tr><td>out of BLOCKED, PARKED or REFUTED</td><td><code>--note</code> saying what changed</td></tr>
+</tbody>
+</table></div>
+<p>CONFIRMED PRIMITIVE is terminal. &quot;Instrument error&quot; is never a refutation.</p>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/theories
+/theories list
+/theories review
+/theories T-007</code></pre>
+<p>The script:</p>
+<pre data-lang="bash"><code class="language-bash">T=&quot;${CLAUDE_PLUGIN_ROOT}/scripts/theories.py&quot;
+python3 &quot;$T&quot; add --title T --source A [--source C] [fields...] [--parent ID] [--dup-ok]
+python3 &quot;$T&quot; set ID --field value ... [--chain-checked]            # edit fields, never the status
+python3 &quot;$T&quot; set ID --reason POSTMORTEM                            # a REFUTED theory&#x27;s reason, after the fact
+python3 &quot;$T&quot; move ID STATUS [--reason R] [--unpark C] [--note N] [--evidence REF] [--kill K --budget-hours H --budget-trials N]
+python3 &quot;$T&quot; spend ID [--hours H] [--trials N]
+python3 &quot;$T&quot; list [--status S] [--open] [--rank] [--asset A] [--json]
+python3 &quot;$T&quot; show ID
+python3 &quot;$T&quot; review
+python3 &quot;$T&quot; chains
+python3 &quot;$T&quot; stats</code></pre>
+<p>Status aliases accepted on input: <code>TESTING</code> for EXPERIMENTING, <code>CONFIRMED</code> for CONFIRMED PRIMITIVE.</p>
+<p><code>--where</code> is <code>local</code>, <code>lab</code>, <code>live</code> or <code>any</code> (not decided yet, the default), the same words <code>experiment.py new --where</code> uses; the old word <code>either</code> is read as <code>any</code>. <code>--technique</code> names the technique or technique card a theory applies; <code>stats</code> lists the theories per technique, and <a href="/skills/stats/">/stats</a> computes hit rates from it.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Exit code</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Done; for <code>review</code>, &quot;ledger ok&quot;</td></tr>
+<tr><td>1</td><td><code>refused:</code> (an illegal move, a missing requirement, a near-duplicate, an unknown id), or <code>review</code> found rows</td></tr>
+<tr><td>2</td><td><code>spend</code>: the budget is spent, apply the kill criteria. Also argparse errors</td></tr>
+</tbody>
+</table></div>
+<h2 id="example">Example</h2>
+<p>The notes lab on port 4310, with five theories filed by <a href="/skills/attack-ideas/">/attack-ideas</a>.</p>
+<p>You type:</p>
+<pre data-lang="text"><code class="language-text">/theories review</code></pre>
+<p>Claude re-grounds on the ledger, then moves theories by the rules. Shortcuts are refused:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/theories.py move T-001 EXPERIMENTING
+refused: T-001: IDEA -&gt; EXPERIMENTING is not a legal move. From IDEA the ledger allows: BLOCKED, PARKED, TESTABLE.
+$ python3 plugins/labyrinth-hunt/scripts/theories.py move T-001 CONFIRMED
+refused: T-001: IDEA -&gt; CONFIRMED PRIMITIVE is not a legal move. From IDEA the ledger allows: BLOCKED, PARKED, TESTABLE. A theory is confirmed only by an experiment: move it to TESTABLE, then EXPERIMENTING, and record the experiment.
+$ python3 plugins/labyrinth-hunt/scripts/theories.py move T-001 TESTABLE
+T-001 -&gt; TESTABLE</code></pre>
+<p>The session-id theory turns out not to be worth a branch: the code draws the cookie from <code>crypto.randomBytes</code>. Parking needs both halves:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/theories.py move T-004 PARKED --reason &#x27;cookie is 16 random bytes from crypto.randomBytes&#x27;
+refused: T-004: PARKED needs --reason (what was tried) and --unpark (what would bring it back)
+$ python3 plugins/labyrinth-hunt/scripts/theories.py move T-004 PARKED --reason &#x27;cookie is 16 random bytes from crypto.randomBytes&#x27; --unpark &#x27;a build that changes how sid is generated&#x27;
+T-004 -&gt; PARKED</code></pre>
+<p>After <a href="/skills/experiment/">/experiment</a> confirms T-001 and refutes T-003, the review catches the recursion that hasn&#x27;t happened yet:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/theories.py review
+- T-001 is confirmed and has spawned nothing: ask &quot;what does this give me, and what could it combine with?&quot; (§5 RECURSE), then run chains</code></pre>
+<p>Claude runs <a href="/skills/chain-bugs/">/chain-bugs</a>, files the chain as a child of T-001 and marks the primitive:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/theories.py set T-001 --chain-checked
+T-001 updated
+$ python3 plugins/labyrinth-hunt/scripts/theories.py review
+ledger ok: every open branch has a budget, kill criteria and predictions</code></pre>
+<p>Once the chain theory T-006 has been tested (refuted: no key in any note body), the ledger reads:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/theories.py list
+ID      STATUS                SCORE  SRC    TITLE
+T-001   CONFIRMED PRIMITIVE    22.9  A      Any signed-in user reads another user&#x27;s note by id
+T-002   TESTABLE               17.1  C      /view/{id} renders another user&#x27;s note through the server-side fetch
+T-003   REFUTED                 5.7  J      A non-numeric note id reaches a lookup unparsed
+T-004   PARKED                  4.3  B      Session ids are predictable enough to guess bob&#x27;s
+T-005   IDEA                   17.1  E      A key pasted in a note leaks through the note read
+T-006   REFUTED                   -  E      IDOR -&gt; note bodies -&gt; another user&#x27;s API key
+6 theories</code></pre>
+<p>When a branch has used its budget, <code>spend</code> says so and exits 2:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/theories.py spend T-008 --trials 2 --hours 0.25
+T-008 spent 0.25h of -, 2 trials of 2
+BUDGET SPENT (trials): apply the kill criteria: 404 for 0102 and 00102</code></pre>
+<p><em>Abridged illustration of Claude&#x27;s state report:</em></p>
+<pre data-lang="markdown"><code class="language-markdown">LEDGER: 6 theories. 1 CONFIRMED PRIMITIVE, 2 REFUTED, 1 PARKED, 1 TESTABLE, 1 IDEA.
+TOP OPEN:
+1. T-002 (17.1) /view/{id} through the server-side fetch. Next: /experiment, alice GET /view/102.
+2. T-005 (17.1) key in a note body. Needs T-001&#x27;s read; overlaps T-006 (refuted, not-present): merge or park.
+REVIEW: clean.
+POST-MORTEMS: T-003 not-present (route regex takes digits only); T-006 not-present (no keys in note bodies).</code></pre>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>.labyrinth/theories.json</code></td><td>Every theory: id, status, sources, generator and technique, the record fields, provides and needs tags, cost, where, scores and profile fit, parent, children, depth and limit, budget and spend, kill criteria, experiments, evidence, reasons, unpark condition, surprises and the history of every move</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Can I edit <code>theories.json</code> by hand?</strong>
+Don&#x27;t. The tool checks every move, keeps the history and recomputes the dedup signature. <code>theories.py set</code> edits fields; only <code>move</code> (or an experiment) changes status.</p>
+<p><strong>A theory is REFUTED but I have a new angle. Now what?</strong>
+<code>move &lt;id&gt; TESTABLE --note &quot;&lt;the new access or technique&gt;&quot;</code>. Leaving REFUTED, BLOCKED or PARKED always needs <code>--note</code>. Often the cleaner path is a child theory with <code>--parent</code>.</p>
+<p><strong>A REFUTED theory has no post-mortem reason, or the wrong one.</strong>
+<code>theories.py set &lt;id&gt; --reason &lt;reason&gt;</code>, with one of wrong-assumption, control-held, unreachable, not-present or untestable-as-framed. It works only on a REFUTED theory, refuses <code>instrument-error</code> (that is a broken method, not a refutation), and adds a history line with the old reason. BLOCKED and PARKED take their reason with <code>move</code>.</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/theories.py set T-001 --reason control-held
+refused: T-001 is CONFIRMED PRIMITIVE: set --reason is for a REFUTED theory&#x27;s post-mortem. BLOCKED and PARKED take their reason with move</code></pre>
+<p><strong>What does exit 2 from <code>spend</code> mean?</strong>
+The branch has spent its hours or trials. Apply the kill criteria you wrote before you were attached: close it as REFUTED (through an experiment), BLOCKED or PARKED. <code>review</code> lists every spent branch until you do.</p>
+<p><strong>Why is a theory&#x27;s SCORE <code>-</code>?</strong>
+It has no impact, plausibility, novelty and cost scores. <code>theories.py set &lt;id&gt; --score-impact N ...</code> fills them; <code>show</code> explains the number once they exist.</p>
+<p><strong>I hit the depth limit filing a child.</strong>
+Each branch allows 5 levels by default. The refusal tells you to close the branch, or raise the limit on purpose with <code>theories.py set &lt;parent&gt; --depth-limit N</code>.</p>
+<p><strong>How is this different from <a href="/skills/experiment/">/experiment</a>?</strong>
+<code>/theories</code> keeps the ledger: filing, ranking, review, recursion. <code>/experiment</code> runs one test with controls and is the only thing that confirms or refutes.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li><code>theories.py list</code> shows exactly one status per theory, from the seven above.</li>
+<li>Moving IDEA straight to EXPERIMENTING or CONFIRMED prints <code>refused:</code> with the legal moves.</li>
+<li><code>review</code> exits 1 while any confirmed theory has spawned nothing or any branch has spent its budget.</li>
+<li>Every PARKED theory has an unpark condition, and every REFUTED one a post-mortem reason.</li>
+<li><code>list --open --rank</code> gives the next theory to test without you having to remember anything.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/attack-ideas/">/attack-ideas</a> → <strong>/theories</strong> → <a href="/skills/experiment/">/experiment</a> → <strong>/theories</strong> → <a href="/skills/chain-bugs/">/chain-bugs</a></p>
+<p>It is the ledger the whole hunt reads and writes. Every experiment result comes back here to recurse, and <a href="/skills/handoff/">/handoff</a> copies the counts and the top three into the handoff note before a break.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/guides/hunting/">Hunting a target</a></li>
+<li><a href="/skills/coverage/">/coverage</a> (counts theories per cell live from this file)</li>
+<li><a href="/skills/stuck/">/stuck</a></li>
+<li><a href="/doctrine/#section-5">§5 Theory crafting</a></li>
+<li><a href="/doctrine/#section-18">§18 Measurement</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-5">§5 Theory crafting</a>: The premise, The mission, The loop, Theory status, Sources of theories, Search strategy</li><li><a href="/doctrine/#section-6">§6 Worst-day theory crafting</a>: The shape of a good theory, Document the whole thing</li><li><a href="/doctrine/#section-7">§7 Research</a>: Close the loop</li><li><a href="/doctrine/#section-8">§8 Technique library</a>: Technique into hunts</li><li><a href="/doctrine/#section-15">§15 Coverage</a>: Dedup and kill rules</li><li><a href="/doctrine/#section-18">§18 Measurement</a>: Post-mortems</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-hunt/skills/theories/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="theories-the-ledger-is-the-continuity">/theories: the ledger is the continuity</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-hunt/skills/theories/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="theories-the-ledger-is-the-continuity">/theories: the ledger is the continuity</h2>
 <p>Opposes: theories that live only in context, promotion on reasoning alone, and branches that never die.</p>
 <p>A theory is never a finding. &quot;I believe this is exploitable&quot; is IDEA. Only an experiment moves a status, and <code>scripts/theories.py</code> refuses the moves the doctrine forbids.</p>
 <h3 id="inputs-and-outputs">Inputs and outputs</h3>
@@ -156,7 +319,7 @@
 <tr><td>to TESTABLE</td><td>surface or target, the assumption attacked, the manipulation, both predictions (true and false)</td></tr>
 <tr><td>to EXPERIMENTING</td><td>kill criteria and a budget (hours and/or trials) set now, before you are attached; a live test needs an asset that is in scope or your lab</td></tr>
 <tr><td>to CONFIRMED PRIMITIVE</td><td>an experiment in <code>experiments.json</code> that supports it, and <code>--evidence ledger:&lt;sha&gt;</code> or <code>blob:&lt;sha&gt;</code></td></tr>
-<tr><td>to REFUTED</td><td>an experiment that refutes it, and a post-mortem <code>--reason</code>: wrong-assumption, control-held, unreachable, not-present, untestable-as-framed</td></tr>
+<tr><td>to REFUTED</td><td>an experiment that refutes it, and a post-mortem <code>--reason</code>: wrong-assumption, control-held, unreachable, not-present, untestable-as-framed. A REFUTED theory whose reason is missing or wrong gets it with <code>theories.py set &lt;id&gt; --reason &lt;reason&gt;</code> (logged in its history)</td></tr>
 <tr><td>to BLOCKED</td><td><code>--reason</code> (what is in the way)</td></tr>
 <tr><td>to PARKED</td><td><code>--reason</code> and <code>--unpark</code> (the condition that would reopen it)</td></tr>
 <tr><td>out of BLOCKED, PARKED or REFUTED</td><td><code>--note</code> saying what changed: new access, a new technique, a new version</td></tr>
@@ -166,7 +329,7 @@
 <h3 id="steps">Steps</h3>
 <ol>
 <li><strong>Re-ground.</strong> Read the contract&#x27;s scope and the ledger before anything else: <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/theories.py&quot; list --open --rank</code>. Never rely on context to remember what you predicted or refuted.</li>
-<li><strong>File new theories</strong> with the full record (see <code>/attack-ideas</code> step 9 for every flag). A theory that cannot name its surface, its violated assumption, its predicted observable and its experiment is not admissible: rewrite it. The tool refuses near-duplicates by semantic signature (surface + class + assumption + mechanism); merge instead.</li>
+<li><strong>File new theories</strong> with the full record (see <code>/attack-ideas</code> step 9 for every flag). <code>--where</code> is local, lab, live or any (not decided yet; the old word &quot;either&quot; is read as any), the same words <code>experiment.py new --where</code> uses. <code>--technique</code> names the technique or technique card the theory applies, so <code>/stats</code> can measure hit rates per technique. A theory that cannot name its surface, its violated assumption, its predicted observable and its experiment is not admissible: rewrite it. The tool refuses near-duplicates by semantic signature (surface + class + assumption + mechanism); merge instead.</li>
 <li><strong>Make it testable.</strong> <code>theories.py move &lt;id&gt; TESTABLE</code> once both predictions are written. Write the predictions before the test, so you can&#x27;t fool yourself afterward.</li>
 <li><strong>Open the branch.</strong> <code>/experiment &lt;id&gt;</code> designs the experiment and moves it to EXPERIMENTING with <code>--kill</code>, <code>--budget-hours</code>, <code>--budget-trials</code>. Every trial is recorded with <code>theories.py spend &lt;id&gt; --trials N --hours H</code>; exit code 2 means the budget is spent.</li>
 <li><strong>Close by result, never by mood.</strong> <code>/experiment</code> records the result and moves the theory. Close a branch by hand only for BLOCKED or PARKED, with the reason and the unpark condition.</li>
@@ -178,7 +341,7 @@
 </ul></li>
 <li><strong>Review the discipline.</strong> <code>theories.py review</code> (exit 1 on any row): spent budgets, branches without kill criteria, theories past their depth limit, missing predictions or reasons, PARKED without an unpark condition, CONFIRMED without evidence, CONFIRMED that spawned nothing. Fix every row.</li>
 <li><strong>Re-rank.</strong> <code>theories.py list --open --rank</code>. Promote branches that produced surprises or confirmed primitives; park those that only confirmed your priors. Ask: &quot;what have I actually learned that changed my model, and which experiment will most reduce my uncertainty next?&quot;</li>
-<li><strong>Mine the post-mortems</strong> (<code>theories.py stats</code> and the REFUTED reasons): a control that keeps holding is a strength to note and a <code>/verify-controls</code> input; an assumption that is wrong the same way every time corrects the generator; sources A to N you have not used are the next place to look.</li>
+<li><strong>Mine the post-mortems</strong> (<code>theories.py stats</code> and the REFUTED reasons; a REFUTED theory with no reason gets one with <code>theories.py set &lt;id&gt; --reason &lt;reason&gt;</code>): a control that keeps holding is a strength to note and a <code>/verify-controls</code> input; an assumption that is wrong the same way every time corrects the generator; sources A to N you have not used are the next place to look.</li>
 </ol>
 <h3 id="integrity-checks-before-you-say-anything-about-a-theory">Integrity checks before you say anything about a theory</h3>
 <ul>
@@ -195,15 +358,15 @@
 <ul>
 <li><code>/experiment &lt;id&gt;</code> for the top TESTABLE theory.</li>
 <li><code>/chain-bugs</code> whenever a CONFIRMED PRIMITIVE or BLOCKED theory appears.</li>
-<li>A confirmed primitive with impact goes to <code>/impact-check</code> (is it IMPACT PROVEN?), then <code>/challenge</code>, then <code>/report</code>. A theory is never reported.</li>
+<li>A confirmed primitive with impact goes to <code>/challenge</code>, then <code>/impact-check</code> (is it IMPACT PROVEN?), then <code>/report</code>. A theory is never reported.</li>
 <li><code>/handoff</code> before a break: the ledger counts and top three go in the handoff note.</li>
 </ul>
 <h3 id="doctrine-2">Doctrine</h3>
 <p><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/05-theory-crafting.md</code> (THE LOOP, A THEORY HAS A STATUS, RECURSION DISCIPLINE, INTEGRITY OF THE PROCESS, COMPOUNDING, PERSIST OVER COMPACTION), <code>06-worst-day.md</code> (the theory record, quality gates), <code>15-coverage.md</code> (§5 dedup, specificity gate, kill rules, retain-everything), <code>18-measurement.md</code> (§5 post-mortems), <code>01-impact-discipline.md</code> (a theory is never a finding).</p>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/attack-ideas/"><span>Previous</span><code>/attack-ideas</code></a><a class="next" href="/skills/experiment/"><span>Next</span><code>/experiment</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

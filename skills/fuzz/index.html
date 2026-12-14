@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,21 +135,227 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-research/">Research</a></p>
 <h1><code>/fuzz</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">Picks a reachable entry point, builds a sanitizer harness, corpus and dictionary, picks the fuzzing style, and calls a solver only at gates it can&#x27;t pass.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when untrusted input meets complex parsing in memory-unsafe code, when a patch diff or static query names a suspect function, when a decoder or protocol parser is reachable zero-click, or when a fuzz campaign is stuck or needs a health check. Picks the fuzzing style, writes a harness skeleton with corpus and dictionary, sets kill criteria, and runs it only in the lab rig.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/fuzz &lt;target function signature or component&gt; [--engine libfuzzer|afl|both]</code></pre>
-<p>Typed in full it is <code>/labyrinth-research:fuzz</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/fuzz &lt;target function signature or component&gt; [--engine libfuzzer|afl|both]</code></pre><p>Typed in full it is <code>/labyrinth-research:fuzz</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-research@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-research/">Research</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-research@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-research/">Research</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/fuzz</code> sets up a fuzzing campaign you can trust and restart. It first asks whether the code is worth fuzzing at all (untrusted input, complex parsing, memory-unsafe code, a path an attacker can reach), picks the fuzzing style with the style-picker worksheet, and then runs <code>harness_template.py</code> to write a libFuzzer and AFL++ harness skeleton for one C function: a plain reproducer, a <code>build.sh</code> with ASan and UBSan, a dictionary pulled from the source, a seeded corpus and a <code>campaign.json</code> with reachability and kill criteria. Claude then finishes the harness by hand, validates it on known-good inputs, and runs it only inside your lab rig. It exists because most wasted fuzzing is a harness nobody can reach, a harness that is itself the bug, or a campaign with flat coverage that runs for days.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Reach for it when attacker bytes meet a parser or decoder in C or C++, when <a href="/skills/patch-diff/">/patch-diff</a> or <a href="/skills/variants/">/variants</a> named a suspect function, or when a campaign you already have is stuck. If the question is &quot;do two parsers disagree&quot; rather than &quot;does it crash&quot;, or you already have crashes, another skill fits better.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>A memory-unsafe parser takes attacker input and you can name its entry function</td><td><strong>/fuzz</strong> <code>&quot;&lt;C prototype&gt;&quot;</code></td></tr>
+<tr><td>A patch or query points at one function</td><td><a href="/skills/patch-diff/">/patch-diff</a> first, then <strong>/fuzz</strong> (directed style)</td></tr>
+<tr><td>Two implementations of one format, or a validator and a consumer</td><td><a href="/skills/parser-differential/">parser-differential</a></td></tr>
+<tr><td>A firmware service with no hardware to hand</td><td><a href="/skills/firmware/">/firmware</a>, then <strong>/fuzz</strong> (emulation style)</td></tr>
+<tr><td>No source, only a binary</td><td><a href="/skills/reverse/">/reverse</a> to recover the input format first</td></tr>
+<tr><td>The fuzzer already wrote crash files</td><td><a href="/skills/crash-triage/">/crash-triage</a></td></tr>
+<tr><td>Memory-safe code, no path an attacker reaches, or a live system you are not allowed to hit</td><td>Don&#x27;t fuzz. Use <a href="/skills/source-review/">/source-review</a> or <a href="/skills/theories/">/theories</a></td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A contract from <a href="/skills/setup/">/setup</a> that puts the component in scope.</li>
+<li>The target&#x27;s source and the exact C prototype of the entry function (and the header that declares it).</li>
+<li>Python 3 for <code>harness_template.py</code> (standard library only; it compiles nothing).</li>
+<li>For the fuzzing itself: clang with the compiler-rt runtimes (libFuzzer, ASan, UBSan; on Ubuntu <code>libclang-rt-18-dev</code>) and <code>llvm-symbolizer</code> for named stack frames.</li>
+<li>For the reproducer build alone: any compiler that links <code>-fsanitize=address,undefined</code>. gcc works.</li>
+<li>Optional: <code>afl-clang-fast</code> for the AFL++ build.</li>
+<li>A lab rig for building and running (<a href="/skills/lab/">/lab</a>, and <code>rig.wrapper</code> in the contract) when the target or its seeds were downloaded.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Should you fuzz?</strong> All of: untrusted input, complex parsing or state, memory-unsafe code, a way to reach it. If not, Claude stops and suggests another technique.</li>
+<li><strong>Reachability first.</strong> Claude writes down how attacker bytes reach the entry point (pre-auth, interaction, current version). If it cannot show the path, the campaign is marked &quot;unverified&quot; and Claude says so before you spend compute.</li>
+<li><strong>Picks the style</strong> from <code>references/worksheets/fuzzing-style-picker.md</code>: coverage-guided (the default), grammar-aware, directed, differential, snapshot, emulation, binary-only or live interface (your own instance, or in scope within rate limits).</li>
+<li><strong>Picks the entry point:</strong> the smallest function that still represents the reachable surface, called with the real init and options.</li>
+<li><strong>Writes the skeleton</strong> with <code>harness_template.py</code>. Buffers become exact-size heap copies so ASan catches over-reads, lengths are bound to their buffer, scalars come from the end of the input. Struct pointers, callbacks and varargs are left as TODO lines and listed on stderr.</li>
+<li><strong>Finishes the harness by hand:</strong> resolves each TODO the way the real caller does, initializes once, removes nondeterminism, resets globals per iteration.</li>
+<li><strong>Validates the harness</strong> on known-good and known-bad inputs before any long run.</li>
+<li><strong>Seeds and dictionary:</strong> spec vectors, the project&#x27;s tests, past crash inputs; magic values and keywords into <code>harness.dict</code>.</li>
+<li><strong>Builds and runs in the rig</strong> with <code>build.sh</code>. It refuses to run without <code>SRC</code>, skips AFL++ when <code>afl-clang-fast</code> is missing, and <code>TARGETS=repro</code> builds only the reproducer.</li>
+<li><strong>Watches health:</strong> exec/s, edges and last new coverage go into <code>campaign.json</code> under <code>metrics.runs</code>. <a href="/skills/crash-triage/">/crash-triage</a> with <code>--campaign &lt;name&gt;</code> keeps <code>metrics.unique_crash_buckets</code> up to date by itself. Flat coverage means a gate; fix the harness or use a solver on that one branch, never on the whole program.</li>
+<li><strong>Kills or reshapes</strong> when the kill criteria trip (default 24 hours with no new coverage). When one shallow bug stops every run, it files that crash, rebuilds only the fuzz target with the bug guarded out, keeps the reproducer unpatched, and fuzzes on.</li>
+<li><strong>Hands crashes to triage:</strong> each crash input is replayed on the reproducer build into a log next to it, then <a href="/skills/crash-triage/">/crash-triage</a>.</li>
+</ol>
+<p>Rules it holds to: your own builds or in-scope assets only, crash inputs and corpora stay under <code>.labyrinth/</code> and in the rig, and a crash is never more than R0/R1 until <a href="/skills/exploitability/">/exploitability</a> says otherwise.</p>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/fuzz &quot;&lt;C prototype&gt;&quot;
+/fuzz &quot;&lt;C prototype&gt;&quot; --engine libfuzzer
+/fuzz &quot;&lt;C prototype&gt;&quot; --engine afl
+/fuzz &lt;component name&gt;</code></pre>
+<p>With no <code>--engine</code>, the <code>fuzz_engine</code> plugin option decides (default <code>both</code>).</p>
+<p>The skeleton writer:</p>
+<pre data-lang="bash"><code class="language-bash">python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/harness_template.py&quot; &quot;int parse_box(const uint8_t *buf, size_t len, int flags)&quot; \
+  --header box.h --engine both --token &#x27;\x00\x00\x00\x18ftyp&#x27; --dict-from src/box.c \
+  --seed tests/data/min.mp4 --reachability &quot;upload thumbnailer -&gt; parse_box, pre-auth&quot;</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Flag</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>signature</code></td><td>The C prototype, as <code>ret name(type a, type b)</code></td></tr>
+<tr><td><code>--header H</code></td><td>Header to include. An existing file is included by its base name and its folder goes on the include path (as <code>&quot;-I$HERE/...&quot;</code>, relative to <code>build.sh</code>, when it is inside the project); use <code>&quot;&lt;x.h&gt;&quot;</code> for a system header</td></tr>
+<tr><td><code>--name NAME</code></td><td>Campaign name (default: the function name, with <code>_</code> as <code>-</code>)</td></tr>
+<tr><td><code>--out DIR</code></td><td>Output folder (default <code>.labyrinth/fuzz/&lt;name&gt;/</code>)</td></tr>
+<tr><td><code>--engine</code></td><td><code>libfuzzer</code>, <code>afl</code> or <code>both</code></td></tr>
+<tr><td><code>--token TEXT</code></td><td>A dictionary token; C escapes allowed (<code>\x89PNG</code>). Repeatable</td></tr>
+<tr><td><code>--dict-from FILE</code></td><td>A source file to pull string literals from. Repeatable</td></tr>
+<tr><td><code>--seed FILE</code></td><td>A seed copied into <code>corpus/</code>, named by content hash. Repeatable</td></tr>
+<tr><td><code>--max-tokens N</code></td><td>Cap on dictionary tokens</td></tr>
+<tr><td><code>--reachability TEXT</code></td><td>How attacker bytes reach the function (default <code>unverified</code>)</td></tr>
+<tr><td><code>--force</code></td><td>Overwrite files in an existing campaign folder</td></tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Exit</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Skeleton written</td></tr>
+<tr><td>2</td><td>A signature it cannot parse, or a refused overwrite of an existing campaign</td></tr>
+</tbody>
+</table></div>
+<p>The generated build, run from any folder:</p>
+<pre data-lang="bash"><code class="language-bash">SRC=&#x27;src/box.c src/util.c&#x27; CFLAGS=&#x27;-Iinclude -DHAVE_X&#x27; sh .labyrinth/fuzz/&lt;name&gt;/build.sh
+SRC=&#x27;src/box.c&#x27; TARGETS=repro CC=gcc sh .labyrinth/fuzz/&lt;name&gt;/build.sh</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Variable</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>SRC</code></td><td>Required. The target sources or static library. Without it: <code>build.sh: set SRC ...</code>, exit 2</td></tr>
+<tr><td><code>CFLAGS</code></td><td>The <code>-I</code> paths and defines the real build uses</td></tr>
+<tr><td><code>CC</code></td><td>Compiler (default <code>clang</code>)</td></tr>
+<tr><td><code>TARGETS</code></td><td>Any of <code>fuzz afl repro</code> (default all three). <code>repro</code> needs no fuzzer runtime</td></tr>
+</tbody>
+</table></div>
+<p>Then, from the campaign folder inside the rig:</p>
+<pre data-lang="bash"><code class="language-bash">&lt;rig.wrapper&gt; ./fuzz_&lt;name&gt; -dict=harness.dict -artifact_prefix=crashes/ -max_total_time=3600 -seed=1 corpus/</code></pre>
+<h2 id="example">Example</h2>
+<p>The fuzz lab, <code>labs/fuzz-lab/rec.c</code>, is a record parser with a planted heap over-read and a use after free. You type:</p>
+<pre data-lang="text"><code class="language-text">/fuzz &quot;int rec_parse(const uint8_t *buf, size_t len);&quot; --engine both</code></pre>
+<p>Claude reads <code>rec.h</code> for the prototype, notes that the lab has no real caller (so reachability is &quot;harness-only&quot;), picks the coverage-guided style, and writes two small seeds from the format in the lab README (<code>LREC</code>, version 2, then type, big-endian length, payload):</p>
+<pre data-lang="bash"><code class="language-bash">$ mkdir -p seeds
+$ printf &#x27;LREC\002N\000\002hiC\000\004\000\002ab&#x27; &gt; seeds/names.bin
+$ printf &#x27;LREC\002C\000\002\000\000N\000\003lab&#x27; &gt; seeds/checksum.bin</code></pre>
+<p>Then the skeleton (in this repository <code>${CLAUDE_PLUGIN_ROOT}</code> is <code>plugins/labyrinth-research</code>):</p>
+<pre data-lang="text"><code class="language-text">$ python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/harness_template.py&quot; &quot;int rec_parse(const uint8_t *buf, size_t len);&quot; \
+    --header labs/fuzz-lab/rec.h --engine both --dict-from labs/fuzz-lab/rec.c \
+    --seed seeds/names.bin --seed seeds/checksum.bin \
+    --reachability &quot;harness-only: lab target, no real caller&quot;
+wrote harness skeleton for rec_parse to .labyrinth/fuzz/rec-parse
+  1 dictionary token(s), 2 seed(s), engine both</code></pre>
+<p>No TODO lines: both parameters are a buffer and its length. The dictionary picked up the format&#x27;s magic from <code>rec.c</code>:</p>
+<pre data-lang="text"><code class="language-text">$ cat .labyrinth/fuzz/rec-parse/harness.dict
+# Dictionary for rec_parse. Add magic numbers, tags and keywords from the spec.
+kw1=&quot;LREC&quot;</code></pre>
+<p><code>campaign.json</code> records the parameters, seeds with their hashes, the metrics and the kill criteria (excerpt). Paths inside the project are stored relative to it, so the project can move:</p>
+<pre data-lang="json"><code class="language-json">{
+  &quot;name&quot;: &quot;rec-parse&quot;,
+  &quot;function&quot;: &quot;rec_parse&quot;,
+  &quot;headers&quot;: [&quot;labs/fuzz-lab/rec.h&quot;],
+  &quot;include_dirs&quot;: [&quot;labs/fuzz-lab&quot;],
+  &quot;parameters&quot;: [
+    {&quot;decl&quot;: &quot;const uint8_t *buf&quot;, &quot;name&quot;: &quot;buf&quot;, &quot;kind&quot;: &quot;buffer&quot;, &quot;cstring&quot;: false},
+    {&quot;decl&quot;: &quot;size_t len&quot;, &quot;name&quot;: &quot;len&quot;, &quot;kind&quot;: &quot;length&quot;, &quot;of&quot;: &quot;buf&quot;}
+  ],
+  &quot;manual_parameters&quot;: [],
+  &quot;reachability&quot;: &quot;harness-only: lab target, no real caller&quot;,
+  &quot;seeds&quot;: [
+    {&quot;from&quot;: &quot;seeds/names.bin&quot;, &quot;sha256&quot;: &quot;b0eb5928412419d9f5d454ef52959727af46e6f883d0e222fb9b9ce1c305da1a&quot;, &quot;bytes&quot;: 17},
+    {&quot;from&quot;: &quot;seeds/checksum.bin&quot;, &quot;sha256&quot;: &quot;0cb3c7dc5f4e3923548e65eadf5378695952b72461b8d8e388741a52b643ff5d&quot;, &quot;bytes&quot;: 16}
+  ],
+  &quot;metrics&quot;: {&quot;execs_per_sec&quot;: null, &quot;edges_covered&quot;: null, &quot;last_new_coverage_at&quot;: null, &quot;unique_crash_buckets&quot;: 0, &quot;runs&quot;: []},
+  &quot;kill_criteria&quot;: {&quot;no_new_coverage_hours&quot;: 24, &quot;action&quot;: &quot;reshape (seeds, grammar, dictionary, entry point) or retire&quot;},
+  &quot;status&quot;: &quot;skeleton&quot;
+}</code></pre>
+<p>This machine has gcc but no libFuzzer runtime, so Claude builds only the reproducer and validates the harness on both seeds. Each runs clean:</p>
+<pre data-lang="text"><code class="language-text">$ SRC=labs/fuzz-lab/rec.c CC=gcc TARGETS=repro sh .labyrinth/fuzz/rec-parse/build.sh
+$ cd .labyrinth/fuzz/rec-parse
+$ ./repro_rec_parse corpus/0cb3c7dc5f4e3923; echo &quot;exit $?&quot;
+running corpus/0cb3c7dc5f4e3923 (16 bytes)
+exit 0
+$ ./repro_rec_parse corpus/b0eb5928412419d9; echo &quot;exit $?&quot;
+running corpus/b0eb5928412419d9 (17 bytes)
+exit 0</code></pre>
+<p>The fuzz build itself needs clang with compiler-rt. Without it, the default build fails at link time:</p>
+<pre data-lang="text"><code class="language-text">$ SRC=labs/fuzz-lab/rec.c sh .labyrinth/fuzz/rec-parse/build.sh
+...
+/usr/bin/ld: cannot find /usr/lib/llvm-18/lib/clang/18/lib/linux/libclang_rt.fuzzer-x86_64.a: No such file or directory
+...
+clang: error: linker command failed with exit code 1 (use -v to see invocation)</code></pre>
+<p><a href="/guides/troubleshooting/">Troubleshooting</a> has the fix and the gcc reproducer-only fallback for that message.</p>
+<p><code>labs/run-fuzz.sh</code> runs this whole chain end to end. With clang and libFuzzer it fuzzes with fixed seeds, rebuilds the fuzz target with <code>-DFIXED_APPEND</code> when the shallow use after free masks the over-read, and checks the <code>-DFIXED</code> build survives a fuzz run. Without libFuzzer, the replay-only path swaps in known crash inputs for fuzzer finds and says so:</p>
+<pre data-lang="text"><code class="language-text">$ LAB_ALLOW_NO_FUZZER=1 CC=gcc labs/run-fuzz.sh .e2e/fuzz
+== preflight: which compiler and runtimes are here [0s]
+SKIP libFuzzer: no fuzzer runtime; replay-only mode with gcc (crash inputs are known ones, not fuzzer finds)
+ok compiler: gcc (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0), mode replay
+...
+ok campaign: harness, drivers, build.sh, dictionary (LREC), 2 seeds, no hand-built parameters
+...
+ok harness validated: both valid seeds run clean on the reproducer build
+== fuzz: SKIPPED (no libFuzzer runtime); the known crash inputs stand in for fuzzer finds [0s]
+ok replayed 4 known crash inputs, every one crashes the reproducer build
+...
+ok triage: 4 crash inputs -&gt; 2 buckets: heap-buffer-overflow READ in rec_checksum (x2), heap-use-after-free READ in rec_finish, freed in rec_append, allocated in rec_set_name (x2); each links its smallest input as the reproducer, rung R0
+...
+ok fixed build: all 6 saved crash and minimized inputs replay clean
+SKIP fixed-build fuzz run: no libFuzzer runtime
+PARTIAL: everything but the libFuzzer runs passed in 3s (LAB_ALLOW_NO_FUZZER=1, compiler gcc)</code></pre>
+<p>On a machine with clang and libFuzzer, the next step inside the rig is <code>./fuzz_rec_parse -dict=harness.dict -artifact_prefix=crashes/ -max_total_time=3600 -seed=1 corpus/</code>, then the replay loop at the end of <code>build.sh</code> and <a href="/skills/crash-triage/">/crash-triage</a>.</p>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>.labyrinth/fuzz/&lt;name&gt;/harness.c</code></td><td><code>LLVMFuzzerTestOneInput</code> and <code>LLVMFuzzerInitialize</code>, with TODO lines for anything it could not build from bytes</td></tr>
+<tr><td><code>afl_main.c</code></td><td>AFL++ persistent-mode driver; a one-shot stdin driver when built without <code>afl-clang-fast</code></td></tr>
+<tr><td><code>repro_main.c</code></td><td>Plain driver that replays saved inputs outside any fuzzer</td></tr>
+<tr><td><code>build.sh</code></td><td>libFuzzer + ASan + UBSan, AFL++, and the <code>-O0</code> reproducer build; MSan as a commented separate build</td></tr>
+<tr><td><code>harness.dict</code></td><td>Tokens from <code>--token</code> and string literals from <code>--dict-from</code></td></tr>
+<tr><td><code>corpus/</code></td><td>Seeds, named by content hash</td></tr>
+<tr><td><code>crashes/</code></td><td>Empty, for the engine&#x27;s artifacts and their replay logs</td></tr>
+<tr><td><code>campaign.json</code></td><td>Function, signature, headers and include folders, engine, sanitizers, parameters, reachability, seeds with sha256, metrics (<code>unique_crash_buckets</code> kept by <a href="/skills/crash-triage/">/crash-triage</a>), kill criteria, status. Paths inside the project are relative to it</td></tr>
+<tr><td><code>README.md</code></td><td>The harness checklist and next steps</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Which parts need clang with libFuzzer?</strong>
+Only the <code>fuzz</code> target in <code>build.sh</code> (<code>-fsanitize=fuzzer,...</code>) and the fuzzing runs. Writing the skeleton needs nothing but Python, and <code>TARGETS=repro</code> builds the reproducer with any compiler that links ASan and UBSan, gcc included. For named frames in sanitizer stacks you also want <code>llvm-symbolizer</code>.</p>
+<p><strong><code>build.sh: set SRC to the target sources ...</code> and exit 2. What now?</strong>
+The script takes the target from the environment on purpose. Set <code>SRC</code> to the source files or static library and <code>CFLAGS</code> to the include paths and defines, for example <code>SRC=&#x27;src/a.c src/b.c&#x27; CFLAGS=&#x27;-Iinclude&#x27; sh build.sh</code>.</p>
+<p><strong><code>error: ... already has harness.c, ... use --force to overwrite</code> (exit 2).</strong>
+The campaign folder exists, and you may have edited the harness by hand. Pick another <code>--name</code>, or pass <code>--force</code> only if you mean to throw your edits away.</p>
+<p><strong>The script printed <code>TODO by hand: struct box *b (pointer to a structured type)</code>.</strong>
+It cannot build structs, function pointers or varargs from raw bytes. Fill those in <code>harness.c</code> the way the real caller does, from the source or your <a href="/skills/reverse/">/reverse</a> notes. A harness that builds them wrong reports bugs the real program cannot have.</p>
+<p><strong>Every run stops at the same crash.</strong>
+A shallow bug hides the deeper ones, and <code>-fork</code> with <code>-ignore_crashes=1</code> does not help. File it, rebuild only the fuzz target with the bug guarded out (<code>CFLAGS=&#x27;-DMY_GUARD&#x27; TARGETS=fuzz sh build.sh</code>), keep the reproducer unpatched so saved inputs still replay, and note the patch in <code>campaign.json</code>.</p>
+<p><strong>A known crash replays on the reproducer but the fuzzer never reports it.</strong>
+The reproducer builds at <code>-O0</code> and the fuzz target at <code>-O1</code>. The optimizer can delete code whose result is unused. Build the reproducer at the fuzz build&#x27;s level to check, and make the harness use the result.</p>
+<p><strong>How is this different from parser-differential?</strong>
+<code>/fuzz</code> asks &quot;does it crash or trip a sanitizer&quot;. <a href="/skills/parser-differential/">parser-differential</a> asks &quot;do two parsers read the same bytes differently&quot;, which finds auth and parse bugs that never crash. A one-sided crash from a differential run comes back here or to <a href="/skills/crash-triage/">/crash-triage</a>.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li><code>.labyrinth/fuzz/&lt;name&gt;/</code> holds <code>harness.c</code>, <code>repro_main.c</code>, <code>build.sh</code>, <code>harness.dict</code>, <code>campaign.json</code> and your seeds in <code>corpus/</code>.</li>
+<li><code>campaign.json</code> has a reachability line that is not <code>unverified</code>, or you know why it still is.</li>
+<li>Every valid seed replays with exit 0 on <code>repro_&lt;name&gt;</code> before the first long run.</li>
+<li><code>harness.dict</code> contains the format&#x27;s magic values and keywords.</li>
+<li>Each crash replays on the reproducer build with an ASan or UBSan report whose stack names your target&#x27;s functions, not addresses.</li>
+<li><code>campaign.json</code> <code>metrics.runs</code> grows with each run, and the campaign is reshaped or retired when the kill criteria trip.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/recon/">/recon</a> or <a href="/skills/patch-diff/">/patch-diff</a> → <strong>/fuzz</strong> → <a href="/skills/crash-triage/">/crash-triage</a> → <a href="/skills/exploitability/">/exploitability</a> → <a href="/skills/report/">/report</a></p>
+<p><code>/fuzz</code> turns a reachable parser into crash inputs on a harness you can defend. Everything it finds goes through triage before anyone says &quot;bug&quot;, and every root-caused bug comes back as a query for <a href="/skills/variants/">/variants</a> and a directed-fuzz prior.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/skills/crash-triage/">/crash-triage</a></li>
+<li><a href="/skills/parser-differential/">parser-differential</a></li>
+<li><a href="/skills/firmware/">/firmware</a></li>
+<li><a href="/skills/lab/">/lab</a></li>
+<li><a href="/guides/research/">Research workflows</a></li>
+<li><a href="/doctrine/#section-12">Fuzzing</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-9">§9 Zero-click</a>: Where zero-click bugs live, Discovery methods, Safari/WebKit hunt recipes</li><li><a href="/doctrine/#section-12">§12 Fuzzing</a>: When and what to fuzz, Harness engineering, Fuzzing variants, Corpus and dictionary, Operating at scale</li><li><a href="/doctrine/#section-13">§13 Program analysis</a>: Symbolic and concolic execution</li><li><a href="/doctrine/#section-19">§19 Reverse engineering</a>: Feeding the rest of the stack</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-research/skills/fuzz/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="fuzz-reachability-instrumentation-corpus">/fuzz: reachability, instrumentation, corpus</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-research/skills/fuzz/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="fuzz-reachability-instrumentation-corpus">/fuzz: reachability, instrumentation, corpus</h2>
 <p>Opposes: fuzzing code no attacker reaches, harnesses that are themselves the bug, flat-coverage campaigns that burn compute for days, and live fuzzing of anything you are not authorized to hit.</p>
 <h3 id="rules">Rules</h3>
 <ul>
@@ -164,12 +379,12 @@
 <pre><code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/harness_template.py&quot; &quot;int parse_box(const uint8_t *buf, size_t len, int flags)&quot; \
   --header box.h --engine both --token &#x27;\x00\x00\x00\x18ftyp&#x27; --dict-from src/box.c \
   --seed tests/data/min.mp4 --reachability &quot;upload thumbnailer -&gt; parse_box, pre-auth&quot;</code></pre>
-Use the engine from the <code>fuzz_engine</code> plugin option unless the target calls for another. It writes <code>harness.c</code>, <code>afl_main.c</code>, <code>repro_main.c</code>, <code>build.sh</code>, <code>harness.dict</code>, <code>corpus/</code>, <code>crashes/</code>, <code>campaign.json</code> and <code>README.md</code> to <code>.labyrinth/fuzz/&lt;name&gt;/</code>. It compiles nothing. Buffers become exact-size heap copies so ASan sees over-reads (an empty buffer points at the end of a 1-byte block, so even <code>buf[0]</code> is caught). Lengths after a buffer are bound to it. Scalars come from the end of the input. Struct pointers, callbacks and varargs are left as TODO lines. A <code>--header</code> that is an existing file is included by its base name and its folder goes on the include path in <code>build.sh</code>.</li>
+Use the engine from the <code>fuzz_engine</code> plugin option unless the target calls for another. It writes <code>harness.c</code>, <code>afl_main.c</code>, <code>repro_main.c</code>, <code>build.sh</code>, <code>harness.dict</code>, <code>corpus/</code>, <code>crashes/</code>, <code>campaign.json</code> and <code>README.md</code> to <code>.labyrinth/fuzz/&lt;name&gt;/</code>. It compiles nothing. Buffers become exact-size heap copies so ASan sees over-reads (an empty buffer points at the end of a 1-byte block, so even <code>buf[0]</code> is caught). Lengths after a buffer are bound to it. Scalars come from the end of the input. Struct pointers, callbacks and varargs are left as TODO lines. A <code>--header</code> that is an existing file is included by its base name and its folder goes on the include path in <code>build.sh</code>. Paths are stored so the project can move: <code>build.sh</code> names folders inside the project relative to its own folder (<code>&quot;-I$HERE/../../../include&quot;</code>), and <code>campaign.json</code> stores headers, include folders and seed sources relative to the project. Paths outside the project stay absolute.</li>
 <li><strong>Finish the harness</strong> by hand (§12 §2): resolve every TODO the way the real caller does, init once in <code>LLVMFuzzerInitialize</code>, remove nondeterminism (seed RNGs, fix time, stub network and disk), reset globals per iteration. For stateful targets the input encodes a sequence of messages.</li>
 <li><strong>Validate the harness</strong> on known-good and known-bad inputs before the first long run, so the harness is not the bug.</li>
 <li><strong>Seed and dictionary</strong> (§12 §4): spec test vectors, conformance suites, the project&#x27;s own tests, past crash inputs for this format. Minimize the corpus by coverage. Add magic values, tags and keywords to <code>harness.dict</code>.</li>
 <li><strong>Build and run in the rig</strong> with <code>build.sh</code> (ASan + UBSan, both fatal; MSan as a separate build). It runs from any folder and takes the target from the environment: <code>SRC=&#x27;src/box.c src/util.c&#x27; CFLAGS=&#x27;-Iinclude -DHAVE_X&#x27; sh .labyrinth/fuzz/&lt;name&gt;/build.sh</code>. It refuses to run without <code>SRC</code>, skips the AFL++ build when <code>afl-clang-fast</code> is missing, and <code>TARGETS=repro</code> builds only the reproducer (no fuzzer runtime needed). It needs clang with the compiler-rt runtimes (Ubuntu: <code>libclang-rt-18-dev</code>) and <code>llvm-symbolizer</code> for named frames. Without <code>afl-clang-fast</code>, <code>afl_main.c</code> builds as a one-shot driver that reads one input from stdin. Run from the campaign folder, with a time cap and a fixed seed when you need a repeatable run: <code>&lt;rig.wrapper&gt; ./fuzz_&lt;name&gt; -dict=harness.dict -artifact_prefix=crashes/ -max_total_time=3600 -seed=1 corpus/</code>.</li>
-<li><strong>Watch health</strong> (§12 §6): record exec/s, edges, last new coverage and unique crash buckets in <code>campaign.json</code> under <code>metrics.runs</code>. Flat coverage means a gate (checksum, length, magic, decryption): fix the harness, dictionary or grammar, or use a solver on that one branch (§13 §4). Never run symbolic execution on a whole program.</li>
+<li><strong>Watch health</strong> (§12 §6): record exec/s, edges and last new coverage in <code>campaign.json</code> under <code>metrics.runs</code>. <code>metrics.unique_crash_buckets</code> is kept for you: <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/crash_triage.py&quot; triage</code> and <code>mark</code> with <code>--campaign &lt;name&gt;</code> (/crash-triage) set it to the number of buckets not merged into another. Flat coverage means a gate (checksum, length, magic, decryption): fix the harness, dictionary or grammar, or use a solver on that one branch (§13 §4). Never run symbolic execution on a whole program.</li>
 <li><strong>Kill or reshape</strong> when the kill criteria in <code>campaign.json</code> trip (default 24 hours with no new coverage): new seeds, grammar, dictionary or entry point, or retire it. Set <code>status</code> to <code>retired</code> with a reason.
 When one shallow bug crashes nearly every run, it hides the rest: each run, and each <code>-fork</code> job even with <code>-ignore_crashes=1</code>, stops at its first crash. File that crash, then rebuild only the fuzz target with the bug patched or guarded out (<code>CFLAGS=&#x27;-DMY_GUARD&#x27; TARGETS=fuzz sh build.sh</code>, or a local patch), keep the reproducer build unpatched so every saved input still replays, fuzz on, and rebuild the unpatched fuzz target before minimizing. Note the patch in <code>campaign.json</code> <code>metrics.runs</code>.
 If a known crash input replays on the <code>-O0</code> reproducer but the fuzz build (<code>-O1</code>) never reports it, the optimizer may have removed the buggy code because its result is unused; build the reproducer at the fuzz build&#x27;s <code>-O</code> level to check, and make the harness use the result.</li>
@@ -190,10 +405,10 @@ If a known crash input replays on the <code>-O0</code> reproducer but the fuzz b
 <li><code>/variants</code> for each root-caused bug.</li>
 <li><code>/challenge</code> before any crash becomes a finding, then <code>/report</code> (labyrinth-report).</li>
 </ul>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/patch-diff/"><span>Previous</span><code>/patch-diff</code></a><a class="next" href="/skills/crash-triage/"><span>Next</span><code>/crash-triage</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

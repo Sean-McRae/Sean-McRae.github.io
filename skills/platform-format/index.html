@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,25 +135,182 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-report/">Report</a></p>
 <h1><code>platform-format</code> <span class="badge badge-model">Model</span></h1>
 <p class="lead">Shapes the report for HackerOne, Bugcrowd, a vendor PSIRT or a CNA.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when building or checking submission.md for a specific destination (HackerOne, Bugcrowd, Intigriti, YesWeHack, a vendor PSIRT, a CNA, or an internal ticket). Picks the platform and checks the fields it needs.</p>
-<h2 id="use-it">Use it</h2>
-<p>Claude loads this skill on its own when the situation in <em>When to use it</em> comes up. You don't type it.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><p>Claude loads this skill on its own when the situation it describes comes up. You don't type it.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-report@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-report/">Report</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-report@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-report/">Report</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>platform-format</code> makes sure <code>submission.md</code> has the right shape for where the report is going: HackerOne (also Intigriti and YesWeHack), Bugcrowd, a vendor PSIRT, a CVE Numbering Authority, or an internal ticket. It picks the platform, reads that platform&#x27;s guide, fills the <code>finding.json</code> fields the guide needs, and rebuilds <code>submission.md</code> with <code>build-report.py --platform</code>.</p>
+<p>The full <code>report.md</code> stays the same whatever the platform. What changes is the copy you paste: the field names, the order, what leads (CVSS vector or Bugcrowd VRT priority), and extras like disclosure terms for a vendor. It exists because a vendor email pasted into a bounty form, or a bounty report sent to a PSIRT with no disclosure terms, costs you time and goodwill. Every <code>submission.md</code> starts with a comment saying nothing has been sent.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>This is a model skill: you never type it. Claude loads it when a submission has to be built or checked for a specific destination, usually inside <a href="/skills/report/">/report</a> or <a href="/skills/submit/">/submit</a>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>The report is built and you need the copy for a given platform</td><td>Ask for it (&quot;make the HackerOne version&quot;); Claude loads <strong>platform-format</strong></td></tr>
+<tr><td>You want the whole report built from a proven finding</td><td><a href="/skills/report/">/report</a> (pass <code>--platform</code> there)</td></tr>
+<tr><td>The report is READY and you want the send checklist</td><td><a href="/skills/submit/">/submit</a></td></tr>
+<tr><td>The wording of the report itself needs work</td><td><a href="/skills/polish/">/polish</a>, not this</td></tr>
+<tr><td>No report exists yet</td><td>Not this. <a href="/skills/report/">/report</a> first</td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A finding folder built by <a href="/skills/report/">/report</a>, with its plan and evidence folder.</li>
+<li>The engagement contract, whose <code>program.platform</code> is the default destination.</li>
+<li>The fields the platform&#x27;s guide lists in <code>finding.json</code>: <code>disclosure</code> for a vendor, <code>cve</code> for a CNA, <code>internal</code> for an internal ticket, <code>vrt</code> and <code>priority</code> for Bugcrowd.</li>
+<li>The program&#x27;s policy page (<code>program.policy_url</code>), for its own title format and required fields.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Pick the platform</strong>, in this order: what you said (<code>--platform</code>), then the platform of the last build (<code>bundle.json</code> <code>platform</code>, so a rebuild keeps it), then <code>program.platform</code> in <code>.labyrinth/contract.json</code>, then the plugin setting <code>platform</code>, then <code>hackerone</code>. The build prints where it took the platform from. <code>intigriti</code> is the HackerOne shape with its steps under &quot;Proof of concept&quot;. Aliases: <code>yeswehack</code> and <code>h1</code> use the HackerOne shape; <code>psirt</code> and <code>vendor-psirt</code> use the vendor shape; <code>lab</code> uses internal.</li>
+<li><strong>Read the platform&#x27;s guide</strong> in <code>references/platforms/</code> (<code>hackerone.md</code>, also for Intigriti, <code>bugcrowd.md</code>, <code>vendor-psirt.md</code>, <code>cna.md</code> or <code>internal.md</code>) and fill the <code>finding.json</code> fields it lists.</li>
+<li><strong>Rebuild.</strong> <code>build-report.py &lt;finding&gt; --plan &lt;plan&gt; --evidence &lt;ev&gt; --platform &lt;p&gt;</code> rewrites <code>submission.md</code> (and the rest of the bundle). <code>--plan</code> and <code>--evidence</code> are needed only when they are not <code>replay.json</code> and <code>evidence/</code>. A field the evidence and <code>finding.json</code> cannot fill stays as a <code>[NEEDS: ...]</code> marker, which <a href="/skills/final-check/">/final-check</a> fails.</li>
+<li><strong>Check the program&#x27;s own rules</strong>: title format, severity scale, required fields. Any change goes into <code>sections/</code> or <code>finding.json</code>, never into <code>submission.md</code> by hand. If the policy states no submission rules, Claude keeps the guide&#x27;s defaults and tells you the policy said nothing on format.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th>Platform</th><th>What submission.md holds</th></tr></thead>
+<tbody>
+<tr><td><code>hackerone</code></td><td>Asset, Weakness (CWE), Severity (paste the CVSS vector, not the score), Summary, Steps To Reproduce with curl, Supporting Material/References, Impact</td></tr>
+<tr><td><code>intigriti</code></td><td>The same as <code>hackerone</code>, with the steps under Proof of concept</td></tr>
+<tr><td><code>bugcrowd</code></td><td>Target, URL or location, VRT category, Priority (P1 to P5), Severity (CVSS), Description, Proof of concept, Impact, Remediation, Attachments</td></tr>
+<tr><td><code>vendor</code></td><td>Cover message (with your <code>disclosure.researcher_contact</code>), the whole report, disclosure terms (day 7, day 30, day N publication, CVE or not), Attachments</td></tr>
+<tr><td><code>cna</code></td><td>Vulnerability type, vendor, product, versions affected and fixed, attack type, impact, component, attack vector, discoverer, references, description, severity</td></tr>
+<tr><td><code>internal</code></td><td>Owner, ticket, fix-by date, severity, asset, reported by, summary, impact, short reproduction, fix and how to verify it</td></tr>
+</tbody>
+</table></div>
+<h2 id="usage">Usage</h2>
+<p>Model-invoked: no slash command. Claude loads it when you say things like:</p>
+<ul>
+<li>&quot;Format this for Bugcrowd.&quot;</li>
+<li>&quot;We&#x27;re sending this straight to the vendor&#x27;s PSIRT, build the email.&quot;</li>
+<li>&quot;Make the CVE request for the zip slip finding.&quot;</li>
+</ul>
+<p>The command it runs:</p>
+<pre data-lang="bash"><code class="language-bash">python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/build-report.py&quot; &lt;finding&gt; --platform &lt;hackerone|bugcrowd|intigriti|vendor|cna|internal&gt;
+python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/build-report.py&quot; &lt;finding&gt; --plan &lt;finding&gt;/replay-api.json --evidence &lt;finding&gt;/evidence-api --platform hackerone</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Flag</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>--platform P</code></td><td>The shape of <code>submission.md</code>. Also takes the aliases <code>yeswehack</code>, <code>h1</code>, <code>psirt</code>, <code>vendor-psirt</code>, <code>lab</code>. Without it, the platform of the last build</td></tr>
+<tr><td><code>--handle NAME</code></td><td>Your name on the report (else the plugin setting <code>handle</code>, else <code>finding.json</code> <code>disclosure.credit</code>)</td></tr>
+<tr><td><code>--plan</code>, <code>--evidence</code></td><td>The plan and evidence folder, when not <code>replay.json</code> and <code>evidence/</code></td></tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Exit</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Written. It also prints how many <code>[NEEDS: ...]</code> markers are left</td></tr>
+<tr><td>2</td><td>Bad input, for example an unknown platform name (the message lists the platforms and aliases)</td></tr>
+<tr><td>3</td><td>Refused: the finding is not IMPACT PROVEN, no exploit step passed, or a captured step failed</td></tr>
+</tbody>
+</table></div>
+<h2 id="example">Example</h2>
+<p>The zip slip lab&#x27;s finding, on a working copy at <code>.labyrinth/findings/zipslip-draft</code>. The contract says <code>internal</code>. Paths are relative to the repository root, which is the project folder in this run.</p>
+<p>You say:</p>
+<pre data-lang="text"><code class="language-text">This one&#x27;s going to a Bugcrowd program, format the submission for it.</code></pre>
+<p>Claude rebuilds with <code>--platform bugcrowd</code>:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-report/scripts/build-report.py .labyrinth/findings/zipslip-draft --platform bugcrowd
+wrote report.md, submission.md (bugcrowd, from --platform), poc.sh, replay.shared.json, evidence.zip and bundle.json in .labyrinth/findings/zipslip-draft
+2 [NEEDS: ...] marker(s) left for you to fill
+exit 0</code></pre>
+<p>The two markers are the Bugcrowd fields <code>finding.json</code> does not have yet:</p>
+<pre data-lang="markdown"><code class="language-markdown">&lt;!-- Prepared by build-report.py for bugcrowd. Nothing has been sent. Review, then paste or attach it yourself. --&gt;
+
+# Path traversal in unpack.py extract allows a crafted archive to write files outside the destination folder
+
+| Field | Value |
+|---|---|
+| Target | unpack.py (lab tool) |
+| URL / location | unpack.py (lab tool) |
+| VRT category | [NEEDS: Bugcrowd VRT category] |
+| Priority | [NEEDS: suggested VRT priority (P1-P5)] |
+| Severity (CVSS) | Medium 5.5 `CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:H/A:N` |</code></pre>
+<p><em>Abridged illustration of Claude&#x27;s reply:</em></p>
+<pre data-lang="text"><code class="language-text">Bugcrowd rates by VRT priority, not CVSS, so submission.md needs two fields finding.json lacks:
+- vrt: the closest VRT entry for what was demonstrated (a file write outside the destination,
+  shown with our own archive). It must not be an entry that needs impact we did not show.
+- priority: the P1 to P5 you suggest for that entry.
+Tell me which entry the program&#x27;s scope page uses for this class and I&#x27;ll add both and rebuild.</code></pre>
+<p>After <code>vrt</code> and <code>priority</code> go into <code>finding.json</code>, a plain rebuild keeps Bugcrowd, the platform of the last build, and prints:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-report/scripts/build-report.py .labyrinth/findings/zipslip-draft
+wrote report.md, submission.md (bugcrowd, from bundle.json, the platform of the last build), poc.sh, replay.shared.json, evidence.zip and bundle.json in .labyrinth/findings/zipslip-draft
+no [NEEDS: ...] markers left</code></pre>
+<p>Other shapes on the same finding. Intigriti has its own shape, whose steps heading is <code>## Proof of concept</code>; an alias picks its canonical shape:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-report/scripts/build-report.py .labyrinth/findings/zipslip-draft --platform intigriti
+wrote report.md, submission.md (intigriti, from --platform), poc.sh, replay.shared.json, evidence.zip and bundle.json in .labyrinth/findings/zipslip-draft
+no [NEEDS: ...] markers left
+$ python3 plugins/labyrinth-report/scripts/build-report.py .labyrinth/findings/zipslip-draft --platform yeswehack
+wrote report.md, submission.md (hackerone, from --platform), poc.sh, replay.shared.json, evidence.zip and bundle.json in .labyrinth/findings/zipslip-draft
+no [NEEDS: ...] markers left</code></pre>
+<p>A typo is refused:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-report/scripts/build-report.py .labyrinth/findings/zipslip-draft --platform hackerone2
+unknown platform &#x27;hackerone2&#x27; (from --platform): pass --platform with one of hackerone, bugcrowd, intigriti, vendor, cna, internal, or an alias: yeswehack and h1 (hackerone shape), psirt and vendor-psirt (vendor), lab (internal)
+exit 2</code></pre>
+<p>The vendor shape adds disclosure terms from <code>finding.json</code> <code>disclosure</code> (trimmed):</p>
+<pre data-lang="markdown"><code class="language-markdown">## Disclosure terms
+
+| | |
+|---|---|
+| Reported | 2026-12-14 |
+| Acknowledgement requested by | 2026-12-21 (day 7) |
+| Fix plan or status update requested by | 2027-01-13 (day 30) |
+| Proposed coordinated publication | 2027-03-14 (day 90), earlier if a fix ships and you agree, later only by agreement for an active fix |
+| CVE | Not requested; I can request one through a CNA if you are not one |
+...</code></pre>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>submission.md</code></td><td>The platform-shaped copy, starting with a comment that names the platform and says nothing has been sent</td></tr>
+<tr><td><code>bundle.json</code></td><td><code>platform</code>: which shape the last build used, and <code>attach</code>: what to attach</td></tr>
+<tr><td><code>finding.json</code></td><td>The platform fields you filled (<code>disclosure</code>, <code>cve</code>, <code>internal</code>, <code>vrt</code>, <code>priority</code>)</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Which platform does it use if I don&#x27;t say?</strong>
+The platform of the last build (<code>bundle.json</code> <code>platform</code>), then the contract&#x27;s <code>program.platform</code>, then the plugin setting <code>platform</code>, then <code>hackerone</code>. The build&#x27;s <code>wrote ...</code> line says which one and where it came from; the first line of <code>submission.md</code> and <code>bundle.json</code> <code>platform</code> show it too.</p>
+<p><strong>I built for Bugcrowd. Does a later rebuild keep it?</strong>
+Yes. A rebuild without <code>--platform</code> (after <a href="/skills/polish/">/polish</a> or <a href="/skills/retest/">/retest</a>, for example) uses the platform <code>bundle.json</code> recorded from the last build, and says so: <code>submission.md (bugcrowd, from bundle.json, the platform of the last build)</code>. Pass <code>--platform</code> to change it.</p>
+<p><strong>What about Intigriti and YesWeHack?</strong>
+<code>--platform intigriti</code> writes the HackerOne shape with the steps under &quot;Proof of concept&quot;, the name Intigriti&#x27;s form uses. YesWeHack (<code>yeswehack</code>) uses the HackerOne shape as it is. Neither needs a hand edit.</p>
+<p><strong>Why does Bugcrowd want VRT and not CVSS?</strong>
+Bugcrowd rates by VRT priority (P1 to P5). The CVSS vector stays in the report, but the submission leads with the VRT entry. Pick the entry for what the evidence shows, never one that needs impact you did not demonstrate (such as account takeover).</p>
+<p><strong>Can I edit submission.md by hand to match the program&#x27;s form?</strong>
+Put the change in <code>sections/</code> or <code>finding.json</code> and rebuild. A hand edit is lost at the next build, and <a href="/skills/final-check/">/final-check</a> checks the generated file.</p>
+<p><strong>Where does the vendor address come from?</strong>
+<code>finding.json</code> <code>disclosure.vendor_contact</code>, which you fill from the vendor&#x27;s own SECURITY.md, security.txt or PSIRT page. Never a guessed address. Your own address, the one the cover message gives, goes in <code>disclosure.researcher_contact</code>. An older finding with only <code>disclosure.contact</code> still builds: the cover reads it as your address, and the build prints a note asking you to split it.</p>
+<p><strong>When should I use the CNA shape?</strong>
+After the vendor has been told, not instead of telling them. Ask the vendor&#x27;s own CNA first if it is one. The description states only what was demonstrated.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li>The first line of <code>submission.md</code> names the platform you meant and says nothing has been sent.</li>
+<li><code>build-report.py</code> prints <code>no [NEEDS: ...] markers left</code>.</li>
+<li>The fields in <code>submission.md</code> match the platform&#x27;s form (Asset and Weakness for HackerOne, VRT and Priority for Bugcrowd, disclosure terms for a vendor).</li>
+<li><code>bundle.json</code> <code>platform</code> matches the destination.</li>
+<li>The title follows the program&#x27;s format where its policy states one.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/report/">/report</a> → <a href="/skills/final-check/">/final-check</a> → <strong>platform-format</strong> → <a href="/skills/submit/">/submit</a></p>
+<p><a href="/skills/report/">/report</a> builds the first <code>submission.md</code>; this skill reshapes it whenever the destination changes, and <a href="/skills/submit/">/submit</a> checks it is the right one before you send.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/skills/submit/">/submit</a>: the send checklist and status tracking</li>
+<li><a href="/skills/report/">/report</a>: the <code>--platform</code> flag on the full pipeline</li>
+<li><a href="/guides/settings/">Settings reference</a>: the <code>platform</code> and <code>handle</code> settings</li>
+<li><a href="/doctrine/#section-3">Bounty hunting</a>: submission and pipeline</li>
+<li><a href="/doctrine/#section-4">Evidence standard</a>: writing standard</li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-3">§3 Bounty hunting</a>: Submission and pipeline</li><li><a href="/doctrine/#section-4">§4 Evidence standard</a>: Writing standard</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-report/skills/platform-format/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="platform-format-the-right-shape-for-the-right-inbox">platform-format: the right shape for the right inbox</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-report/skills/platform-format/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="platform-format-the-right-shape-for-the-right-inbox">platform-format: the right shape for the right inbox</h2>
 <p>Opposes: a vendor email pasted into a bounty form, and a bounty report sent to a PSIRT with no disclosure terms.</p>
 <h3 id="steps">Steps</h3>
 <ol>
-<li>Platform, in order: what the user said, then <code>program.platform</code> in <code>.labyrinth/contract.json</code>, then the plugin setting <code>platform</code>, then hackerone. Aliases: intigriti and yeswehack use the hackerone shape; psirt uses vendor.</li>
-<li>Read the guide for it: <code>${CLAUDE_PLUGIN_ROOT}/references/platforms/hackerone.md</code>, <code>bugcrowd.md</code>, <code>vendor-psirt.md</code>, <code>cna.md</code> or <code>internal.md</code>. Fill the <code>finding.json</code> fields it lists (disclosure for vendor, cve for cna, internal for internal).</li>
+<li>Platform, in order: what the user said (<code>--platform</code>), then the platform the last build chose (<code>bundle.json</code> <code>platform</code>, so a rebuild keeps it), then <code>program.platform</code> in <code>.labyrinth/contract.json</code>, then the plugin setting <code>platform</code>, then hackerone. build-report.py prints where it took the platform from. Platforms: hackerone, bugcrowd, intigriti (the hackerone shape with its steps under &quot;Proof of concept&quot;), vendor, cna, internal. Aliases: yeswehack and h1 use hackerone; psirt and vendor-psirt use vendor; lab uses internal. An unknown name stops the build (exit 2) and lists the platforms and aliases.</li>
+<li>Read the guide for it: <code>${CLAUDE_PLUGIN_ROOT}/references/platforms/hackerone.md</code> (also intigriti), <code>bugcrowd.md</code>, <code>vendor-psirt.md</code>, <code>cna.md</code> or <code>internal.md</code>. Fill the <code>finding.json</code> fields it lists: <code>vrt</code> and <code>priority</code> for bugcrowd, <code>disclosure</code> (<code>researcher_contact</code>, <code>vendor_contact</code>) for vendor, <code>cve</code> for cna, <code>internal</code> for internal.</li>
 <li><code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/build-report.py&quot; &lt;finding&gt; --plan &lt;plan&gt; --evidence &lt;ev&gt; --platform &lt;p&gt;</code> rewrites <code>submission.md</code> (<code>--plan</code>/<code>--evidence</code> only when they are not replay.json and evidence/). It carries a first-line comment saying nothing has been sent.</li>
 <li>Check the program&#x27;s own rules (title format, severity scale, required fields) and adjust <code>sections/</code> or <code>finding.json</code>, never submission.md by hand. If the policy states no submission rules, keep the guide&#x27;s defaults and tell the user the policy said nothing on format.</li>
 </ol>
@@ -153,10 +319,10 @@
 <li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/03-bounty-hunting.md</code>: Submission and pipeline.</li>
 <li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/04-evidence-standard.md</code>: Writing standard.</li>
 </ul>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/redact/"><span>Previous</span><code>redact</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

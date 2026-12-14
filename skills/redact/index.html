@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,31 +135,186 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-report/">Report</a></p>
 <h1><code>redact</code> <span class="badge badge-model">Model</span></h1>
 <p class="lead">Masks third-party data and secrets as prefix plus hash, and logs what was redacted.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use after every capture and before evidence is shown, attached or shared, and whenever a file in a finding might hold a token, cookie, password, key or someone else&#x27;s data. Scrubs the evidence folder in place and keeps the originals outside it.</p>
-<h2 id="use-it">Use it</h2>
-<p>Claude loads this skill on its own when the situation in <em>When to use it</em> comes up. You don't type it.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><p>Claude loads this skill on its own when the situation it describes comes up. You don't type it.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-report@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-report/">Report</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-report@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-report/">Report</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>redact</code> scrubs an evidence folder in place so nothing secret leaves your machine. It runs <code>redact.py</code>, which masks plan secrets, credentials, cookies, keys, tokens, JWTs, sensitive URL and form parameters, secret-named JSON fields, emails and (in strict mode, the default) every token-shaped string, in every text file, HAR and text entry of every trace zip.</p>
+<p>Each value becomes its first four characters plus a sha256 prefix, <code>abcd…[sha256:&lt;12 hex&gt;]</code>, so a vendor who holds the real value can match it while the report never carries it. The original of every changed file goes to <code>.labyrinth/blobs/</code>, outside the evidence folder. Every mask is logged in <code>redactions.md</code> and <code>redactions.json</code>, and <code>hashes.txt</code> is rewritten. Pictures are never rewritten: they were masked at capture.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Claude loads <code>redact</code> after every capture and before evidence is shown, attached or shared, and whenever a file in a finding might hold a token, cookie, password, key or someone else&#x27;s data. You rarely call it by name: <a href="/skills/screenshots/">/screenshots</a> and <a href="/skills/report/">/report</a> run it as a fixed step between capture and verification.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>A capture just finished</td><td><strong>redact</strong> (Claude loads it), then <code>verify-shots.py --all-files</code></td></tr>
+<tr><td>You want to know what would be masked, without writing</td><td><code>redact.py &lt;ev&gt; --plan &lt;plan&gt; --check</code></td></tr>
+<tr><td>A picture shows a secret</td><td>Fix <code>redact.selectors</code> and capture again with <a href="/skills/screenshots/">/screenshots</a>; redact never edits pictures</td></tr>
+<tr><td>You want the whole bundle checked for leaks</td><td><a href="/skills/final-check/">/final-check</a></td></tr>
+<tr><td>You need to trace a quoted file to its bytes</td><td><a href="/skills/evidence-log/">/evidence-log</a></td></tr>
+<tr><td>Not for this: hiding data you should not have reached</td><td>Stop on that path and say so in Exposure detail; masking does not undo the access</td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>An evidence folder written by <code>capture.mjs</code> (<code>&lt;finding&gt;/evidence</code> by default).</li>
+<li>The plan that capture ran, so its <code>redact.secrets</code> are masked too.</li>
+<li>A project with <code>.labyrinth/</code> (the originals go to its <code>blobs/</code>); <code>--project</code> or <code>CLAUDE_PROJECT_DIR</code> points at it.</li>
+<li><code>python3</code>. Nothing else: it uses the standard library only.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Scrubs</strong> with <code>redact.py &lt;ev&gt; --plan &lt;plan&gt;</code>: text files by pattern, HAR files field by field (headers, cookies, query and form parameters, bodies, base64 bodies decoded and re-encoded), and every text entry of a trace zip, which is then rewritten.</li>
+<li><strong>Keeps the originals</strong> of every changed file in <code>.labyrinth/blobs/&lt;sha256&gt;</code> with a ledger line. Those are never attached.</li>
+<li><strong>Logs</strong> every mask in <code>redactions.md</code> and <code>redactions.json</code> (where, what, why, how many) and rewrites <code>hashes.txt</code>. After a re-capture into the same folder the old log is replaced, not extended.</li>
+<li><strong>Proves it</strong> with <code>verify-shots.py &lt;ev&gt; --plan &lt;plan&gt; --all-files</code>.</li>
+<li><strong>Stays idempotent.</strong> A second run on the same capture changes nothing. <code>--check</code> reports what it would mask and exits 1 if anything would change.</li>
+<li><strong>Keeps strict unless you have a reason.</strong> <code>--mode standard</code> (masks known secrets and credential patterns, keeps your own test accounts&#x27; emails) is used only when strict masks something the reader needs that you checked is not a secret, and the report says so.</li>
+<li><strong>Separates your data from anyone else&#x27;s.</strong> Data of your own test accounts (the contract&#x27;s <code>accounts</code>) may show; anyone else&#x27;s shows only its shape. If you reached real user data, the skill has you say so in Exposure detail and stop on that path.</li>
+</ol>
+<h2 id="usage">Usage</h2>
+<p>There is no slash command. Claude loads it on its own after a capture, before evidence is shared, and when a file might hold a secret. You might say:</p>
+<ul>
+<li>&quot;Scrub the evidence folder before I attach it.&quot;</li>
+<li>&quot;Is there anything secret left in evidence-api?&quot;</li>
+<li>&quot;Check the HAR for cookies before I send it.&quot;</li>
+</ul>
+<p>The script:</p>
+<pre data-lang="text"><code class="language-text">python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/redact.py&quot; &lt;evidence dir&gt; [--plan replay.json] [--project DIR] [--mode strict|standard] [--keep-email ADDR ...] [--check] [--json]</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Flag</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>--plan</code></td><td>The plan the capture ran; its <code>redact.secrets</code> are masked everywhere</td></tr>
+<tr><td><code>--project</code></td><td>The project that holds <code>.labyrinth/</code> (for the blobs and the ledger)</td></tr>
+<tr><td><code>--mode</code></td><td><code>strict</code> (default, or the plugin&#x27;s <code>redaction</code> setting) or <code>standard</code></td></tr>
+<tr><td><code>--keep-email</code></td><td>An address to keep in standard mode (repeatable)</td></tr>
+<tr><td><code>--check</code></td><td>Scan only, write nothing</td></tr>
+<tr><td><code>--json</code></td><td>Machine-readable output</td></tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Exit code</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Done, or clean with <code>--check</code></td></tr>
+<tr><td>1</td><td><code>--check</code> found something that would be masked</td></tr>
+<tr><td>2</td><td>Bad input</td></tr>
+</tbody>
+</table></div>
+<h2 id="example">Example</h2>
+<p>The notes lab&#x27;s HTTP plan, captured into <code>.labyrinth/findings/notes-idor/evidence-api</code>. After the capture, Claude checks first, then scrubs, then runs it again to show nothing is left:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-report/scripts/redact.py .labyrinth/findings/notes-idor/evidence-api --plan .labyrinth/findings/notes-idor/replay-api.json --check
+WOULD MASK cookie b2ca…[sha256:20f93952e61d] x1 in step-01-http.txt
+WOULD MASK cookie b2ca…[sha256:20f93952e61d] x2 in step-02-http.txt
+WOULD MASK cookie b2ca…[sha256:20f93952e61d] x2 in step-03-http.txt
+3 file(s) would change, 5 value(s) found (strict)
+[exit 1]
+$ python3 plugins/labyrinth-report/scripts/redact.py .labyrinth/findings/notes-idor/evidence-api --plan .labyrinth/findings/notes-idor/replay-api.json
+masked cookie b2ca…[sha256:20f93952e61d] x1 in step-01-http.txt
+masked cookie b2ca…[sha256:20f93952e61d] x2 in step-02-http.txt
+masked cookie b2ca…[sha256:20f93952e61d] x2 in step-03-http.txt
+3 file(s) changed, 5 value(s) masked (strict)
+$ python3 plugins/labyrinth-report/scripts/redact.py .labyrinth/findings/notes-idor/evidence-api --plan .labyrinth/findings/notes-idor/replay-api.json
+0 file(s) changed, 0 value(s) masked (strict)</code></pre>
+<p>The sign-in step afterwards. The password (the plan&#x27;s secret) was masked at capture; the session cookie by redact:</p>
+<pre data-lang="text"><code class="language-text"># Sign in as alice
+# curl
+curl -i -s -X POST &#x27;http://127.0.0.1:4310/login&#x27; -H &#x27;content-type: application/x-www-form-urlencoded&#x27; --data-binary &#x27;username=alice&amp;password=alic…[sha256:97db0e51044c]&#x27;
+...
+# response
+HTTP/1.1 303 See Other
+content-type: text/plain
+location: /notes
+set-cookie: sid=b2ca…[sha256:20f93952e61d]; HttpOnly; SameSite=Lax; Path=/</code></pre>
+<p>The masks table from the <code>redactions.md</code> it writes (the file also lists each original&#x27;s sha256, the capture-time masks and a log of runs):</p>
+<pre data-lang="markdown"><code class="language-markdown">| Where | What (masked) | Why | Count |
+|---|---|---|---|
+| `step-01-http.txt` | `b2ca…[sha256:20f93952e61d]` | cookie value | 1 |
+| `step-02-http.txt` | `b2ca…[sha256:20f93952e61d]` | cookie value | 2 |
+| `step-03-http.txt` | `b2ca…[sha256:20f93952e61d]` | cookie value | 2 |</code></pre>
+<p>Then the proof:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-report/scripts/verify-shots.py .labyrinth/findings/notes-idor/evidence-api --plan .labyrinth/findings/notes-idor/replay-api.json --all-files
+PASS step - secrets absent from every file: 1 secrets
+PASS step - redact.py pattern scan finds nothing left to mask: mode strict
+2/2 checks passed
+Checked: no browser screenshots in this capture (a text-only run), so no pixels were checked; 8 file(s) scanned for 1 plan secret(s) in every spelling; redact.py&#x27;s pattern scan (strict) over every text file and zip entry.</code></pre>
+<p>The capture-time part of the same <code>redactions.md</code> lists what capture.mjs masked before writing, the plan&#x27;s password in the step&#x27;s text included:</p>
+<pre data-lang="markdown"><code class="language-markdown">## Masked at capture
+
+Masked by capture.mjs before the file was written: secrets on pages and in terminal frames, and the plan&#x27;s secrets in the text evidence and steps.json.
+
+| Where | What | Why | Count |
+|---|---|---|---|
+| run.webm | `video not recorded` | the plan names secrets, and video cannot be masked |  |
+| step-01-http.txt | `alic…[sha256:97db0e51044c]` | listed in the plan&#x27;s redact.secrets, masked at capture | 2 |</code></pre>
+<p>If redact never ran, both checks catch it. On a copy of the zip slip finding (<code>t-nored</code>) whose redaction log was removed:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-report/scripts/verify-shots.py .labyrinth/findings/t-nored/evidence --plan .labyrinth/findings/t-nored/replay.json --all-files
+PASS step - secrets absent from every file: 0 secrets
+FAIL step - redaction log present: no redactions.json: run redact.py on this folder before sharing it
+1/2 checks passed
+...
+$ python3 plugins/labyrinth-report/scripts/check-report.py .labyrinth/findings/t-nored
+...
+[ ] Redaction log present: run redact.py on evidence
+...</code></pre>
+<p>verify-shots exits 1 there. It also fails when redact.py ran but a file added afterwards still holds something its pattern rules would mask.</p>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>&lt;ev&gt;/redactions.md</code></td><td>What was masked, in which file, why and how often; the originals table; capture-time masks; a log of runs. Ships with the evidence</td></tr>
+<tr><td><code>&lt;ev&gt;/redactions.json</code></td><td>The same, for scripts</td></tr>
+<tr><td><code>&lt;ev&gt;/hashes.txt</code></td><td>Rewritten over the cleaned files</td></tr>
+<tr><td><code>.labyrinth/blobs/&lt;sha256&gt;</code></td><td>The original of each changed file. Never share it</td></tr>
+<tr><td><code>.labyrinth/ledger.jsonl</code></td><td>One line per changed file, original and new sha256</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Why does a masked value keep four characters?</strong>
+So the vendor can match it. They hash the value they hold and compare it with the sha256 prefix; the first characters help them find it. Values shorter than 12 characters keep no prefix.</p>
+<p><strong>My screenshot shows a token. Will redact fix it?</strong>
+No. Pictures are never rewritten. Add the element to <code>redact.selectors</code> and capture again; capture paints the mask before the picture is written.</p>
+<p><strong>The verifier passed before I ran redact. Was redact needed?</strong>
+Yes. verify-shots searches for the plan&#x27;s own secrets. A session cookie that is not in <code>redact.secrets</code> stays in clear in the <code>.txt</code>, HAR and trace files until redact runs, and <code>check-report.py</code> fails a bundle with no redaction log.</p>
+<p><strong>Strict masked an ID the reader needs. What now?</strong>
+Check it is not a secret, then use <code>--mode standard</code>, or keep strict and explain the value in the report. If you use standard, say so in the report.</p>
+<p><strong>I re-captured into the same folder. Is the old log mixed in?</strong>
+No. The log belongs to one capture; after a re-capture it is replaced, not extended.</p>
+<p><strong>Where did the original files go, and can I delete them?</strong>
+To <code>.labyrinth/blobs/</code> under their sha256, which <a href="/skills/evidence-log/">/evidence-log</a> can read back and verify. Keep them for your own records; they are never part of the bundle.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li>A second run prints <code>0 file(s) changed, 0 value(s) masked</code>.</li>
+<li><code>redact.py --check</code> exits 0.</li>
+<li><code>redactions.md</code> lists every mask with a reason.</li>
+<li>No cookie, Authorization or API-key header in a <code>.txt</code> or HAR shows a raw value.</li>
+<li><code>verify-shots.py --all-files</code> passes, and <code>check-report.py</code> shows <code>[x] Redaction log present</code> and <code>[x] No secret anywhere in the bundle</code>.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/screenshots/">/screenshots</a> → <strong>redact</strong> → <code>verify-shots.py</code> → <a href="/skills/report/">/report</a> → <a href="/skills/final-check/">/final-check</a></p>
+<p>Redact sits between capture and anything that reads the evidence, every time.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/guides/screenshots/">Screenshots and redaction</a></li>
+<li><a href="/guides/settings/">Settings reference</a> (the <code>redaction</code> setting)</li>
+<li><a href="/skills/evidence-log/">/evidence-log</a></li>
+<li><a href="/doctrine/#section-4">§4 Evidence standard</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-4">§4 Evidence standard</a>: Evidence artifacts</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-report/skills/redact/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="redact-nothing-secret-leaves-the-machine">redact: nothing secret leaves the machine</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-report/skills/redact/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="redact-nothing-secret-leaves-the-machine">redact: nothing secret leaves the machine</h2>
 <p>Opposes: a HAR with a live session cookie in the attachments, and a &quot;redacted&quot; value nobody can match.</p>
 <h3 id="steps">Steps</h3>
 <ol>
 <li><code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/redact.py&quot; &lt;ev&gt; --plan &lt;plan&gt;</code> (<code>&lt;plan&gt;</code> is the plan the capture ran, default <code>&lt;finding&gt;/replay.json</code>; <code>&lt;ev&gt;</code> its evidence folder, default <code>&lt;finding&gt;/evidence</code>)
 <ul>
-<li>Masks plan secrets, credentials, cookies, keys, tokens, JWTs, sensitive URL and form parameters, secret-named JSON fields, emails, and (strict, the default) every token-shaped string, in every text file, HAR and trace zip entry. Pictures are not rewritten; they were masked at capture.</li>
+<li>Masks plan secrets, credentials, cookies, keys, tokens, JWTs, sensitive URL and form parameters, secret-named JSON fields, emails, and (strict, the default) every token-shaped string, in every text file, HAR and trace zip entry. Pictures are not rewritten; they were masked at capture. What capture.mjs masked (on pictures, and plan secrets in the text it wrote) is listed under <code>## Masked at capture</code> in <code>redactions.md</code>.</li>
 <li>Each value becomes <code>abcd…[sha256:&lt;12 hex&gt;]</code> so the vendor can match it.</li>
 <li>Originals go to <code>.labyrinth/blobs/&lt;sha256&gt;</code>, outside the evidence folder, with a ledger line. Never attach blobs.</li>
 <li>Writes <code>redactions.md</code> and <code>redactions.json</code> and rewrites <code>hashes.txt</code>, every time. After a re-capture into the same folder the old log is replaced, not extended.</li>
 </ul></li>
-<li>Prove it: <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/verify-shots.py&quot; &lt;ev&gt; --plan &lt;plan&gt; --all-files</code>.</li>
+<li>Prove it: <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/verify-shots.py&quot; &lt;ev&gt; --plan &lt;plan&gt; --all-files</code>. It fails when <code>redactions.json</code> is missing (redact.py never ran here) or when redact.py&#x27;s own pattern scan would still mask something, such as a file added after redact.py ran.</li>
 <li>Running it again on the same capture changes nothing. <code>--check</code> reports without writing (exit 1 if anything would change). Use <code>--mode standard</code> only when strict masks something the reader needs and you have checked it is not a secret; say so in the report.</li>
 <li>Data of your own test accounts (listed in the contract&#x27;s <code>accounts</code>) is how a cross-account bug is proven, and may show in the evidence. Data from anyone else (a real user&#x27;s record, another tenant) shows only its shape. If you reached real user data, say so in Exposure detail and stop on that path.</li>
 </ol>
@@ -159,10 +323,10 @@
 <ul>
 <li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/04-evidence-standard.md</code>: Evidence artifacts (and the redaction rules in Exposure detail).</li>
 </ul>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/final-check/"><span>Previous</span><code>/final-check</code></a><a class="next" href="/skills/platform-format/"><span>Next</span><code>platform-format</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

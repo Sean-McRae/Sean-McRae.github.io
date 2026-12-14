@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,21 +135,158 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-hunt/">Hunt</a></p>
 <h1><code>/stuck</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">The stuck protocol: re-enumerate, rotate vantage, read instead of spraying, research, then park with notes.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when a line of attack has stalled, a filter or control keeps blocking you, the same request has been tried more than once, a theory budget is spent with nothing to show, or you are tempted to &quot;try harder&quot; on the same input. Runs the stuck protocol in order and ends in a new angle or a written park, never in a loop.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/stuck [target or theory id]</code></pre>
-<p>Typed in full it is <code>/labyrinth-hunt:stuck</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/stuck [target or theory id]</code></pre><p>Typed in full it is <code>/labyrinth-hunt:stuck</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-hunt@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-hunt/">Hunt</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-hunt@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-hunt/">Hunt</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/stuck</code> runs the stuck protocol, in order, and ends in one of two places: a new angle filed as a theory, or a written park with the condition that would reopen the line. It starts by writing down what was actually tried, from the ledger and the experiment records rather than memory, because two attempts with the same variable are the loop you are in.</p>
+<p>From there it re-enumerates, rotates the vantage point, reads the code or spec instead of spraying payloads, researches what you don&#x27;t understand, and sets a kill criterion. When the criterion is hit, the theory and its coverage cell are parked with what was tried and what would bring them back, and you move to higher-value work. It exists because grinding the same input, spiralling in a rabbit hole, and quitting a hard target without writing down why all waste the next session too.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Run it when a line of attack has stalled, a filter or control keeps blocking you, the same request has gone out more than once, a theory&#x27;s budget is spent with nothing to show, or you feel like &quot;trying harder&quot; on the same input.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>Stalled, blocked, or repeating yourself</td><td><strong>/stuck</strong></td></tr>
+<tr><td>You haven&#x27;t mapped the surface around the target</td><td><a href="/skills/enumerate-first/">enumerate-first</a> (step 1 of the protocol)</td></tr>
+<tr><td>A filter blocks you and you have the source</td><td><a href="/skills/source-review/">/source-review</a></td></tr>
+<tr><td>You don&#x27;t understand the technology well enough</td><td><a href="/skills/study/">/study</a></td></tr>
+<tr><td>A theory has a fresh, untested angle</td><td>Not this. Run <a href="/skills/experiment/">/experiment</a> on it</td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>Theories and experiments in the ledger for the stalled line (<a href="/skills/theories/">/theories</a>, <a href="/skills/experiment/">/experiment</a>), so &quot;what was tried&quot; comes from records.</li>
+<li>Coverage cells for the target (<a href="/skills/coverage/">/coverage</a>), so a park can be recorded there too.</li>
+<li>The card <code>references/stuck-card.md</code> in the plugin.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol start="0">
+<li><strong>Write down what was tried,</strong> from the ledger and <code>experiment.py list --theory &lt;id&gt;</code>: each attempt, the variable it changed, its evidence reference. Two attempts with the same variable: stop.</li>
+<li><strong>Re-enumerate.</strong> Run <a href="/skills/enumerate-first/">enumerate-first</a> on the target, wider, and again from any new access.</li>
+<li><strong>Rotate vantage.</strong> Change the layer, component, protocol, role, encoding or assumption. Reframe the goal around the primitive you can reach. File the new angle with <code>theories.py add --parent &lt;id&gt; --generator T</code>.</li>
+<li><strong>Read, don&#x27;t spray.</strong> If a control blocks you, read the code or spec (<a href="/skills/source-review/">/source-review</a>, or <a href="/skills/reverse/">/reverse</a> without source), map each defense layer, and file the equivalent forms of the blocked construct as one parameterized theory.</li>
+<li><strong>Research the unknown</strong> with <a href="/skills/study/">/study</a> and <a href="/skills/patch-diff/">/patch-diff</a>.</li>
+<li><strong>Set a kill criterion.</strong> When &quot;exhausted for now&quot; is reached, park the theory (<code>--reason</code> and <code>--unpark</code>) and the coverage cell (<code>--reason</code>), then move to the top of <code>coverage.py gaps</code> or <code>theories.py list --open --rank</code>.</li>
+<li><strong>Never repeat a failed action.</strong> Before any retry, name the variable you are changing. No new variable: change targets.</li>
+</ol>
+<p>Every theory closed on the line gets its post-mortem reason. An instrument error is a broken method, not a safe target.</p>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/stuck
+/stuck T-008
+/stuck api.example.com</code></pre>
+<p>The commands it runs:</p>
+<pre data-lang="bash"><code class="language-bash">H=&quot;${CLAUDE_PLUGIN_ROOT}/scripts&quot;
+python3 &quot;$H/experiment.py&quot; list --theory ID
+python3 &quot;$H/theories.py&quot; show ID
+python3 &quot;$H/theories.py&quot; add --parent ID --generator T --source A-N --title &quot;the new angle&quot; [fields...]
+python3 &quot;$H/theories.py&quot; move ID PARKED --reason &quot;what was tried&quot; --unpark &quot;new access, version or technique that would reopen it&quot;
+python3 &quot;$H/coverage.py&quot; set --asset A --surface S --class C PARKED --reason &quot;same&quot;
+python3 &quot;$H/coverage.py&quot; gaps
+python3 &quot;$H/theories.py&quot; list --open --rank</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Exit code</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Recorded or listed</td></tr>
+<tr><td>1</td><td><code>refused:</code> (PARKED without <code>--unpark</code> on a theory, a coverage PARKED without <code>--reason</code>, an illegal move such as REFUTED to PARKED)</td></tr>
+<tr><td>2</td><td><code>theories.py spend</code>: the branch budget is spent, which is often what brings you here</td></tr>
+</tbody>
+</table></div>
+<h2 id="example">Example</h2>
+<p>The notes lab, this time the patched copy on port 4311 (<code>FIXED=1 PORT=4311 node labs/notes-app/server.js</code>). The line: does the IDOR survive the fix? T-008 guessed the fixed owner check might miss another form of the same id, and its experiment E-004 tried leading zeros:</p>
+<pre data-lang="text"><code class="language-text">$ curl -s -w &#x27; %{http_code}\n&#x27; -b .labyrinth/tmp/alice-fixed.jar http://127.0.0.1:4311/api/notes/0102; curl -s -w &#x27; %{http_code}\n&#x27; -b .labyrinth/tmp/alice-fixed.jar http://127.0.0.1:4311/api/notes/00102
+{&quot;error&quot;:&quot;not found&quot;} 404
+{&quot;error&quot;:&quot;not found&quot;} 404
+$ python3 plugins/labyrinth-hunt/scripts/theories.py spend T-008 --trials 2 --hours 0.25
+T-008 spent 0.25h of -, 2 trials of 2
+BUDGET SPENT (trials): apply the kill criteria: 404 for 0102 and 00102
+$ python3 plugins/labyrinth-hunt/scripts/experiment.py result E-004 refutes --observed &quot;0102 and 00102 both get 404 not found&quot; --evidence ledger:6cfb3f86ec33 --trials-run 2 --successes 0 --reason control-held
+E-004 refutes; T-008 -&gt; REFUTED
+rate: 0/2</code></pre>
+<p>The temptation is to try <code>00000102</code>, then <code>+102</code>. You type instead:</p>
+<pre data-lang="text"><code class="language-text">/stuck T-008</code></pre>
+<p>Step 0, from the records:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/experiment.py list --theory T-008
+E-004   T-008   lab    refutes           controls ok  leading zeros on the id
+1 experiment(s)</code></pre>
+<p>Step 3, read, don&#x27;t spray. The route regex and the fixed check, from the source:</p>
+<pre data-lang="text"><code class="language-text">$ grep -nE &#x27;fetch\(|location|sessions\.(get|set)|password !==|match\(/|FIXED&#x27; labs/notes-app/server.js
+...
+72:  const m = url.pathname.match(/^\/api\/notes\/(\d+)$/);
+76:    if (FIXED &amp;&amp; n.owner !== user) return send(404, &quot;application/json&quot;, JSON.stringify({ error: &quot;not found&quot; }));
+79:  const v = url.pathname.match(/^\/view\/(\d+)$/);
+81:    const r = await fetch(`http://127.0.0.1:${PORT}/api/notes/${v[1]}`, { headers: { cookie: req.headers.cookie || &quot;&quot; } });
+...</code></pre>
+<p>Only digits reach the handler, <code>Number()</code> folds every padded form to the same id, and the owner check runs on the note it found. More id spellings test the same variable. Step 2, rotate vantage: the HTML route. But line 81 shows <code>/view/{id}</code> fetches the same API with the caller&#x27;s cookie, so the fixed check runs first. Claude files the angle as a child and parks it with what would reopen it:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/theories.py add --title &quot;/view/{id} on the fixed build skips the owner check&quot; --asset 127.0.0.1:4311 --surface view-note --class authz --target labs/notes-app/server.js:81 --adversary &quot;alice, signed in&quot; --assumption &quot;the HTML route reads the store itself&quot; --manipulation &quot;as alice on :4311, GET /view/102&quot; --mechanism MISPLACED --predict-true &quot;page shows owner: bob&quot; --predict-false &quot;Note not found&quot; --impact &quot;the IDOR survives the fix on the HTML route&quot; --provides idor --cost cheap --where local --score-impact 4 --score-plausibility 1 --score-novelty 2 --score-cost 1 --profile-fit 4 --source G --generator T --parent T-008
+T-009 IDEA  /view/{id} on the fixed build skips the owner check
+$ python3 plugins/labyrinth-hunt/scripts/theories.py move T-009 PARKED --reason &quot;server.js:81 fetches /api/notes/{id} with the caller&#x27;s cookie, so the fixed owner check at :76 runs first&quot; --unpark &quot;a build where /view reads notes without the API&quot;
+T-009 -&gt; PARKED
+$ python3 plugins/labyrinth-hunt/scripts/coverage.py set --asset 127.0.0.1:4311 --surface view-note --class authz PARKED --reason &quot;same owner check as read-note via server.js:81; unpark on a build where /view reads notes directly&quot;
+127.0.0.1:4311 x view-note x authz -&gt; PARKED</code></pre>
+<p>Then on to the highest-value open work:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/theories.py list --open --rank
+ID      STATUS                SCORE  SRC    TITLE
+T-002   TESTABLE               17.1  C      /view/{id} renders another user&#x27;s note through the server-side fetch
+T-005   IDEA                   17.1  E      A key pasted in a note leaks through the note read
+T-007   IDEA                    8.6  A      GET /go answers 302 to any URL before sign-in
+3 theories</code></pre>
+<p><em>Abridged illustration of the stuck note</em>, <code>.labyrinth/stuck/127.0.0.1-4311-20261214T1050Z.md</code>:</p>
+<pre data-lang="markdown"><code class="language-markdown">TARGET / LINE OF ATTACK: note IDOR on the fixed build (:4311)
+THEORIES ON THIS LINE: T-008 REFUTED (control-held), T-009 PARKED      BUDGET LEFT: T-008 none (2 of 2 trials spent)
+WHAT I TRIED: E-004 leading zeros on the id (0102, 00102): 404, ledger:6cfb3f86ec33
+1 RE-ENUMERATE: no new routes to notes beyond /api/notes/{id} and /view/{id}
+2 ROTATE VANTAGE: HTML route instead of API: T-009
+3 READ, DON&#x27;T SPRAY: route regex takes digits only (:72); owner check after lookup (:76); /view goes through the API (:81)
+5 KILL CRITERION: met. Both routes reach the one check.
+OUTCOME: parked (a build where /view reads notes without the API)
+LESSON: in this app every note read funnels through one handler; test the handler, not id spellings.</code></pre>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>.labyrinth/stuck/&lt;target&gt;-&lt;utc&gt;.md</code></td><td>The stuck card filled in: what was tried with evidence, each protocol step&#x27;s result, the OUTCOME and the LESSON</td></tr>
+<tr><td><code>.labyrinth/theories.json</code></td><td>New angles as children (<code>--generator T</code>), PARKED moves with reason and unpark condition</td></tr>
+<tr><td><code>.labyrinth/coverage.json</code></td><td>PARKED or BLOCKED cells with reasons</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Can I park a REFUTED theory?</strong>
+No. REFUTED can only go back to TESTABLE, with a note. A refuted theory is already closed with its post-mortem reason; park the open theories and the coverage cell for the line instead.</p>
+<p><strong>What&#x27;s the difference between PARKED and BLOCKED?</strong>
+BLOCKED is non-terminal: something specific is in the way (access, scope, rules, tooling) and it needs <code>--reason</code>. PARKED means exhausted for now, with <code>--reason</code> (what was tried) and <code>--unpark</code> (what would reopen it). In coverage, PARKED is terminal and BLOCKED isn&#x27;t.</p>
+<p><strong>Why couldn&#x27;t I mark the refuted cell TESTED-REFUTED instead of parking?</strong>
+TESTED-REFUTED claims the surface was covered, so it needs the theory quota on that surface (10 by default). Below quota the tool refuses; PARKED with a reason records the honest state.</p>
+<p><strong>Does parking mean I gave up?</strong>
+No. The state stays for a later vantage or a new technique, and <code>--unpark</code> says what that is. Parked is not failed.</p>
+<p><strong>What if the lesson is worth keeping beyond this target?</strong>
+Write it up with <a href="/skills/technique-card/">/technique-card</a> so the same wall costs less next time.</p>
+<p><strong>How is this different from <a href="/skills/next/">/next</a>?</strong>
+<a href="/skills/next/">/next</a> tells you which skill to run when you&#x27;re unsure. <code>/stuck</code> is the procedure for a specific stalled line, ending in a new angle or a park.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li>The stuck note lists each attempt with the variable it changed and a ledger reference, not from memory.</li>
+<li>No retry in the log reuses a variable from an earlier attempt.</li>
+<li>The run ends with OUTCOME unstuck (a new theory id) or parked (an unpark condition), never &quot;keep trying&quot;.</li>
+<li>Every theory closed on the line has a post-mortem reason, and every parked one an unpark condition.</li>
+<li>The next step is the top of <code>coverage.py gaps</code> or <code>theories.py list --open --rank</code>.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/experiment/">/experiment</a> (budget spent) → <strong>/stuck</strong> → <a href="/skills/experiment/">/experiment</a> on the new angle, or <a href="/skills/coverage/">/coverage</a> gaps</p>
+<p>It is the exit from a loop. It sends you back into the hunt with either a new theory or a cleaner queue.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/guides/hunting/">Hunting a target</a></li>
+<li><a href="/skills/source-review/">/source-review</a></li>
+<li><a href="/skills/study/">/study</a></li>
+<li><a href="/doctrine/#section-14">§14 Offensive methodology</a></li>
+<li><a href="/doctrine/#section-8">§8 Technique library</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-5">§5 Theory crafting</a>: Recursion discipline</li><li><a href="/doctrine/#section-6">§6 Worst-day theory crafting</a>: Never running dry</li><li><a href="/doctrine/#section-8">§8 Technique library</a></li><li><a href="/doctrine/#section-14">§14 Offensive methodology</a>: The stuck protocol</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-hunt/skills/stuck/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="stuck-try-harder-with-defined-exits">/stuck: &quot;try harder&quot; with defined exits</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-hunt/skills/stuck/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="stuck-try-harder-with-defined-exits">/stuck: &quot;try harder&quot; with defined exits</h2>
 <p>Opposes: grinding the same input, spiraling in a rabbit hole, and quitting a hard target without writing down why.</p>
 <p>The one-page card is <code>${CLAUDE_PLUGIN_ROOT}/references/stuck-card.md</code>.</p>
 <h3 id="inputs-and-outputs">Inputs and outputs</h3>
@@ -171,14 +317,14 @@ LESSON: &lt;what changed in the model, the generators or the technique library&g
 <li>Unstuck: <code>/experiment &lt;new theory id&gt;</code>.</li>
 <li>Parked: <code>/coverage gaps</code> or <code>/next</code> for the next highest-value work.</li>
 <li>A lesson worth keeping: <code>/technique-card</code>, so the same wall costs less next time.</li>
-<li>Nothing here is a finding. A partial result that might matter goes through <code>/impact-check</code> and <code>/challenge</code> before anyone writes <code>/report</code>.</li>
+<li>Nothing here is a finding. A partial result that might matter goes through <code>/challenge</code> and <code>/impact-check</code> before anyone writes <code>/report</code>.</li>
 </ul>
 <h3 id="doctrine-2">Doctrine</h3>
 <p><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/14-offensive-methodology.md</code> (§2 the stuck protocol, §1 enumerate first, §6 the rhythm, §7 rails), <code>08-technique-library.md</code> (§5 when you get stuck, the incomplete-fix procedure, case C read don&#x27;t spray), <code>05-theory-crafting.md</code> (RECURSION DISCIPLINE: keep going, change the vantage point), <code>06-worst-day.md</code> (TECHNIQUES FOR NEVER RUNNING DRY), <code>18-measurement.md</code> (§4 respect kill criteria, §5 post-mortems).</p>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/verify-controls/"><span>Previous</span><code>/verify-controls</code></a><a class="next" href="/skills/chain-bugs/"><span>Next</span><code>/chain-bugs</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

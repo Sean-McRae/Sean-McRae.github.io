@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,21 +135,151 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-research/">Research</a></p>
 <h1><code>/new-bug-class</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">Abstraction ladder, semantic-gap and cross-domain search, novelty falsification and a detection query for a possible new class.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when a confirmed bug looks like it could live in many places, when a technique from one domain has not been tried in another, when two components that should agree may not, or when the known classes are exhausted on a target. Climbs from instance to violated property, maps semantic gaps between the roles that validate, parse, store and act, runs the cross-product of properties and domains, tests the cheapest sites, and earns the word &quot;new&quot; by trying to falsify it.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/new-bug-class &lt;a confirmed bug, a property, or a domain to cross&gt;</code></pre>
-<p>Typed in full it is <code>/labyrinth-research:new-bug-class</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/new-bug-class &lt;a confirmed bug, a property, or a domain to cross&gt;</code></pre><p>Typed in full it is <code>/labyrinth-research:new-bug-class</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-research@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-research/">Research</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-research@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-research/">Research</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/new-bug-class</code> turns one bug into a hunt for every place the same mistake can live. Claude climbs the abstraction ladder from the instance (this function, this input) to the mechanism, then to the violated property stated without reference to the code, then to the class: every system where that property is assumed. It maps the semantic gaps between the components that validate, parse, store and act, crosses known properties with the domains in your inventory, states a falsifiable hypothesis, writes a detection (a query or a differential harness), and tests the cheapest sites first. Before anything is called &quot;new&quot;, it searches hard for prior art and positions the result honestly. It exists because an instance is worth one bug and a class is worth many, and because overclaiming novelty is as dishonest as overclaiming impact.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Reach for it when a confirmed bug looks like it could live in many places, when a technique from one domain has not been tried in another, when two components that should agree may not, or when the known classes are exhausted on a target. For finding the siblings of one known pattern in one codebase, <a href="/skills/variants/">/variants</a> is lighter.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>A confirmed bug&#x27;s root cause sounds general, not local</td><td><strong>/new-bug-class</strong> <code>&lt;finding or property&gt;</code></td></tr>
+<tr><td>You want every other place one known pattern appears in this code</td><td><a href="/skills/variants/">/variants</a></td></tr>
+<tr><td>You suspect two components read the same data differently</td><td><a href="/skills/parser-differential/">parser-differential</a></td></tr>
+<tr><td>You read a writeup and want its hunt rules</td><td><a href="/skills/technique-card/">/technique-card</a></td></tr>
+<tr><td>You need to learn the domain first</td><td><a href="/skills/study/">/study</a></td></tr>
+<tr><td>You want to probe an out-of-scope system &quot;because it shares the property&quot;</td><td>Don&#x27;t. A class hypothesis authorizes nothing; each site obeys the contract</td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A starting point: a confirmed finding, a technique card in <code>.labyrinth/cards/</code>, a CVE, a patch diff, or a spec ambiguity from <a href="/skills/study/">/study</a>.</li>
+<li>The inventory of domains and components from <a href="/skills/recon/">/recon</a>, for the cross-product.</li>
+<li>A contract from <a href="/skills/setup/">/setup</a> for any site you test.</li>
+<li>Optionally Semgrep or CodeQL for detection queries; grep works too, and none is required.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Climbs the ladder</strong> in <code>.labyrinth/classes/&lt;slug&gt;.md</code>: A the instance, B the mechanism, C the violated property (one general assumption, no code references), D the class (every system where C is assumed). The rung-C property goes into the catalog <code>.labyrinth/classes/properties.md</code>, one line with its origin.</li>
+<li><strong>Maps the semantic gaps:</strong> names who validates, who parses, who stores or transforms, who acts, and asks where each pair could see different data. Families to probe include self-describing lengths and counts, provenance across a boundary, canonicalize-vs-interpret, dual parsers, duplicates and ordering, fail-open on unknown input, TOCTOU, and implicit inputs to a &quot;trusted&quot; operation.</li>
+<li><strong>Runs the cross-product</strong> of known properties and the domains in your inventory (queues, control planes, policy engines, serialization, AI/ML pipelines and agent tool calls, build systems, caches, CDNs, auth brokers, device stacks), and ranks the cells by deployment, criticality and how little anyone has looked.</li>
+<li><strong>States a falsifiable hypothesis</strong> (&quot;In systems of type T, X and Y disagree about Z, so an attacker who controls Z can ...&quot;) and files it in <a href="/skills/theories/">/theories</a>.</li>
+<li><strong>Populates rung D</strong> with concrete sites, and writes detection: a <a href="/skills/variants/">/variants</a> query for a code shape, or a <a href="/skills/parser-differential/">parser-differential</a> harness for a parse or decision split.</li>
+<li><strong>Tests the cheapest sites first</strong> with controls (<a href="/skills/experiment/">/experiment</a>).</li>
+<li><strong>Generalizes or refutes:</strong> several independent sites is likely a class; one site is an instance (still a finding); none is refuted, with the reason written down.</li>
+<li><strong>Falsifies novelty:</strong> searches CVEs, advisories, papers, talks, blogs and trackers under several names and the predecessor technology&#x27;s terms, with public-safe wording, and logs every search. It positions the result as &quot;a new instance or domain of a known property&quot;, &quot;a generalization of X&quot;, or, rarely, &quot;not previously described&quot;.</li>
+<li><strong>Defines it</strong> when real: the property, the preconditions that make a site vulnerable or safe, a minimized example, detection, affected sites, the fix pattern. A class you cannot detect systematically is a story, not a tool.</li>
+<li><strong>Sweeps</strong> every rung-D site (each confirmed site is its own finding) and <strong>plans disclosure</strong>, staged through each program when it spans vendors.</li>
+</ol>
+<p>Rules it holds to: a property is a THEORY until shown at a site with impact; a differential that changes nothing security-relevant is a quirk; pre-disclosure class details stay in <code>.labyrinth/classes/</code> and never go into public services.</p>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/new-bug-class &lt;finding id&gt;
+/new-bug-class &quot;&lt;a property, stated in one sentence&gt;&quot;
+/new-bug-class &quot;&lt;a domain to cross with the property catalog&gt;&quot;</code></pre>
+<p>There is no script of its own. Detection queries are stored with the <a href="/skills/variants/">/variants</a> query library, <code>query_library.py</code>:</p>
+<pre data-lang="bash"><code class="language-bash">python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/query_library.py&quot; add FILE --engine semgrep|codeql|grep --class CLASS --origin ORIGIN \
+  [--property TEXT] [--lang LANG] [--id ID] [--tag TAG ...] [--force]
+python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/query_library.py&quot; path ID
+python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/query_library.py&quot; record-run ID --target TARGET --hits N [--true-positives K]</code></pre>
+<p><code>--property</code> carries the rung-C property, so the query and the class stay linked. Exit 0 on success, 1 on a failed validation or no match, 2 on bad input.</p>
+<h2 id="example">Example</h2>
+<p>Start from the heap over-read in the fuzz lab (bucket <code>dff89019067e</code> from the <a href="/skills/crash-triage/">/crash-triage</a> example). You type:</p>
+<pre data-lang="text"><code class="language-text">/new-bug-class dff89019067e</code></pre>
+<p><em>Abridged illustration of Claude&#x27;s reply (<code>.labyrinth/classes/inner-count-vs-outer-len.md</code>):</em></p>
+<pre data-lang="markdown"><code class="language-markdown">## Ladder
+A instance:  rec_parse, a C record whose u16 count is checked with `count &gt; rlen`.
+B mechanism: an inner count is bounded by the enclosing record&#x27;s length, so the bytes
+             consumed by the count field itself are counted twice; the read runs up to
+             2 bytes past the record (past the buffer when the record is last).
+C property:  a nested length or count must be bounded by the bytes remaining after every
+             header that precedes it, not by the length of the container it sits in.
+D class:     every TLV, chunk or record parser with a length field inside a length field:
+             media containers, font tables, certificate extensions, network option lists.
+
+## Roles
+One parser both validates (rlen check) and consumes (rec_checksum). The gap is inside one
+function: the validator&#x27;s idea of &quot;available bytes&quot; differs from the consumer&#x27;s.
+
+## Hypothesis (filed in /theories)
+In record parsers with nested counts, the outer-length check and the inner read disagree
+about how many bytes are available, so an attacker who controls the count reads past the
+record by the size of the count field.
+
+## Detection
+grep query for the code shape `if (count &gt; rlen)` (the fixed form `count &gt; rlen - 2` must not match).</code></pre>
+<p>It stores the query with the property attached, then sweeps the code it has, here the labs (in this repository <code>${CLAUDE_PLUGIN_ROOT}</code> is <code>plugins/labyrinth-research</code>):</p>
+<pre data-lang="text"><code class="language-text">$ printf &#x27;%s\n&#x27; &#x27;if \((count|n|num|cnt)[a-z_]* &gt; (rlen|len|size)[a-z_]*\)&#x27; &gt; scratch/q/inner-count-vs-outer-len.grep
+$ python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/query_library.py&quot; add scratch/q/inner-count-vs-outer-len.grep --engine grep \
+    --class &quot;OOB read&quot; --origin &quot;fuzz-lab bucket dff89019067e&quot; \
+    --property &quot;an inner count is checked against the outer record length, not the bytes left after the count field&quot; \
+    --lang c --id inner-count-vs-outer-len
+stored inner-count-vs-outer-len in .labyrinth/queries/inner-count-vs-outer-len
+$ grep -rnE -f &quot;$(python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/query_library.py&quot; path inner-count-vs-outer-len)&quot; labs/
+labs/fuzz-lab/rec.c:98:            if (count &gt; rlen) { rc = -1; break; }   /* BUG 1: forgets the 2-byte count field */</code></pre>
+<p>One hit, the vulnerable line; the <code>#ifdef FIXED_CHECKSUM</code> form two lines above (<code>count &gt; rlen - 2</code>) does not match. One site is an instance, not a class.</p>
+<p><em>Abridged illustration, continued:</em></p>
+<pre data-lang="markdown"><code class="language-markdown">## Generalize or refute
+Sites tested: 1 (labs/fuzz-lab/rec.c). Confirmed: 1. Status: instance. Keep the property;
+sweep it across the inventory&#x27;s real parsers next.
+
+## Novelty search log
+Searched: &quot;length field includes header&quot; off-by-header, CWE-125 nested length,
+TLV inner length outer length check, &quot;count includes the count field&quot;.
+Positioning: new instance of a well-known property (nested length validated against the
+container). Not new.</code></pre>
+<p>The honest answer here is &quot;not new&quot;, and the query still earns its place: every later target gets swept with it.</p>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>.labyrinth/classes/properties.md</code></td><td>The property catalog: one rung-C property per line, with its origin</td></tr>
+<tr><td><code>.labyrinth/classes/&lt;slug&gt;.md</code></td><td>Ladder A to D, role map, cross-product cells tried, hypothesis, rung-D sites with results, novelty search log and positioning, definition, detection (query id or harness path), remediation, disclosure plan</td></tr>
+<tr><td><code>.labyrinth/queries/&lt;id&gt;/</code></td><td>The detection query and its metadata, via <a href="/skills/variants/">/variants</a></td></tr>
+<tr><td>Theory entries</td><td>The hypothesis and each site, in <code>.labyrinth/theories.json</code> via <a href="/skills/theories/">/theories</a></td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>How is this different from /variants?</strong>
+<a href="/skills/variants/">/variants</a> takes a known pattern and finds its siblings. <code>/new-bug-class</code> asks what general assumption the pattern breaks, and where else (in other code, other domains, other technologies) that assumption is made. It usually ends by handing a query back to <code>/variants</code>.</p>
+<p><strong>When can I call something new?</strong>
+Only after step 8: several searches under different names and the predecessor technology&#x27;s terms, each logged. Most results are honestly &quot;a new instance or domain of a known property&quot;. &quot;Not previously described&quot; is rare and needs the search log to back it.</p>
+<p><strong>The property holds at one site only. Did I waste my time?</strong>
+No. It is an instance and still a finding, and the property stays in the catalog for the next target. If it holds nowhere, the class file records why it was refuted.</p>
+<p><strong>Can I test a site outside my program because it shares the property?</strong>
+No. Defining and hunting classes is unlimited; testing a site obeys scope, program rules and your own accounts. A class hypothesis never authorizes probing an out-of-scope system.</p>
+<p><strong>Why can&#x27;t I search the exact bug details publicly?</strong>
+Pre-disclosure class details (sites, detection, examples) are sensitive. Searches use public-safe wording, and the class file stays in <code>.labyrinth/classes/</code> until coordinated disclosure.</p>
+<p><strong>What does a finished class look like?</strong>
+A precise property, the preconditions that make a site vulnerable or safe, a minimized reference example, a detection that runs (query or harness), the affected sites, the fix pattern and a disclosure plan. Without systematic detection it is a story, not a tool.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li>The rung-C property in your class file mentions no function, file or product.</li>
+<li><code>properties.md</code> has a line for it, with its origin.</li>
+<li>There is a detection that runs: a stored query or a differential harness.</li>
+<li>The site list says, per site, tested or not, and the result.</li>
+<li>The novelty section lists the actual searches, and the positioning matches what they found.</li>
+<li>Every confirmed site has its own finding, inside scope.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/variants/">/variants</a> or <a href="/skills/parser-differential/">parser-differential</a> → <strong>/new-bug-class</strong> → <a href="/skills/theories/">/theories</a> → <a href="/skills/experiment/">/experiment</a> → <a href="/skills/dupe-check/">/dupe-check</a> → <a href="/skills/challenge/">/challenge</a> → <a href="/skills/report/">/report</a></p>
+<p>This is where one confirmed bug becomes a property, a detection and a list of places to look. The class write-up cites its novelty search log; each site still goes through the normal finding path.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/skills/variants/">/variants</a></li>
+<li><a href="/skills/parser-differential/">parser-differential</a></li>
+<li><a href="/skills/technique-card/">/technique-card</a></li>
+<li><a href="/skills/study/">/study</a></li>
+<li><a href="/guides/research/">Research workflows</a></li>
+<li><a href="/doctrine/#section-16">New bug classes</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-2">§2 Autonomy and operations</a>: Invent</li><li><a href="/doctrine/#section-7">§7 Research</a>: Prior art and novelty</li><li><a href="/doctrine/#section-8">§8 Technique library</a>: The parser-class doctrine</li><li><a href="/doctrine/#section-16">§16 New bug classes</a>: The abstraction ladder, The semantic-gap taxonomy, Cross-product search, The discovery loop, Novelty falsification, Naming and defining a class, Rails</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-research/skills/new-bug-class/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="new-bug-class-instances-are-worth-one-bug-classes-are-worth-many">/new-bug-class: instances are worth one bug, classes are worth many</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-research/skills/new-bug-class/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="new-bug-class-instances-are-worth-one-bug-classes-are-worth-many">/new-bug-class: instances are worth one bug, classes are worth many</h2>
 <p>Opposes: stopping at the instance, transporting a payload instead of a property, and calling something &quot;new&quot; before searching hard for prior art.</p>
 <h3 id="rules">Rules</h3>
 <ul>
@@ -192,10 +331,10 @@ Add the rung-C property to the catalog <code>.labyrinth/classes/properties.md</c
 <li><code>/variants</code> and the parser-differential skill for detection; <code>/theories</code> and <code>/experiment</code> per site.</li>
 <li><code>/dupe-check</code> for each site, <code>/challenge</code> for each finding, then <code>/report</code>. The class write-up cites the novelty search log.</li>
 </ul>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/study/"><span>Previous</span><code>/study</code></a><a class="next" href="/skills/parser-differential/"><span>Next</span><code>parser-differential</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

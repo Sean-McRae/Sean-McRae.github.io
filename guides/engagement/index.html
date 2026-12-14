@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/" aria-current="page">Guides</a><a href="/skills/">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/" aria-current="page">Guides</a><a href="/skills/">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/" aria-current="page">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -131,8 +140,8 @@
 <ol>
 <li><strong>Reuse what exists.</strong> If a contract is already there it shows it and asks whether to update it or start over. It also looks in your research workspace folder (the <code>workspace_dir</code> setting) for earlier program data, and copies what helps without touching the originals.</li>
 <li><strong>Read the whole policy</strong> before touching anything: in-scope and out-of-scope assets, excluded bug classes, testing restrictions, rate limits, safe harbor and disclosure terms. If part of it can&#x27;t be read, it says which part and treats the rest as unknown.</li>
-<li><strong>Record every scope entry</strong> with its state and the policy line that says so.</li>
-<li><strong>Record the rules</strong>: rate limit, whether automated scanning is allowed, excluded classes, any required header.</li>
+<li><strong>Record every scope entry</strong> with its state and the policy line that says so, plus a <code>--note</code> where there is something to remember, such as the question to ask about an <code>UNKNOWN</code> asset.</li>
+<li><strong>Record the rules</strong>: rate limit, whether automated scanning is allowed, excluded classes, each required header.</li>
 <li><strong>Record test accounts</strong> by name and role only. Passwords, tokens and cookies never go in the contract.</li>
 <li><strong>Validate</strong> the contract and show it to you as a short table. Your confirmation that it matches the policy is the start of the engagement.</li>
 </ol>
@@ -144,32 +153,36 @@
 <tr><td><code>DECLARED_OUT_OF_SCOPE</code></td><td>The program excludes it.</td><td>Blocks it. Never actively touched.</td></tr>
 <tr><td><code>DISCOVERED_CANDIDATE</code></td><td>Found by recon and plausibly covered, but not literally listed.</td><td>Blocks it until you have ownership and coverage evidence and mark it in scope.</td></tr>
 <tr><td><code>THIRD_PARTY</code></td><td>SaaS, CDN, cloud or vendor infrastructure.</td><td>Blocks it. Inventory it, never test it.</td></tr>
-<tr><td><code>UNKNOWN</code></td><td>Unresolved.</td><td>Treated as out of scope.</td></tr>
+<tr><td><code>UNKNOWN</code></td><td>Unresolved.</td><td>Treated as out of scope. A host the contract lists as <code>UNKNOWN</code> is blocked even for a plain read.</td></tr>
 </tbody>
 </table></div>
+<p>A host the contract does not list at all is not one of these states, though <code>contract.py check</code> prints it as <code>UNKNOWN</code>. The scope gate blocks probe tools and writes to it (POST, PUT, PATCH, DELETE, a request body or an upload), but allows a plain read of a public page with curl, wget, WebFetch or a browser (documentation, a CVE entry). Record an ambiguous asset as <code>UNKNOWN</code> so that even reads are blocked.</p>
 <p>Loopback addresses and any <code>--lab-host</code> you name count as your own lab and are always allowed. A host that shares a domain with the program but isn&#x27;t declared in scope is blocked until you verify it. An exact entry beats a wildcard, so <code>status.acme.com</code> marked <code>THIRD_PARTY</code> stays blocked even when <code>*.acme.com</code> is in scope.</p>
-<p>When an asset&#x27;s status is ambiguous, record it as <code>UNKNOWN</code> and write down the question to ask the program. Never mark something in scope without the policy line that says so.</p>
+<p>When an asset&#x27;s status is ambiguous, record it as <code>UNKNOWN</code> and write the question to ask the program in <code>--note</code>. Never mark something in scope without the policy line that says so.</p>
 <h2 id="the-contract-tool">The contract tool</h2>
 <p><code>/setup</code> drives <code>scripts/contract.py</code> in the Core plugin, which writes to <code>.labyrinth/</code> in the current folder. You can run it yourself from the project folder, which is handy for checking a host. Ask Claude for the installed path, or use a clone of the repo:</p>
 <pre data-lang="bash"><code class="language-bash">python3 path/to/labyrinth/plugins/labyrinth-core/scripts/contract.py check api.acme.com status.acme.com 127.0.0.1</code></pre>
 <pre data-lang="text"><code class="language-text">api.acme.com	DECLARED_IN_SCOPE	*.acme.com
 status.acme.com	THIRD_PARTY	status.acme.com
 127.0.0.1	LAB	loopback</code></pre>
+<p><code>check</code> exits 0 only when every target is <code>DECLARED_IN_SCOPE</code> or <code>LAB</code>, and 1 when any is not (here <code>status.acme.com</code>), so a script can stop on it. A local file path is checked against <code>executable</code>, <code>package</code>, <code>app</code> and <code>other</code> entries, and a path entry covers that one file only, read from the project folder.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Command</th><th>What it does</th></tr></thead>
 <tbody>
-<tr><td><code>init --program NAME --platform P --policy-url URL [--lab-host H]</code></td><td>Starts the contract. Platforms: hackerone, bugcrowd, intigriti, yeswehack, vendor, cna, internal.</td></tr>
-<tr><td><code>scope ENTRY STATE --source &quot;where the policy says so&quot;</code></td><td>Adds or updates one scope entry.</td></tr>
-<tr><td><code>rule KEY VALUE</code></td><td>Sets a rule: <code>rate_limit_rps</code>, <code>automated_scanning</code> (allowed, restricted or prohibited), <code>required_header</code>.</td></tr>
+<tr><td><code>init --program NAME --platform P --policy-url URL [--lab-host H] [--evidence-dir DIR]</code></td><td>Starts the contract. Platforms: hackerone, bugcrowd, intigriti, yeswehack, vendor, cna, internal, lab, other; any other value is refused. <code>--evidence-dir</code> sets where findings live (default <code>.labyrinth/findings</code>).</td></tr>
+<tr><td><code>scope ENTRY STATE --source &quot;where the policy says so&quot; [--type T] [--note TEXT]</code></td><td>Adds or updates one scope entry. An empty <code>--source</code> is refused.</td></tr>
+<tr><td><code>rule KEY VALUE</code></td><td>Sets a rule: <code>rate_limit_rps</code>, <code>automated_scanning</code> (allowed, restricted or prohibited; anything else is refused), <code>required_header</code> (<code>&quot;Header: value&quot;</code>, one per call; every header is kept).</td></tr>
 <tr><td><code>exclude-class &quot;self-XSS&quot;</code></td><td>Records a bug class the program won&#x27;t accept.</td></tr>
-<tr><td><code>account NAME ROLE</code></td><td>Records a test account by name and role. Never a secret.</td></tr>
-<tr><td><code>check HOST ...</code></td><td>Prints each host&#x27;s scope state and the entry that decided it.</td></tr>
+<tr><td><code>account NAME ROLE</code></td><td>Records a test account by name and role, replacing an account of the same name. A value that looks like a credential is refused.</td></tr>
+<tr><td><code>rig &quot;WRAPPER&quot;</code></td><td>Sets the sandbox command the rig guard accepts (<code>rig.wrapper</code>); <code>rig &quot;&quot;</code> clears it.</td></tr>
+<tr><td><code>check HOST ...</code></td><td>Prints each host&#x27;s scope state and the entry that decided it. Exits 1 when any is not in scope or a lab host.</td></tr>
+<tr><td><code>settings</code></td><td>Prints the doctrine settings and where each value came from.</td></tr>
 <tr><td><code>show</code></td><td>Prints the contract.</td></tr>
 <tr><td><code>validate</code></td><td>Checks the contract against the schema rules; fix every line it prints.</td></tr>
 </tbody>
 </table></div>
 <h2 id="downloaded-code-and-the-lab-container">Downloaded code and the lab container</h2>
-<p>If you will run downloaded PoCs, binaries or firmware, set <code>rig.wrapper</code> in <code>.labyrinth/contract.json</code> to the command that runs things inside your lab container. The <a href="/plugins/labyrinth-core/#hook-rig_guard">rig guard</a> blocks downloaded code that runs anywhere else. Commands run through <code>docker run</code>, <code>podman run</code>, <code>bwrap</code>, <code>firejail</code>, <code>nsjail</code> or a VM are allowed already.</p>
+<p>If you will run downloaded PoCs, binaries or firmware, set the command that runs things inside your lab container with <code>contract.py rig &quot;docker run --rm -i --network none lab&quot;</code> (stored as <code>rig.wrapper</code>; <code>contract.py rule rig.wrapper</code> is refused). The <a href="/plugins/labyrinth-core/#hook-rig_guard">rig guard</a> blocks downloaded code that runs anywhere else. Commands run through <code>docker run</code>, <code>podman run</code>, <code>bwrap</code>, <code>firejail</code>, <code>nsjail</code> or a VM are allowed already.</p>
 <h2 id="keep-it-current">Keep it current</h2>
 <p>Re-run <code>/setup</code> when the program changes its scope, and at the start of each new hunt. The current published scope always wins over older notes. Before you stop for the day, run <a href="/skills/handoff/"><code>/handoff</code></a> so the next session starts where you left off.</p>
 </div><nav class="pager" aria-label="More guides"><a class="prev" href="/guides/install/"><span>Previous</span>Install and first run</a><a class="next" href="/guides/first-report/"><span>Next</span>Your first report</a></nav>

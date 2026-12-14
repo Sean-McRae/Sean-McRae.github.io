@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/" aria-current="page">Guides</a><a href="/skills/">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/" aria-current="page">Guides</a><a href="/skills/">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/" aria-current="page">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -139,11 +148,11 @@
 <div class="table-wrap"><table>
 <thead><tr><th>Rail</th><th>How it holds</th></tr></thead>
 <tbody>
-<tr><td>Scope gate</td><td>The same hook as interactive work, on every request: anything not in scope is blocked, whoever asked.</td></tr>
+<tr><td>Scope gate</td><td>The same hook as interactive work, on every request, whoever asked: probes and writes to anything not in scope are blocked, and so is any call to a host the contract records as out of scope, third party, candidate or UNKNOWN. Only plain reads of public pages no entry names get through.</td></tr>
 <tr><td>Rig guard</td><td>Downloaded PoCs, binaries and firmware run only inside the lab container.</td></tr>
 <tr><td>Query leak guard</td><td>Asks before a public search names the target or an open finding.</td></tr>
 <tr><td>Evidence logger</td><td>Every command and output is in the ledger, hashed, so every claim traces to a run.</td></tr>
-<tr><td>Integrity checks</td><td>A Stop hook runs the coverage and control checks after each cycle and fails loudly on any broken row.</td></tr>
+<tr><td>Integrity checks</td><td><code>autopilot.py end</code> runs the coverage, control and evidence checks as it closes each cycle, and a Stop hook runs them again every time the session tries to stop, blocking once while any row is broken.</td></tr>
 <tr><td>Context reload</td><td>Puts rule zero, the contract and the last handoff back after every compaction.</td></tr>
 <tr><td>Honest verdicts</td><td>Nothing the loop finds is called IMPACT PROVEN without <code>/challenge</code> and <code>/impact-check</code>.</td></tr>
 <tr><td>Nothing sent</td><td>Autopilot files findings into <code>.labyrinth/findings/</code>. Submitting is always your decision, through <a href="/skills/submit/"><code>/submit</code></a>.</td></tr>
@@ -158,7 +167,12 @@
 <h2 id="measuring-it">Measuring it</h2>
 <p><a href="/skills/benchmark/"><code>/benchmark</code></a> runs blind rediscovery tests on fixed, public CVEs with the hints stripped, on a held-out set, several times, and reports the mean and the spread. Run it after changing the loop, before trusting the change.</p>
 <h2 id="stopping-it">Stopping it</h2>
-<p>Stop the session as you would any Claude Code session. Before you restart it, run <a href="/skills/next/"><code>/next</code></a> and read the handoff. The scope gate&#x27;s off switch (<code>LABYRINTH_SCOPE_GATE=off</code>) is for work with no live target only; never use it with autopilot.</p>
+<ul>
+<li><strong>Kill switch.</strong> <code>touch .labyrinth/STOP</code> in the project folder. The next <code>autopilot.py begin</code> stops the loop, and the Stop hook lets the session stop without the integrity block. <code>start</code> refuses until you remove the file.</li>
+<li><strong>Disarm.</strong> <code>autopilot.py stop --reason &quot;...&quot;</code> ends the run and turns the Stop hook off for the project.</li>
+<li><strong>Stop the session</strong> as you would any Claude Code session. While the run is armed, the Stop hook may block the first stop once to list broken integrity rows; the next stop goes through.</li>
+</ul>
+<p>Before you restart, run <a href="/skills/next/"><code>/next</code></a> and read the handoff. A stopped run re-arms with plain <code>autopilot.py start</code> (<code>--force</code> is only for a run that is still active), and every <code>start</code> is a fresh budget: the cycle count and the clock go back to zero, so set them again on purpose. The scope gate&#x27;s off switch (<code>LABYRINTH_SCOPE_GATE=off</code>) is for work with no live target only; never use it with autopilot.</p>
 </div><nav class="pager" aria-label="More guides"><a class="prev" href="/guides/research/"><span>Previous</span>Research workflows</a><a class="next" href="/guides/settings/"><span>Next</span>Settings reference</a></nav>
 </main>
 <aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#before-you-start">Before you start</a></li><li><a href="#what-keeps-it-honest">What keeps it honest</a></li><li><a href="#while-it-runs">While it runs</a></li><li><a href="#measuring-it">Measuring it</a></li><li><a href="#stopping-it">Stopping it</a></li></ul></aside>

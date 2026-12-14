@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,21 +135,143 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-report/">Report</a></p>
 <h1><code>/detections</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">Detection rules (Sigma, Semgrep, WAF) written from the captured evidence.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when writing the Defenses and mitigations section, or when a reader would ask &quot;wouldn&#x27;t X have stopped this?&quot;. Goes through each expected control with evidence, or marks it untested.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/detections &lt;finding folder&gt;</code></pre>
-<p>Typed in full it is <code>/labyrinth-report:detections</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/detections &lt;finding folder&gt;</code></pre><p>Typed in full it is <code>/labyrinth-report:detections</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-report@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-report/">Report</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-report@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-report/">Report</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/detections</code> writes the Defenses and mitigations section of a report: section 12, built from <code>sections/defenses.md</code>. It answers the question every triager asks before reading further: &quot;wouldn&#x27;t X have stopped this?&quot; For each control a reasonable reader would expect for the bug class and stack, it records whether the control is present, whether it stops this attack, and the evidence: a captured step, a header in a response, a config or source line. A control you did not test is written as &quot;not tested&quot;, never assumed.</p>
+<p>It also separates what really limits severity (a precondition that narrows who can attack) from what only raises effort, and, where you could see the logs in your own lab, says whether the attack left a trace. That trace is the detection the owner can add today. It exists because silence about the WAF, rate limit or logging becomes a triager&#x27;s reason to close.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Run it while writing the report, after the capture, so every row can point at evidence. <a href="/skills/report/">/report</a> calls it in its write step.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>The report needs its Defenses and mitigations section</td><td><strong>/detections</strong></td></tr>
+<tr><td>Section 12 of report.md still holds a <code>[NEEDS: ...]</code> marker</td><td><strong>/detections</strong>, then rebuild</td></tr>
+<tr><td>You are hunting and a control &quot;blocks&quot; you, or you want to know if a control holds on every path</td><td><a href="/skills/verify-controls/">/verify-controls</a></td></tr>
+<tr><td>You need the CVSS score and exposure detail</td><td><a href="/skills/severity/">/severity</a></td></tr>
+<tr><td>You want to claim a control fails but never tested it</td><td>Not this. Test it (an <a href="/skills/experiment/">/experiment</a>) or write &quot;not tested&quot;</td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A finding folder with a capture: the evidence folder&#x27;s steps, especially the baseline and the negative control.</li>
+<li>The root cause (from <a href="/skills/root-cause/">/root-cause</a>), so &quot;no check here&quot; rows can cite the file and line.</li>
+<li>For the logging row: access to the target&#x27;s logs, which you normally have only in your own lab.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>List the expected controls</strong> for this class and stack: authentication, authorization, CSRF, CORS, CSP, input validation, parameterization, encoding, rate limiting, WAF, sandboxing, ASLR/DEP/canaries/CFI, containerization, segmentation, logging and alerting. Only the ones a reasonable reader would expect go in.</li>
+<li><strong>Check each one</strong>: present or not, does it stop this attack, and the evidence. Anything not tested is written as &quot;not tested&quot;.</li>
+<li><strong>Separate severity from effort.</strong> A precondition that really narrows who can attack limits severity. Something that only slows the attacker (sequential ids being guessable or not, a rate limit) raises effort.</li>
+<li><strong>Logging.</strong> If you could see the logs, say whether the attack left a trace and what it looked like.</li>
+<li><strong>Write <code>sections/defenses.md</code></strong> as a table <code>Control | Present | Stops this? | Evidence</code>, then a short paragraph on the preconditions that limit the attack.</li>
+</ol>
+<p>At the next build, <code>build-report.py</code> puts the table into section 12 and adds the controls exercised in the capture (the negative control step and its result) below it.</p>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/detections &lt;finding folder&gt;</code></pre>
+<p>There is no script of its own. The section reaches the report through a rebuild, and <a href="/skills/final-check/">/final-check</a> fails a report whose section 12 still holds the marker:</p>
+<pre data-lang="bash"><code class="language-bash">python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/build-report.py&quot; &lt;finding&gt; --plan &lt;plan&gt; --evidence &lt;ev&gt;
+python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/check-report.py&quot; &lt;finding&gt;</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>check-report exit</th><th>Meaning here</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>NOT READY: among other things, a <code>[NEEDS: ...]</code> marker is left, for example in section 12</td></tr>
+<tr><td>3</td><td>OPEN: every box checked; the triager still reads whether each expected defense is addressed</td></tr>
+<tr><td>0</td><td>READY</td></tr>
+</tbody>
+</table></div>
+<p>The triager agent&#x27;s checklist includes &quot;each defense a reader would expect is addressed with evidence or marked untested&quot;. That part is a read, not a machine check.</p>
+<h2 id="example">Example</h2>
+<p>The zip slip lab (<code>labs/zipslip-cli</code>): an archive extractor that writes an entry named <code>../escaped.txt</code> one folder above the destination. Paths are relative to the repository root, which is the project folder in this run.</p>
+<p>Before <code>/detections</code>, on a working copy with no <code>sections/defenses.md</code>, the rebuild leaves a marker in section 12:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-report/scripts/build-report.py .labyrinth/findings/zipslip-draft
+wrote report.md, submission.md (internal, from the contract), poc.sh, replay.shared.json, evidence.zip and bundle.json in .labyrinth/findings/zipslip-draft
+1 [NEEDS: ...] marker(s) left for you to fill</code></pre>
+<pre data-lang="markdown"><code class="language-markdown">## 12. Defenses and mitigations
+
+[NEEDS: for each control a reader would expect (authentication, authorization, WAF, rate limit, CSRF, CORS, CSP, input validation, sandboxing, logging...): present or not, does it stop this, evidence or &#x27;not tested&#x27;]
+
+Controls exercised in the capture:
+
+- Step 04 (negative control): Without ../ in the name, the same entry stays inside. Result: shows &quot;nothing written outside the destination&quot;: pass; exit 0: pass.</code></pre>
+<p>You type:</p>
+<pre data-lang="text"><code class="language-text">/detections .labyrinth/findings/zipslip-draft</code></pre>
+<p><em>Abridged illustration of Claude&#x27;s reply:</em></p>
+<pre data-lang="text"><code class="language-text">Expected for a local archive extractor: entry name validation, the library&#x27;s own safe extract,
+running unprivileged, extracting into a dedicated folder, logging. No web controls apply.
+- Entry name validation: absent; the name is joined with no check (unpack.py:36).
+- zipfile.extract(): would stop it, but the tool writes entries itself (unpack.py:53-54).
+- Unprivileged user: limits where files land, not whether. Not tested.
+- Dedicated folder: does not stop it; step 03 writes one level above.
+- Logging: only the tool&#x27;s own &quot;extracted &lt;name&gt; -&gt; &lt;path&gt;&quot; line, which does name the ../ entry.
+A sandbox limits severity (what the write reaches); it does not stop the write.
+Wrote sections/defenses.md.</code></pre>
+<p>After the rebuild, section 12 holds the table (the first row, entry name validation, is trimmed here):</p>
+<pre data-lang="markdown"><code class="language-markdown">## 12. Defenses and mitigations
+
+| Control | Present | Stops this? | Evidence |
+|---|---|---|---|
+...
+| Python&#x27;s `zipfile.extract()` sanitizing | Not used | Would have stopped it; the tool writes entries itself | `unpack.py:53-54` |
+| Running as an unprivileged user | Depends on the user | Limits where files can land, not whether | Not tested |
+| Extracting into an empty, dedicated folder | Up to the user | No: `../` leaves that folder | Step 03 |
+| Logging | The tool&#x27;s own output only: one `extracted &lt;name&gt; -&gt; &lt;path&gt;` line per file (`unpack.py:55`) | No, but the line names the `../` entry and where it landed | Step 03&#x27;s output; nothing else records an extraction |
+
+Extracting into a sandbox or container limits severity (what the write can reach); it does not stop the write itself.
+
+Controls exercised in the capture:
+
+- Step 04 (negative control): Without ../ in the name, the same entry stays inside. Result: shows &quot;nothing written outside the destination&quot;: pass; exit 0: pass.</code></pre>
+<p>The NEEDS marker is gone, and every <code>file:line</code> in the table is checked by check-report&#x27;s line-reference box (<code>Every file:line reference is inside its file: 13 reference(s) checked</code> on this finding).</p>
+<p>For a web bug, compare the notes lab&#x27;s table (<code>labs/notes-app/finding/sections/defenses.md</code>). Authentication is present but does not stop it (&quot;any account is enough&quot;, with step 04&#x27;s 401 when signed out as evidence), rate limiting is &quot;Not tested&quot;, and the logging row says the server logs only its start line (<code>server.js:90</code>), so the read leaves no trace to alert on.</p>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>sections/defenses.md</code></td><td>The table <code>Control, Present, Stops this?, Evidence</code>, then a short paragraph on preconditions that limit the attack</td></tr>
+<tr><td><code>report.md</code> section 12</td><td>Your table, followed by the controls exercised in the capture, at the next build</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Do I have to list every control in the skill&#x27;s list?</strong>
+No. List the ones a reasonable reader would expect for this class and stack. A command-line extractor needs no CSRF row; a web IDOR needs authentication and authorization rows.</p>
+<p><strong>What do I write for a control I could not test?</strong>
+&quot;Not tested&quot;. Never assume a WAF or rate limit is absent or present. The triager reads an assumed control as a gap.</p>
+<p><strong>What&#x27;s the difference between &quot;limits severity&quot; and &quot;raises effort&quot;?</strong>
+A precondition that narrows who can attack limits severity (the attacker needs an account, the victim must extract the archive). Something an attacker can work around with time raises effort only (sequential ids versus guessable ones, a rate limit on a single read). Say which is which below the table.</p>
+<p><strong>Why a logging row?</strong>
+If you could see the logs in your own lab, the trace the attack left (or did not leave) is the detection the owner can add today. In the notes lab, nothing is logged, so the owner learns they cannot see this read at all.</p>
+<p><strong>Does check-report verify my table?</strong>
+Only partly. It fails a leftover <code>[NEEDS: ...]</code> marker and checks every <code>file:line</code> you cite. Whether each expected defense is addressed with evidence is the triager agent&#x27;s read in <a href="/skills/final-check/">/final-check</a>.</p>
+<p><strong>How is this different from /verify-controls?</strong>
+<a href="/skills/verify-controls/">/verify-controls</a> is a hunting skill: it tests controls across every route while you look for bugs. <code>/detections</code> writes up, for one proven finding, which controls exist and why they did not stop it, with evidence from the capture.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li><code>sections/defenses.md</code> exists and has the four-column table.</li>
+<li>Every row has evidence (a step, a header, a <code>file:line</code>) or says &quot;not tested&quot;.</li>
+<li>A paragraph under the table says which preconditions limit severity and which only raise effort.</li>
+<li>Section 12 of the rebuilt report.md holds the table and no <code>[NEEDS: ...]</code> marker.</li>
+<li>check-report&#x27;s line-reference box stays checked with your citations.</li>
+<li>Where you had log access, the logging row says what trace the attack left.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/root-cause/">/root-cause</a> → <a href="/skills/severity/">/severity</a> → <strong>/detections</strong> → <a href="/skills/dupe-check/">/dupe-check</a> → <a href="/skills/final-check/">/final-check</a></p>
+<p>It is one of the hand-written sections <a href="/skills/report/">/report</a> asks for in its write step, next to the summary, root cause, exposure and prior art.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/skills/verify-controls/">/verify-controls</a>: test controls while hunting</li>
+<li><a href="/skills/report/">/report</a>: the pipeline that builds section 12 from your file</li>
+<li><a href="/guides/first-report/">Your first report</a>: where <code>sections/</code> fits in the report</li>
+<li><a href="/doctrine/#section-4">Evidence standard</a>: required structure, Defenses and mitigations</li>
+<li><a href="/doctrine/#section-17">Control verification</a>: is a control enforced on every path, and what catches it if it fails</li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-4">§4 Evidence standard</a>: Required structure, Defenses and mitigations</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-report/skills/detections/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="detections-answer-wouldnt-x-stop-it-first">/detections: answer &quot;wouldn&#x27;t X stop it?&quot; first</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-report/skills/detections/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="detections-answer-wouldnt-x-stop-it-first">/detections: answer &quot;wouldn&#x27;t X stop it?&quot; first</h2>
 <p>Opposes: silence about the WAF, the rate limit and the logging, which a triager then raises as a reason to close.</p>
 <h3 id="steps">Steps</h3>
 <ol>
@@ -154,10 +285,10 @@
 <ul>
 <li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/04-evidence-standard.md</code>: Required structure (section 12), Defenses and mitigations.</li>
 </ul>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/summary/"><span>Previous</span><code>/summary</code></a><a class="next" href="/skills/retest/"><span>Next</span><code>/retest</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

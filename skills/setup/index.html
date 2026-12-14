@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group" open><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,31 +135,204 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-core/">Core</a></p>
 <h1><code>/setup</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">Writes the engagement contract once per target: program, scope states, rules of engagement, rate limits, platform and evidence folder.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use once per target, before any testing, to write the engagement contract (program, scope states, rules of engagement, rate limits, platform, evidence folder). Every other Labyrinth skill and the scope gate read it.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/setup [program name or policy URL]</code></pre>
-<p>Typed in full it is <code>/labyrinth-core:setup</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
-/plugin install labyrinth-core@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-core/">Core</a> plugin.</p>
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/setup [program name or policy URL]</code></pre><p>Typed in full it is <code>/labyrinth-core:setup</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+/plugin install labyrinth-core@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-core/">Core</a> plugin.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/setup</code> writes the engagement contract, <code>.labyrinth/contract.json</code>, before anything touches a target. The contract records the program and platform, every scope entry with its state and the policy line that says so, the rules of engagement (rate limit, automated scanning, excluded bug classes, required headers), your test accounts by name and role, your lab hosts and the sandbox command for downloaded code.</p>
+<p>It exists because scope is authorization. The scope gate, the evidence logger, the context reload hook, <code>/report</code>, the clean-room replay and almost every other skill read this file. Without it the gate asks before every probe, the evidence logger records nothing, and the report scripts refuse to run. With it, a host is in or out because a policy line says so, not because it looked related.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Run <code>/setup</code> once per target, before the first request, and again whenever the program changes its scope or you start a new hunt. If you are only checking one host against a contract that already exists, you don&#x27;t need the whole skill: <code>contract.py check</code> answers in one line.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>New target, no <code>.labyrinth/contract.json</code> yet</td><td><strong>/setup</strong> with the program name or policy URL</td></tr>
+<tr><td>The program changed its scope, or a new hunt starts</td><td><strong>/setup</strong> again (it shows the old contract and asks whether to update it)</td></tr>
+<tr><td>You want to know whether one host is in scope</td><td><code>contract.py check &lt;host&gt;</code> (what <a href="/skills/scope-gate/">scope-gate</a> runs)</td></tr>
+<tr><td>The contract exists and you don&#x27;t know what comes next</td><td><a href="/skills/next/">/next</a></td></tr>
+<tr><td>You haven&#x27;t picked a program yet</td><td><a href="/skills/pick-program/">/pick-program</a> first</td></tr>
+<tr><td>Not for this: you want to start probing while the contract is half done</td><td>Don&#x27;t. Finish <code>/setup</code> and its <code>validate</code> step first</td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>The program&#x27;s published policy, all of it: the page URL, or the README of your own lab.</li>
+<li><code>python3</code> on the path (the contract tool uses the standard library only).</li>
+<li>A project folder. Start Claude Code in it: the contract goes to <code>.labyrinth/</code> in <code>CLAUDE_PROJECT_DIR</code>. When that is unset, the scripts use the nearest folder at or above the current one that already has a <code>.labyrinth/</code> folder, else the current folder, so a script run from a subfolder never starts a second <code>.labyrinth/</code>.</li>
+<li>Optional: earlier program data in your research workspace folder (the <code>workspace_dir</code> setting), which <code>/setup</code> copies from without moving or editing.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Looks for an existing contract.</strong> If <code>.labyrinth/contract.json</code> exists, it prints it with <code>contract.py show</code> and asks whether to update it or start over. It also checks your workspace folder for earlier scope files and recon, copies what helps and notes where each item came from.</li>
+<li><strong>Reads the whole policy</strong> before touching anything: in-scope and out-of-scope assets, excluded classes, testing restrictions, rate limits, safe harbor, disclosure terms, required headers and test-account rules. If part of the policy can&#x27;t be read, it says which part and treats the rest as unknown.</li>
+<li><strong>Starts the contract</strong> with <code>contract.py init</code>. Loopback is always a lab host; <code>--lab-host</code> adds more. An empty <code>--program</code> or <code>--policy-url</code>, or a platform outside the nine below, is refused.</li>
+<li><strong>Records each scope entry</strong> with one <code>contract.py scope</code> call, a state and a <code>--source</code> naming the policy line (an empty one is refused). Ambiguous assets go in as <code>UNKNOWN</code> with the question to ask the program in <code>--note</code>. A file, CLI tool or package you run locally gets a <code>package</code>, <code>executable</code>, <code>app</code> or <code>other</code> entry. A path entry covers that one file, resolved from the project folder.</li>
+<li><strong>Records the rules</strong>: <code>rule rate_limit_rps</code>, <code>rule automated_scanning</code> (allowed, restricted or prohibited; anything else is refused), <code>exclude-class</code> once per class, <code>rule required_header</code> once per header (all are kept as a list; a header of the same name is replaced).</li>
+<li><strong>Records test accounts</strong> by name and role only. The same name again replaces its role. The tool refuses a name or role that looks like a credential: <code>password=...</code>, <code>token: ...</code>, a bearer token, a JWT, a known key prefix, or a long random string.</li>
+<li><strong>Sets the sandbox</strong> with <code>contract.py rig &quot;WRAPPER&quot;</code> (stored as <code>rig.wrapper</code>) if you will run downloaded code.</li>
+<li><strong>Validates</strong> with <code>contract.py validate</code> and fixes every line it prints.</li>
+<li><strong>Shows you the contract</strong> as a short table (in scope, out of scope, third party, unknown, rules) and asks you to confirm it matches the policy. Your confirmation starts the engagement.</li>
+</ol>
+<p>It refuses to mark anything <code>DECLARED_IN_SCOPE</code> without the policy line that says so, and the current published scope always wins over older notes.</p>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/setup
+/setup &lt;program name&gt;
+/setup &lt;policy URL&gt;
+/setup labs/notes-app/README.md</code></pre>
+<p>The script it drives, from the plugin folder (<code>${CLAUDE_PLUGIN_ROOT}</code> inside Claude Code, <code>plugins/labyrinth-core</code> in a clone):</p>
+<pre data-lang="text"><code class="language-text">contract.py init --program NAME --platform P --policy-url URL [--lab-host H ...] [--evidence-dir DIR] [--force]
+contract.py scope ENTRY STATE --source &quot;policy line&quot; [--type T] [--note &quot;question for the program&quot;]
+contract.py rule KEY VALUE
+contract.py exclude-class &quot;CLASS&quot;
+contract.py account NAME ROLE
+contract.py rig &quot;WRAPPER&quot;
+contract.py check HOST|PATH [...]
+contract.py settings
+contract.py show
+contract.py validate</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Flag or argument</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>--platform</code></td><td>hackerone, bugcrowd, intigriti, yeswehack, vendor, cna, internal, lab or other (the schema&#x27;s list; anything else exits 2)</td></tr>
+<tr><td><code>--lab-host</code></td><td>A host that is yours (repeatable). Loopback needs no flag</td></tr>
+<tr><td><code>--evidence-dir</code></td><td>Where findings live, default <code>.labyrinth/findings</code></td></tr>
+<tr><td><code>--force</code></td><td>Start over when a contract (or a broken file) already exists</td></tr>
+<tr><td><code>STATE</code></td><td><code>DECLARED_IN_SCOPE</code>, <code>DECLARED_OUT_OF_SCOPE</code>, <code>DISCOVERED_CANDIDATE</code>, <code>THIRD_PARTY</code>, <code>UNKNOWN</code></td></tr>
+<tr><td><code>--type</code></td><td>wildcard, domain, url, cidr, ip, app, package, executable, api_base, other (guessed when left out)</td></tr>
+<tr><td><code>--note</code></td><td>Free text, for example the question to ask about an <code>UNKNOWN</code> asset</td></tr>
+<tr><td><code>rig &quot;WRAPPER&quot;</code></td><td>The sandbox command the rig guard accepts; <code>rig &quot;&quot;</code> clears it. <code>rule rig.wrapper</code> is refused</td></tr>
+<tr><td><code>settings</code></td><td>Prints the doctrine settings (<code>workspace_dir</code>, <code>browse_tool</code>, <code>source_agent</code>) and where each came from</td></tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Exit code</th><th>When</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Done. <code>validate</code> printed <code>contract ok</code>; <code>check</code> found every target <code>DECLARED_IN_SCOPE</code> or <code>LAB</code></td></tr>
+<tr><td>1</td><td><code>check</code> found a target in any other state (it still prints every line), <code>validate</code> found problems (one <code>- </code> line each), no contract yet, a contract already exists on <code>init</code>, an empty value, a rule value outside its choices, <code>rule rig.*</code>, a secret in an account, or a contract file that can&#x27;t be read. Nothing is saved on a refused write</td></tr>
+<tr><td>2</td><td>Bad arguments, such as a state that isn&#x27;t one of the five or a platform that isn&#x27;t one of the nine</td></tr>
+</tbody>
+</table></div>
+<h2 id="example">Example</h2>
+<p>The notes lab, run from the repository root with the lab on port 4310. You type:</p>
+<pre data-lang="text"><code class="language-text">/setup labs/notes-app/README.md</code></pre>
+<p>Claude reads the README in full, then starts the contract. Validating straight after <code>init</code> shows why the scope entries matter:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-core/scripts/contract.py init --program &quot;Notes lab&quot; --platform lab --policy-url labs/notes-app/README.md --lab-host 127.0.0.1
+Contract started for Notes lab. Add scope entries next.
+$ python3 plugins/labyrinth-core/scripts/contract.py validate
+- nothing is DECLARED_IN_SCOPE yet
+[exit 1]</code></pre>
+<p>Then one call per entry, the rules and the two test accounts:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-core/scripts/contract.py scope 127.0.0.1 DECLARED_IN_SCOPE --source &quot;Own lab, README&quot; --type ip
+127.0.0.1 -&gt; DECLARED_IN_SCOPE
+$ python3 plugins/labyrinth-core/scripts/contract.py scope labs/zipslip-cli/unpack.py DECLARED_IN_SCOPE --source &quot;Own lab, labs/zipslip-cli/README.md&quot; --type executable
+labs/zipslip-cli/unpack.py -&gt; DECLARED_IN_SCOPE
+$ python3 plugins/labyrinth-core/scripts/contract.py scope 192.0.2.10 DECLARED_OUT_OF_SCOPE --source &quot;labs/notes-app/README.md: documentation address used only as a test fixture&quot; --type ip
+192.0.2.10 -&gt; DECLARED_OUT_OF_SCOPE
+$ python3 plugins/labyrinth-core/scripts/contract.py rule rate_limit_rps 5
+rules.rate_limit_rps = 5
+$ python3 plugins/labyrinth-core/scripts/contract.py rule automated_scanning restricted
+rules.automated_scanning = &#x27;restricted&#x27;
+$ python3 plugins/labyrinth-core/scripts/contract.py exclude-class &quot;self-XSS&quot;
+excluded: self-XSS
+$ python3 plugins/labyrinth-core/scripts/contract.py account alice attacker
+account alice (attacker)
+$ python3 plugins/labyrinth-core/scripts/contract.py account bob victim
+account bob (victim)
+$ python3 plugins/labyrinth-core/scripts/contract.py validate
+contract ok</code></pre>
+<p>A check reads it back. Loopback is reported as <code>LAB</code> even though it is also declared in scope; a path is matched against the <code>executable</code> entry. Because some targets are not in scope, it exits 1:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-core/scripts/contract.py check 127.0.0.1 127.0.0.1:4310 192.0.2.10 example.com labs/zipslip-cli/unpack.py labs/fuzz-lab/rec.c
+127.0.0.1	LAB	loopback
+127.0.0.1:4310	LAB	loopback
+192.0.2.10	DECLARED_OUT_OF_SCOPE	192.0.2.10
+example.com	UNKNOWN	-
+labs/zipslip-cli/unpack.py	DECLARED_IN_SCOPE	labs/zipslip-cli/unpack.py
+labs/fuzz-lab/rec.c	UNKNOWN	-
+[exit 1]</code></pre>
+<p>The sandbox goes in with its own command, not as a rule:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-core/scripts/contract.py rule rig.wrapper &quot;docker run --rm -i --network none lab&quot;
+error: rig.wrapper is not a rule. Set the sandbox command with: contract.py rig &quot;WRAPPER&quot;. Nothing was saved.
+[exit 1]
+$ python3 plugins/labyrinth-core/scripts/contract.py rig &quot;docker run --rm -i --network none lab&quot;
+rig.wrapper = &#x27;docker run --rm -i --network none lab&#x27;</code></pre>
+<p><em>Abridged illustration of Claude&#x27;s reply</em></p>
+<blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>In scope</th><th>Out of scope</th><th>Third party</th><th>Unknown</th></tr></thead>
+<tbody>
+<tr><td>127.0.0.1 (lab), labs/zipslip-cli/unpack.py</td><td>192.0.2.10</td><td>none</td><td>none</td></tr>
+</tbody>
+</table></div>
+<p>Rules: 5 requests per second, automated scanning restricted, self-XSS excluded. Accounts: alice (attacker), bob (victim). Does this match the policy?</p>
+</blockquote>
+<p>From here the scope gate enforces it. The same session trying to scan the out-of-scope address is refused before the command runs (the hook&#x27;s real decision for <code>nmap -sV 192.0.2.10</code>):</p>
+<pre data-lang="json"><code class="language-json">{&quot;hookSpecificOutput&quot;: {&quot;hookEventName&quot;: &quot;PreToolUse&quot;, &quot;permissionDecision&quot;: &quot;deny&quot;, &quot;permissionDecisionReason&quot;: &quot;Labyrinth scope gate (rule zero, scope is authorization): 192.0.2.10 is DECLARED_OUT_OF_SCOPE (192.0.2.10) in the Notes lab contract. Fix the contract with /setup if the program&#x27;s published scope covers it.&quot;}}</code></pre>
+<p>Running <code>init</code> a second time without <code>--force</code> is refused too:</p>
+<pre data-lang="text"><code class="language-text">A contract already exists. Use --force to start over, or edit it with scope/rule.</code></pre>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>.labyrinth/contract.json</code></td><td>Program, platform, policy URL and the time it was read, scope entries with state, type, source and note, rules, accounts, lab hosts, evidence folder, <code>rig.wrapper</code></td></tr>
+<tr><td><code>.labyrinth/ledger.jsonl</code></td><td>Starts filling once the contract exists: the evidence logger records every command and its output from now on</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Why does <code>validate</code> say &quot;nothing is DECLARED_IN_SCOPE yet&quot; right after <code>init</code>?</strong>
+Because an engagement with nothing in scope can&#x27;t test anything. Add at least one entry with the policy line that lists it. Your own lab counts: <code>scope 127.0.0.1 DECLARED_IN_SCOPE --source &quot;Own lab&quot;</code>.</p>
+<p><strong>A host is in the policy only as <code>*.acme.com</code>. Is <code>acme.com</code> itself covered?</strong>
+No. A wildcard covers subdomains, not the apex. If the policy doesn&#x27;t list the apex, record it as <code>UNKNOWN</code> with a <code>--note</code> and ask the program. An exact entry also beats a wildcard, so <code>status.acme.com</code> marked <code>THIRD_PARTY</code> stays blocked under an in-scope <code>*.acme.com</code>.</p>
+<p><strong><code>account</code> says &quot;secrets never go in the contract. Nothing was saved.&quot;</strong>
+The name or role looks like a credential: <code>password=...</code>, <code>token: ...</code>, a bearer token, a JWT, a known key prefix such as <code>ghp_</code>, or a long random string of letters and digits. Give a name and a role only and keep the credential in your password store or the plugin&#x27;s sensitive settings. Whole words are fine: <code>account sam secretary</code> and <code>account tok api-token-tester</code> are saved.</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-core/scripts/contract.py account carol password=hunter2
+error: account carol: its role looks like a credential; secrets never go in the contract. Nothing was saved.
+[exit 1]</code></pre>
+<p><strong>The contract file got corrupted. What now?</strong>
+Every command prints <code>error: .../.labyrinth/contract.json can&#x27;t be read (...). Fix the file, or start over with contract.py init --force.</code> and exits 1, and the scope gate blocks every request except to loopback until it&#x27;s fixed (your <code>--lab-host</code> entries can&#x27;t be read either). Fix the JSON by hand, or run <code>init --force</code> and record the entries again.</p>
+<p><strong>How do I set the sandbox for downloaded code?</strong>
+<code>contract.py rig &quot;&lt;command&gt;&quot;</code>, with the command that runs things in your lab container (see <a href="/skills/lab/">/lab</a>). It is stored as <code>rig.wrapper</code>, where the rig guard reads it. <code>rule rig.wrapper ...</code> is refused with a pointer to <code>rig</code>.</p>
+<p><strong>Do I need <code>/setup</code> for a local CLI tool or a fuzz target?</strong>
+Yes. The scope gate doesn&#x27;t see local files, so add an <code>executable</code>, <code>package</code>, <code>app</code> or <code>other</code> entry and check it with <code>contract.py check &lt;path&gt;</code>. Without one, <code>check</code> prints <code>UNKNOWN</code> and exits 1. A path entry covers only that file: <code>/opt/someone-else/unpack.py</code> or <code>~/Downloads/unpack.py</code> is <code>UNKNOWN</code> under an entry for <code>labs/zipslip-cli/unpack.py</code>.</p>
+<p><strong>How is this different from the scope-gate skill?</strong>
+<code>/setup</code> writes the contract. <a href="/skills/scope-gate/">scope-gate</a> is the model skill and hook that read it before every active step.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li><code>contract.py validate</code> prints <code>contract ok</code> and exits 0.</li>
+<li><code>contract.py check</code> on your in-scope hosts prints <code>DECLARED_IN_SCOPE</code> (or <code>LAB</code>) with the entry that decided it, and exits 0.</li>
+<li>Every scope entry in <code>contract.py show</code> has a <code>source</code> naming a policy line.</li>
+<li>No account entry holds anything but a name and a role.</li>
+<li>A scan of an out-of-scope host is denied by the scope gate with the contract&#x27;s program name in the message.</li>
+<li><code>.labyrinth/ledger.jsonl</code> gains a line after your next command.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/pick-program/">/pick-program</a> → <strong>/setup</strong> → <a href="/skills/recon/">/recon</a> → <a href="/skills/theories/">/theories</a> → <a href="/skills/experiment/">/experiment</a> → <a href="/skills/report/">/report</a></p>
+<p>Everything downstream reads the contract, so <code>/setup</code> is the first step of every engagement and the step you return to whenever scope changes.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/guides/engagement/">Set up an engagement</a></li>
+<li><a href="/skills/scope-gate/">scope-gate</a></li>
+<li><a href="/skills/next/">/next</a></li>
+<li><a href="/skills/handoff/">/handoff</a></li>
+<li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/doctrine/#section-3">§3 Bounty hunting</a> and <a href="/doctrine/#section-10">§10 Attack surface management</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-0">§0 Read first</a></li><li><a href="/doctrine/#section-3">§3 Bounty hunting</a>: Scope is authorization</li><li><a href="/doctrine/#section-10">§10 Attack surface management</a>: Step zero, Scope state</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-core/skills/setup/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="setup-write-the-engagement-contract">/setup: write the engagement contract</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-core/skills/setup/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="setup-write-the-engagement-contract">/setup: write the engagement contract</h2>
 <p>Opposes: testing before you know what the program allows. Scope is authorization (rule zero). Outside it you are an attacker, not a researcher.</p>
 <p><code>${CLAUDE_PLUGIN_ROOT}</code> is this plugin&#x27;s folder, two levels above this file. The contract lives at <code>.labyrinth/contract.json</code> in the project, and <code>scripts/contract.py</code> writes it.</p>
 <h3 id="steps">Steps</h3>
 <ol>
-<li><strong>Find what already exists.</strong> Look for <code>.labyrinth/contract.json</code>. If it exists, show it with <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/contract.py&quot; show</code> and ask whether to update it or start over. Look in the workspace folder named in the doctrine settings (<code>references/doctrine/settings.json</code>, key <code>workspace_dir</code>) for existing program data, scope files and recon. Copy what helps, never move or edit the originals, and note where each item came from.</li>
+<li><strong>Find what already exists.</strong> Look for <code>.labyrinth/contract.json</code>. If it exists, show it with <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/contract.py&quot; show</code> and ask whether to update it or start over. Look in the workspace folder named in the doctrine settings (<code>workspace_dir</code>, printed by <code>contract.py settings</code>) for existing program data, scope files and recon. Copy what helps, never move or edit the originals, and note where each item came from.</li>
 <li><strong>Read the whole policy before touching anything.</strong> Get the program&#x27;s published policy: in-scope assets, out-of-scope assets, excluded vulnerability classes, testing restrictions, rate limits, safe harbor, disclosure terms, required headers or test-account rules. Read it in full. If you can only get part of it, say which part is missing and treat the rest as unknown.</li>
 <li><strong>Start the contract.</strong>
-<code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/contract.py&quot; init --program &quot;&lt;name&gt;&quot; --platform &lt;hackerone|bugcrowd|intigriti|yeswehack|vendor|cna|internal&gt; --policy-url &lt;url&gt;</code>
-Add <code>--lab-host &lt;host&gt;</code> for your own lab targets (loopback is always allowed).</li>
+<code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/contract.py&quot; init --program &quot;&lt;name&gt;&quot; --platform &lt;hackerone|bugcrowd|intigriti|yeswehack|vendor|cna|internal|lab|other&gt; --policy-url &lt;url&gt;</code>
+Add <code>--lab-host &lt;host&gt;</code> for your own lab targets (loopback is always allowed), and <code>--evidence-dir &lt;dir&gt;</code> if findings should live somewhere other than <code>.labyrinth/findings</code>. Use <code>lab</code> for your own practice lab and <code>other</code> for a program on none of the listed platforms; any other <code>--platform</code> value is refused.</li>
 <li><strong>Record every scope entry with its state and its source line.</strong> One call per entry:
-<code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/contract.py&quot; scope &quot;&lt;entry&gt;&quot; &lt;STATE&gt; --source &quot;&lt;policy section or line&gt;&quot;</code>
+<code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/contract.py&quot; scope &quot;&lt;entry&gt;&quot; &lt;STATE&gt; --source &quot;&lt;policy section or line&gt;&quot; [--note &quot;&lt;text&gt;&quot;]</code>
+<code>--source</code> can&#x27;t be empty. <code>--note</code> keeps free text with the entry, such as the question to ask the program about an <code>UNKNOWN</code> asset. Recording the same entry again replaces it.
 States, from the doctrine (§10.1):
 <ul>
 <li><code>DECLARED_IN_SCOPE</code>: explicitly listed by the program.</li>
@@ -158,15 +340,16 @@ States, from the doctrine (§10.1):
 <li><code>DISCOVERED_CANDIDATE</code>: found by discovery and plausibly covered, but not literally listed. Needs ownership and coverage evidence before any active work.</li>
 <li><code>THIRD_PARTY</code>: SaaS, CDN, cloud or vendor infrastructure. Inventory it, never test it.</li>
 <li><code>UNKNOWN</code>: unresolved. Treated as out of scope.
-When an asset&#x27;s status is ambiguous, record it as <code>UNKNOWN</code> and note the question to ask the program.
-A local target with no host (a file or command-line tool you run, a package) gets an entry of type <code>package</code>, <code>executable</code>, <code>app</code> or <code>other</code> naming its path or package name, e.g. <code>contract.py scope labs/tool/unpack.py DECLARED_IN_SCOPE --source &quot;own lab&quot; --type executable</code>. <code>contract.py check &lt;path&gt;</code> reads it back.</li>
+When an asset&#x27;s status is ambiguous, record it as <code>UNKNOWN</code> with the question to ask the program in <code>--note</code>. The scope gate blocks every request to a host recorded as <code>UNKNOWN</code>, plain reads included. A host the contract does not list at all is treated differently: probe tools and writes to it (POST, PUT, PATCH, DELETE, a request body or an upload) are blocked, but a plain read of a public page with curl, wget, WebFetch or a browser is allowed. So record an ambiguous asset rather than leaving it out.
+A local target with no host (a file or command-line tool you run, a package) gets an entry of type <code>package</code>, <code>executable</code>, <code>app</code> or <code>other</code> naming its path or package name, e.g. <code>contract.py scope labs/tool/unpack.py DECLARED_IN_SCOPE --source &quot;own lab&quot; --type executable</code>. <code>contract.py check &lt;path&gt;</code> reads it back. A path entry covers that one file only (resolved from the project folder): <code>/opt/other/unpack.py</code> is not <code>labs/tool/unpack.py</code>. A bare name (<code>jq</code>, a package name) covers that name; a <code>package</code> entry also covers it as the last part of a path.</li>
 </ul></li>
-<li><strong>Record the rules of engagement.</strong> <code>contract.py rule rate_limit_rps &lt;n&gt;</code>, <code>contract.py rule automated_scanning &lt;allowed|restricted|prohibited&gt;</code>, <code>contract.py exclude-class &quot;&lt;class&gt;&quot;</code> for each excluded class, and any required header with <code>contract.py rule required_header &quot;&lt;Header: value&gt;&quot;</code>.</li>
-<li><strong>Record test accounts by name and role only.</strong> <code>contract.py account &lt;name&gt; &lt;role&gt;</code>. Passwords, tokens and cookies never go in the contract; keep them in your credential store or the plugin&#x27;s sensitive settings. A cross-account bug (one account reading or changing another&#x27;s data) is proven with two of these accounts, both yours: that is what the default rule &quot;accessing data of anyone other than the test accounts listed in accounts&quot; allows. A real user&#x27;s data stays off limits whatever the policy says about test accounts.</li>
-<li><strong>Set the sandbox.</strong> If you analyze downloaded code, set <code>rig.wrapper</code> to the command that runs things in your lab container (see <code>/lab</code> in the autopilot plugin). The rig guard blocks downloaded code that runs outside it.</li>
+<li><strong>Record the rules of engagement.</strong> <code>contract.py rule rate_limit_rps &lt;n&gt;</code>, <code>contract.py rule automated_scanning &lt;allowed|restricted|prohibited&gt;</code>, <code>contract.py exclude-class &quot;&lt;class&gt;&quot;</code> for each excluded class, and each required header with <code>contract.py rule required_header &quot;&lt;Header: value&gt;&quot;</code> (one call per header; all are kept, and a header of the same name is replaced). A value outside a rule&#x27;s choices, or an empty value, is refused and nothing is saved.</li>
+<li><strong>Record test accounts by name and role only.</strong> <code>contract.py account &lt;name&gt; &lt;role&gt;</code>. Recording the same name again replaces its role. A name or role that looks like a credential (<code>password=...</code>, a bearer token, a long random string) is refused. Passwords, tokens and cookies never go in the contract; keep them in your credential store or the plugin&#x27;s sensitive settings. A cross-account bug (one account reading or changing another&#x27;s data) is proven with two of these accounts, both yours: that is what the default rule &quot;accessing data of anyone other than the test accounts listed in accounts&quot; allows. A real user&#x27;s data stays off limits whatever the policy says about test accounts.</li>
+<li><strong>Set the sandbox.</strong> If you analyze downloaded code, set the command that runs things in your lab container (see <code>/lab</code> in the autopilot plugin): <code>contract.py rig &quot;&lt;wrapper command&gt;&quot;</code>, for example <code>contract.py rig &quot;docker run --rm -i --network none lab&quot;</code>. It is stored as <code>rig.wrapper</code>; <code>contract.py rig &quot;&quot;</code> clears it. <code>contract.py rule rig.wrapper ...</code> is refused, because rules are not the rig. The rig guard blocks downloaded code that runs outside the wrapper or another recognized sandbox.</li>
 <li><strong>Validate.</strong> <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/contract.py&quot; validate</code>. Fix every line it prints.</li>
 <li><strong>Show the user the contract</strong> as a short table: in scope, out of scope, third party, unknown, and the rules. Ask them to confirm it matches the policy. Their confirmation is the start of the engagement.</li>
 </ol>
+<p><code>contract.py check &lt;target&gt; [...]</code> prints one line per target (target, state, deciding entry) and exits 0 only when every target is <code>DECLARED_IN_SCOPE</code> or <code>LAB</code>; any other state exits 1, so a script can stop on it.</p>
 <h3 id="rules">Rules</h3>
 <ul>
 <li>The current published scope always wins over older notes or copied data.</li>
@@ -175,10 +358,10 @@ A local target with no host (a file or command-line tool you run, a package) get
 </ul>
 <h3 id="doctrine-2">Doctrine</h3>
 <p>§0 precedence, §3 SCOPE IS AUTHORIZATION, §10 STEP ZERO and SCOPE STATE. Full text: <code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/03-bounty-hunting.md</code> and <code>10-asm.md</code>.</p>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="next" href="/skills/next/"><span>Next</span><code>/next</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

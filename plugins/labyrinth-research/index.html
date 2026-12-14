@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/">Skills</a><a href="/plugins/" aria-current="page">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/">Skills</a><a href="/plugins/" aria-current="page">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -154,19 +163,19 @@
 </table></div>
 <p>Claude also loads <code>parser-differential</code> on its own when one component decides and another consumes the same data, or two implementations of one format are in play.</p>
 <h3 id="scripts">Scripts</h3>
-<p>All in <code>scripts/</code>, all with <code>--help</code>. State lives under <code>.labyrinth/</code> in the project.</p>
+<p>All in <code>scripts/</code>. Each script below runs on its own and prints its usage with <code>--help</code>. <code>research_lib.py</code> (shared helpers and the sandbox check) and <code>labyrinth_lib.py</code> (a synced copy of labyrinth-core&#x27;s library) are libraries the scripts import, not commands. State lives under <code>.labyrinth/</code> in the project.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Script</th><th>Does</th><th>Writes</th></tr></thead>
 <tbody>
-<tr><td><code>crash_triage.py</code></td><td>Parses ASan, UBSan, MSan, TSan, LSan, libFuzzer and gdb reports; buckets by kind, access and top frames (plus free and alloc sites for lifetime bugs) after stripping allocator and runtime frames; tracks minimization, build, reachability and influence; computes R0/R1 with the gates still missing</td><td><code>triage/&lt;campaign&gt;/buckets.json</code>, <code>triage.md</code></td></tr>
+<tr><td><code>crash_triage.py</code></td><td>Parses ASan, UBSan, MSan, TSan, LSan, libFuzzer and gdb reports; buckets by kind, access and top frames (plus free and alloc sites for lifetime bugs) after stripping allocator and runtime frames; tracks minimization, build, reachability and influence; computes R0/R1 with the gates still missing; keeps the <code>/fuzz</code> campaign&#x27;s unique crash bucket count</td><td><code>triage/&lt;campaign&gt;/buckets.json</code>, <code>triage.md</code>, <code>metrics.unique_crash_buckets</code> in <code>fuzz/&lt;campaign&gt;/campaign.json</code></td></tr>
 <tr><td><code>patch_diff.py</code></td><td>Diffs two git refs or two trees without running git diff or repository config; maps hunks to functions; flags security signals; lists callers not updated, copies, siblings and untouched risky call sites; prints the incomplete-fix checklist</td><td><code>patch-diff/&lt;id&gt;/diff.json</code>, <code>checklist.md</code></td></tr>
-<tr><td><code>query_library.py</code></td><td>Validates and stores Semgrep, CodeQL and grep queries with their bug class, property and origin; logs every sweep&#x27;s hits and true positives</td><td><code>queries/&lt;id&gt;/</code></td></tr>
+<tr><td><code>query_library.py</code></td><td>Validates and stores Semgrep, CodeQL and grep queries with their bug class, property and origin; logs every sweep&#x27;s hits and true positives; removes a query by its full id</td><td><code>queries/&lt;id&gt;/</code></td></tr>
 <tr><td><code>technique_card.py</code></td><td>Validates and stores technique cards, links the capabilities they became, seeds the six doctrine case studies, and runs the methodology reading queue oldest first</td><td><code>cards/</code>, <code>reading-queue.json</code></td></tr>
-<tr><td><code>parser_diff.py</code></td><td>Runs the same inputs through two local parsers and reports accept/reject splits, one-sided crashes and timeouts, and output differences</td><td><code>parser-diff/&lt;name&gt;/report.json</code></td></tr>
+<tr><td><code>parser_diff.py</code></td><td>Runs the same inputs through two local parsers and reports accept/reject splits, one-sided crashes and timeouts, and output differences; <code>mark</code> records each disagreement&#x27;s security relevance</td><td><code>parser-diff/&lt;name&gt;/report.json</code></td></tr>
 <tr><td><code>harness_template.py</code></td><td>Writes a libFuzzer and AFL++ harness skeleton for a C function signature, a plain reproducer, build commands, a dictionary, a seeded corpus and the campaign file. Compiles nothing</td><td><code>fuzz/&lt;name&gt;/</code></td></tr>
 </tbody>
 </table></div>
-<p><code>parser_diff.py</code> starts programs, so it applies core&#x27;s rig-guard rule itself, more strictly: a command that names anything in a quarantine or downloads folder is refused unless it goes through the contract&#x27;s rig wrapper or a sandbox.</p>
+<p><code>parser_diff.py</code> starts programs, so it applies core&#x27;s rig-guard rule itself, more strictly: a command that names anything in a quarantine or downloads folder, or in a tree unpacked from one (<code>.labyrinth/firmware/&lt;image&gt;/extract/</code>, folders under <code>.labyrinth/mobile/&lt;app&gt;/</code>), is refused unless it goes through the contract&#x27;s rig wrapper or a sandbox. User-mode <code>qemu-&lt;arch&gt;</code> is not a sandbox; full-system <code>qemu-system-*</code> is.</p>
 <h3 id="worksheets">Worksheets</h3>
 <p>In <code>references/worksheets/</code>: the exploitability ladder (R0 to R7, the auth, injection, crypto and race ladders, the mitigation table, reliability and the gap statement), the reverse-engineering checklist, the fuzzing style picker, and the reading-queue structure.</p>
 <h3 id="boundaries">Boundaries</h3>

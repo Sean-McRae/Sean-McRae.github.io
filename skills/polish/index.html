@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,21 +135,130 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-report/">Report</a></p>
 <h1><code>/polish</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">Plain, precise, consistent names and values across every section.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use after the report is built and before the final check, to tighten its wording. Plain, precise, consistent language with no impact word the evidence does not carry.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/polish &lt;finding folder&gt;</code></pre>
-<p>Typed in full it is <code>/labyrinth-report:polish</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/polish &lt;finding folder&gt;</code></pre><p>Typed in full it is <code>/labyrinth-report:polish</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-report@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-report/">Report</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-report@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-report/">Report</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/polish</code> tightens the wording of a built report so it says exactly what was shown and nothing more. It works on the text you wrote (the files in <code>sections/</code> and the text fields of <code>finding.json</code>), then rebuilds the report with <code>build-report.py</code>. It never touches <code>report.md</code> directly and never changes the evidence, which must stay verbatim.</p>
+<p>The rules are short. No impact word (critical, takeover, RCE, compromise, leak, all users) unless a DEMONSTRATED claim carries it. No hedging that hides a missing result (&quot;might&quot;, &quot;could potentially&quot;): if it was not shown, it is labelled IMPLIED or goes into Limitations. Short sentences, active voice, one name per object, identical numbers everywhere. The skill exists because hype, hedging and inconsistent names give a triager a reason to doubt the parts that are true.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Run it after <a href="/skills/report/">/report</a> has built the bundle and before <a href="/skills/final-check/">/final-check</a>, and whenever the final check fails the summary&#x27;s impact words.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>The report is built and reads loosely, or the summary-words box failed</td><td><strong>/polish</strong></td></tr>
+<tr><td>The executive summary does not exist yet, or needs rewriting from scratch</td><td><a href="/skills/summary/">/summary</a></td></tr>
+<tr><td>The severity or CVSS vector looks inflated</td><td><a href="/skills/severity/">/severity</a></td></tr>
+<tr><td>You are not sure the claim itself holds</td><td><a href="/skills/impact-check/">/impact-check</a></td></tr>
+<tr><td>You want to change what the evidence shows</td><td>Not this. Recapture with <a href="/skills/screenshots/">/screenshots</a> and rebuild with <a href="/skills/report/">/report</a></td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A finding folder built by <a href="/skills/report/">/report</a>: <code>report.md</code>, <code>finding.json</code> and <code>sections/</code>.</li>
+<li>The plan and evidence folder the report was built from (named in <code>bundle.json</code>).</li>
+<li>Nothing else: no lab or network is needed, only the rebuild.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Edit only the sources.</strong> Claude edits <code>sections/*.md</code> and the text of <code>finding.json</code> (title, claims, header lines), then rebuilds with <code>build-report.py</code>. It never edits <code>report.md</code> by hand: the next build would undo it, and the evidence parts must stay verbatim.</li>
+<li><strong>Apply the language rules.</strong> Every impact word must be carried by a DEMONSTRATED claim. Hedged sentences that hide a missing result are rewritten: the claim becomes IMPLIED, or moves to Limitations. Sentences get shorter, verbs active, and each term is defined once.</li>
+<li><strong>Make it consistent.</strong> One name per account, endpoint and component everywhere. The same values, hashes and timestamps wherever they appear.</li>
+<li><strong>Make it scannable.</strong> Tables for facts, code blocks for anything a reader will copy, and an executive summary that stands on its own.</li>
+<li><strong>Rebuild and recheck.</strong> A rebuild changes <code>report.md</code>, so a triager read done earlier is now stale. <a href="/skills/final-check/">/final-check</a> runs again, and its &quot;Summary impact words match a DEMONSTRATED claim&quot; box is the machine check for rule 2.</li>
+</ol>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/polish &lt;finding folder&gt;</code></pre>
+<p>The rebuild Claude runs after editing:</p>
+<pre data-lang="bash"><code class="language-bash">python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/build-report.py&quot; &lt;finding&gt; --plan &lt;plan&gt; --evidence &lt;ev&gt;</code></pre>
+<p><code>--plan</code> and <code>--evidence</code> are needed only when they are not <code>replay.json</code> and <code>evidence/</code>. Pass <code>--platform</code> too if <code>submission.md</code> is for a platform other than the contract&#x27;s. <code>build-report.py</code> exits 0 when written, 2 on bad input and 3 when it refuses (the finding is not IMPACT PROVEN). Then:</p>
+<pre data-lang="bash"><code class="language-bash">python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/check-report.py&quot; &lt;finding&gt; --qa</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Exit</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>READY</td></tr>
+<tr><td>1</td><td>NOT READY: a box is unchecked, for example the summary&#x27;s impact words</td></tr>
+<tr><td>3</td><td>OPEN: every box checked; the triager must read the rebuilt report</td></tr>
+</tbody>
+</table></div>
+<h2 id="example">Example</h2>
+<p>The zip slip lab&#x27;s finding, on a working copy at <code>.labyrinth/findings/zipslip-draft</code>. Paths are relative to the repository root, which is the project folder in this run. Its executive summary had been &quot;punched up&quot; and its third sentence now read:</p>
+<pre data-lang="text"><code class="language-text">This gives the archive author full access to overwrite any file the person extracting can write, and it needs that person to extract the crafted archive.</code></pre>
+<p>The only DEMONSTRATED claim is narrower: extracting <code>evil.zip</code> wrote <code>run/escaped.txt</code>, one level above the destination, with the canary content. The rebuild and check catch it:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-report/scripts/build-report.py .labyrinth/findings/zipslip-draft
+wrote report.md, submission.md (internal, from the contract), poc.sh, replay.shared.json, evidence.zip and bundle.json in .labyrinth/findings/zipslip-draft
+no [NEEDS: ...] markers left
+$ python3 plugins/labyrinth-report/scripts/check-report.py .labyrinth/findings/zipslip-draft
+FINAL CHECK  unpack-zipslip  (.labyrinth/findings/zipslip-draft)
+
+[ ] Summary impact words match a DEMONSTRATED claim: summary says &#x27;overwrite&#x27;, &#x27;full access&#x27; but no DEMONSTRATED claim does: reword the summary, or prove it and add the claim
+
+NOT READY: 1 of 25 boxes unchecked. Fix each one, or downgrade the claim.
+exit 1</code></pre>
+<p>(The 24 passing <code>[x]</code> lines are left out.) You type:</p>
+<pre data-lang="text"><code class="language-text">/polish .labyrinth/findings/zipslip-draft</code></pre>
+<p><em>Abridged illustration of Claude&#x27;s reply:</em></p>
+<pre data-lang="text"><code class="language-text">sections/executive-summary.md, sentence 3:
+- &quot;full access to overwrite any file&quot; is not shown. The capture shows one file written one folder
+  above the destination. &quot;Deeper traversal reaches any folder&quot; is already an IMPLIED claim, so it
+  stays in section 3 and out of the summary.
+- Rewritten: &quot;This lets the archive author write files with the permissions of the person
+  extracting, and it needs that person to extract the crafted archive.&quot;
+Consistency: &quot;evil.zip&quot;, &quot;run/out&quot; and &quot;escaped.txt&quot; are named the same way in every section.
+Rebuilt; check-report now passes this box. The rebuild makes the triager&#x27;s read stale: run /final-check.</code></pre>
+<p>The rewritten sentence is the lab&#x27;s own summary. After the rebuild the box is checked again:</p>
+<pre data-lang="text"><code class="language-text">[x] Summary impact words match a DEMONSTRATED claim</code></pre>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>sections/*.md</code></td><td>Your edited text: summary, root cause, exposure, defenses, remediation, limitations, prior art</td></tr>
+<tr><td><code>finding.json</code></td><td>Tightened title, claims and header lines</td></tr>
+<tr><td><code>report.md</code>, <code>submission.md</code></td><td>Rebuilt from the edited sources; the evidence parts are unchanged</td></tr>
+<tr><td><code>qa.md</code></td><td>After the recheck, the new checklist; the triager&#x27;s read now names an older report and must be redone</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Why can&#x27;t I just fix the wording in report.md?</strong>
+Because the next <code>build-report.py</code> run overwrites it, and because report.md holds verbatim evidence that must not be touched. The text you wrote lives in <code>sections/</code> and <code>finding.json</code>; change it there.</p>
+<p><strong>Which words count as impact words?</strong>
+The skill names critical, takeover, RCE, compromise, leak and all users. check-report.py&#x27;s summary check also flags words like every user, all notes, overwrite, execute, take over and full access. Any of them is fine when a DEMONSTRATED claim says the same thing.</p>
+<p><strong>The impact really is bigger than what I showed. What now?</strong>
+Either prove it and add a DEMONSTRATED claim backed by a captured step, or keep it as an IMPLIED claim and leave it out of the summary. <a href="/skills/proof-level/">/proof-level</a> helps decide how far the proof needs to go.</p>
+<p><strong>Is &quot;might&quot; always banned?</strong>
+Only when it hides a missing result. An honest statement of what was not tested belongs in Limitations, written plainly: &quot;Tar archives were not tested.&quot;</p>
+<p><strong>Does /polish change the severity?</strong>
+No. If the severity looks inflated after polishing, run <a href="/skills/severity/">/severity</a>, which scores what was demonstrated.</p>
+<p><strong>After /polish, /final-check says OPEN again.</strong>
+Expected. The rebuild changed <code>report.md</code>, so the triager&#x27;s earlier read no longer matches its sha256. Run the triager again through <a href="/skills/final-check/">/final-check</a>.</p>
+<p><strong>How is it different from /summary?</strong>
+<a href="/skills/summary/">/summary</a> writes the five-sentence executive summary. <code>/polish</code> goes over the whole report&#x27;s wording, the summary included, for consistency and claims the evidence does not carry.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li><code>report.md</code> was not edited by hand: every change is in <code>sections/</code> or <code>finding.json</code>, and the rebuild produced it.</li>
+<li>check-report shows <code>[x] Summary impact words match a DEMONSTRATED claim</code>.</li>
+<li>Every account, endpoint and component has the same name in every section.</li>
+<li>Numbers, hashes and timestamps match between the summary, the impact table and the evidence.</li>
+<li>Nothing that was only reasoned is stated as shown: it is IMPLIED or in Limitations.</li>
+<li>The executive summary still reads on its own in five sentences or fewer.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/report/">/report</a> → <strong>/polish</strong> → <a href="/skills/final-check/">/final-check</a> → <a href="/skills/submit/">/submit</a></p>
+<p>Polish is the last edit before the gate. Anything it changes forces a rebuild and a fresh triager read.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/skills/summary/">/summary</a>: write the executive summary</li>
+<li><a href="/skills/severity/">/severity</a>: score only what was demonstrated</li>
+<li><a href="/skills/final-check/">/final-check</a>: the summary-words box and the triager&#x27;s read</li>
+<li><a href="/doctrine/#section-1">Impact discipline</a>: hard rules on language</li>
+<li><a href="/doctrine/#section-4">Evidence standard</a>: writing standard</li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-1">§1 Impact discipline</a>: Hard rules on language</li><li><a href="/doctrine/#section-4">§4 Evidence standard</a>: Writing standard</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-report/skills/polish/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="polish-say-exactly-what-was-shown">/polish: say exactly what was shown</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-report/skills/polish/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="polish-say-exactly-what-was-shown">/polish: say exactly what was shown</h2>
 <p>Opposes: hype, hedging, inconsistent names and numbers, and paragraphs a reader has to read twice.</p>
 <h3 id="steps">Steps</h3>
 <ol>
@@ -159,10 +277,10 @@
 <li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/01-impact-discipline.md</code>: Hard rules on language.</li>
 <li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/04-evidence-standard.md</code>: Writing standard.</li>
 </ul>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/submit/"><span>Previous</span><code>/submit</code></a><a class="next" href="/skills/final-check/"><span>Next</span><code>/final-check</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

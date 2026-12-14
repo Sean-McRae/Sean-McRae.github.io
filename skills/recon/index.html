@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,21 +135,169 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-hunt/">Hunt</a></p>
 <h1><code>/recon</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">Passive footprint, then scope-gated active probing into the asset inventory, re-run on a schedule.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when starting on a program, when the inventory is missing or stale, or when scope, versions or endpoints may have changed. Builds the passive footprint first, then scope-gated active probing through the recon-runner agent, into the asset inventory, and surfaces what is new.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/recon [program or root domain]</code></pre>
-<p>Typed in full it is <code>/labyrinth-hunt:recon</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/recon [program or root domain]</code></pre><p>Typed in full it is <code>/labyrinth-hunt:recon</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-hunt@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-hunt/">Hunt</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-hunt@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-hunt/">Hunt</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/recon</code> builds the asset inventory for a program: every host, port, technology, endpoint, parameter and named function, each with its scope state and where it came from. It works passive first (certificate transparency, passive DNS, archives, code and package search, JS and mobile strings), then hands the active stages (ports, HTTP probes, crawl, JS extraction) to the <code>recon-runner</code> agent, which gates every host against your contract before it sends a packet.</p>
+<p>All writes go through <code>inventory.py</code>, which classifies each host with the same function as core&#x27;s <code>contract.py check</code> and refuses active data for anything that isn&#x27;t in scope or your lab. At the end you get a diff of what this run saw first, which is where fresh bugs usually are. It exists so you stop hunting from zero, and so a crawler never wanders into a third party.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Run it when you start on a program, when the inventory is missing or stale, or when scope, versions or endpoints may have changed. It is inventory and fingerprinting only: no exploitation, logins, credential guessing or fuzzing.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>New program, or the inventory is old</td><td><strong>/recon</strong></td></tr>
+<tr><td>About to attack one target and unsure the surface is mapped</td><td><a href="/skills/enumerate-first/">enumerate-first</a> loads on its own and sends you here if it isn&#x27;t</td></tr>
+<tr><td>The map exists and you need ideas for one app</td><td><a href="/skills/attack-ideas/">/attack-ideas</a></td></tr>
+<tr><td>You want to know which mapped cells nobody has looked at</td><td><a href="/skills/coverage/">/coverage</a></td></tr>
+<tr><td>No contract yet</td><td>Not this. Run <a href="/skills/setup/">/setup</a> first; <code>/recon</code> stops without one</td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A contract from <a href="/skills/setup/">/setup</a> in <code>.labyrinth/contract.json</code>. Its rate limit and <code>automated_scanning</code> rule bound the active stages; <code>prohibited</code> means a passive-only run.</li>
+<li>Optional: earlier program data in your workspace folder (<code>workspace_dir</code>), which Claude copies into <code>.labyrinth/asm/</code> rather than rebuilding.</li>
+<li>The tools you want the agent to drive (subfinder, naabu, httpx and the like) if you have them. The inventory script itself is Python 3 standard library.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol start="0">
+<li><strong>Contract or nothing.</strong> No contract, no run. Claude reads the rate limit, the scanning rule, prohibited actions and required headers.</li>
+<li><strong>Reuse what exists.</strong> It looks in <code>workspace_dir</code> for scope files, recon output and databases, copies what helps into <code>.labyrinth/asm/</code> (never moves or edits the originals) and notes how stale each item is. The current published scope wins.</li>
+<li><strong>Pick a run id</strong> such as <code>r-20261213-1400</code> and passes it as <code>--run</code> on every write, so the diff works.</li>
+<li><strong>Ingest scope.</strong> Every contract entry goes in with <code>inventory.py add &lt;entry&gt; --source contract</code>.</li>
+<li><strong>Passive expansion, unlimited.</strong> Each host found is added with its source and query. Third-party SaaS, CDNs and analytics are catalogued once with <code>--linked-to</code> and never probed.</li>
+<li><strong>Resolve and classify.</strong> <code>inventory.py list</code> shows each asset&#x27;s state. Candidates and unknown hosts stay passive; any that look first-party become questions for the program.</li>
+<li><strong>Active, gated.</strong> Claude dispatches <code>recon-runner</code> with the run id, the scripts folder, the output of <code>inventory.py targets</code> (the only hosts it may touch), the rate limit, the scanning rule and the stages. The agent runs <code>inventory.py gate</code> before every active step and stops a stage if the inventory refuses a row.</li>
+<li><strong>Fingerprint and extract.</strong> Technologies with version, confidence and evidence; every API call as an endpoint, every capability as a function, every parameter as a param.</li>
+<li><strong>Diff and surface.</strong> <code>inventory.py diff --run &lt;id&gt;</code> lists new assets, ports, technologies and endpoints, ranked by target profile, with versioned components mapped to advisories.</li>
+<li><strong>Read the target&#x27;s own docs.</strong> Gaps between documented intent and observed behaviour become theories through <a href="/skills/theories/">/theories</a>.</li>
+</ol>
+<p>Collected responses can hold secrets or personal data: they stay in the evidence store, discovered credentials are never used, and accidental exposure is reported through the program.</p>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/recon
+/recon example.com
+/recon &quot;Example Corp&quot;</code></pre>
+<p>The inventory commands Claude and the agent run:</p>
+<pre data-lang="bash"><code class="language-bash">H=&quot;${CLAUDE_PLUGIN_ROOT}/scripts&quot;
+python3 &quot;$H/inventory.py&quot; check HOST [HOST ...]      # state per host and what is allowed; always exits 0
+python3 &quot;$H/inventory.py&quot; gate HOST [HOST ...]       # exit 1 unless every host may be actively touched
+python3 &quot;$H/inventory.py&quot; targets                    # hosts active steps may touch, one per line
+python3 &quot;$H/inventory.py&quot; add HOST [HOST ...] --source TOOL [--query Q] [--run R] [--type T] [--linked-to H] [--ownership E]
+python3 &quot;$H/inventory.py&quot; record HOST --source TOOL [--mode active|passive] [--run R] \
+    [--port 443/tcp --service S --banner B] [--status N --title T --server S --redirect URL] \
+    [--tech product:version --confidence high|medium|low --tech-evidence E] \
+    [--endpoint &quot;METHOD /path&quot;] [--param NAME] [--function NAME]
+python3 &quot;$H/inventory.py&quot; import FILE --source TOOL [--format lines|jsonl] [--mode passive|active] [--run R]
+python3 &quot;$H/inventory.py&quot; list [--state S] [--tech PRODUCT]
+python3 &quot;$H/inventory.py&quot; show HOST
+python3 &quot;$H/inventory.py&quot; diff --run R
+python3 &quot;$H/inventory.py&quot; rescope                    # re-classify every asset after the contract changes</code></pre>
+<p><code>record</code> defaults to <code>--mode active</code>; data you extracted from files you already hold (JS bundles, source) goes in as <code>--mode passive</code>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Exit code</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Done. For <code>gate</code>: every host may be actively touched</td></tr>
+<tr><td>1</td><td><code>gate</code>: at least one host is passive only, or there is no contract (gate never passes before /setup). Other commands: <code>refused:</code> (active data for a host outside scope, a malformed port, a host not in the inventory). <code>import</code> exits 1 when any row was refused and lists each as <code>REFUSED line N</code></td></tr>
+<tr><td>2</td><td>Bad arguments (argparse)</td></tr>
+</tbody>
+</table></div>
+<h2 id="example">Example</h2>
+<p>The notes lab, running on its default port 4310 (<code>node labs/notes-app/server.js</code>). The project&#x27;s contract lists <code>127.0.0.1</code> as <code>DECLARED_IN_SCOPE</code> with alice and bob as test accounts, as <code>labs/run-e2e.sh</code> sets it up.</p>
+<p>You type:</p>
+<pre data-lang="text"><code class="language-text">/recon 127.0.0.1</code></pre>
+<p>Claude checks what it may touch, ingests scope, and records one host found passively that the contract doesn&#x27;t name:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/inventory.py check 127.0.0.1 notes.example.com
+127.0.0.1	LAB	loopback	active ok: lab host: yours
+notes.example.com	UNKNOWN	-	passive only: not in the contract: treated as out of scope until the program says otherwise
+$ python3 plugins/labyrinth-hunt/scripts/inventory.py add 127.0.0.1 --source contract --run r-20261214-1045
+127.0.0.1	LAB
+$ python3 plugins/labyrinth-hunt/scripts/inventory.py add notes.example.com --source crt.sh --query &#x27;%.example.com&#x27; --run r-20261214-1045
+notes.example.com	UNKNOWN
+$ python3 plugins/labyrinth-hunt/scripts/inventory.py targets
+127.0.0.1</code></pre>
+<p>The <code>recon-runner</code> agent gets that one-line target list. It gates first, probes the lab, crawls it, and records what it saw:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/inventory.py gate 127.0.0.1
+127.0.0.1	LAB	loopback	active ok: lab host: yours
+$ python3 plugins/labyrinth-hunt/scripts/inventory.py record 127.0.0.1 --source curl --run r-20261214-1045 --port 4310/tcp --service http --status 200 --title &#x27;Sign in · Notes&#x27; --tech node --confidence low --tech-evidence &#x27;server.js in labs/notes-app&#x27;
+127.0.0.1 updated (active)
+$ python3 plugins/labyrinth-hunt/scripts/inventory.py record 127.0.0.1 --source crawl --run r-20261214-1045 --endpoint &#x27;GET /login&#x27; --endpoint &#x27;POST /login&#x27; --endpoint &#x27;GET /notes&#x27; --endpoint &#x27;GET /account&#x27; --endpoint &#x27;GET /api/notes/{id}&#x27; --endpoint &#x27;GET /view/{id}&#x27; --param username --param password --param id --function sign-in --function list-notes --function read-note --function view-note --function account
+127.0.0.1 updated (active)</code></pre>
+<p>Active data for the unknown host is refused, even though nothing was sent:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/inventory.py record notes.example.com --source httpx --status 200 --run r-20261214-1045
+refused: notes.example.com is UNKNOWN: not in the contract: treated as out of scope until the program says otherwise. Active data for it is not recorded. If traffic already went to it, stop and tell the human</code></pre>
+<p>The inventory and the diff for this run:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/inventory.py list
+127.0.0.1                                LAB                    ports=1 endpoints=6 node
+notes.example.com                        UNKNOWN                ports=0 endpoints=0 
+$ python3 plugins/labyrinth-hunt/scripts/inventory.py diff --run r-20261214-1045
+NEW ASSET     127.0.0.1 (LAB)
+NEW PORT      127.0.0.1:4310/tcp http
+NEW TECH      127.0.0.1 node 
+NEW ENDPOINT  127.0.0.1 GET /login
+NEW ENDPOINT  127.0.0.1 POST /login
+NEW ENDPOINT  127.0.0.1 GET /notes
+NEW ENDPOINT  127.0.0.1 GET /account
+NEW ENDPOINT  127.0.0.1 GET /api/notes/{id}
+NEW ENDPOINT  127.0.0.1 GET /view/{id}
+NEW ASSET     notes.example.com (UNKNOWN)</code></pre>
+<p><em>Abridged illustration of Claude&#x27;s run summary</em>, written to <code>.labyrinth/recon/r-20261214-1045.md</code>:</p>
+<pre data-lang="markdown"><code class="language-markdown">RUN: r-20261214-1045  DATE: 2026-12-14T10:45Z  PROGRAM: Notes lab  SCANNING: restricted  RATE: not set
+ASSETS: 0 in scope, 1 lab, 0 candidates, 0 third party, 0 out of scope, 1 unknown
+NEW THIS RUN: 127.0.0.1 GET /api/notes/{id} and GET /view/{id} (object ids in the path, signed-in only); ...
+TECHNOLOGIES WITH VERSIONS: node (version unknown, low confidence)
+QUESTIONS FOR THE PROGRAM: notes.example.com: seen in certificate transparency, not in the contract
+REFUSED: notes.example.com active record refused (UNKNOWN)
+NEXT: coverage.py fill-from-inventory, then /attack-ideas on the notes API</code></pre>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>.labyrinth/inventory.json</code></td><td>Every asset with type, scope state and entry, first and last seen, the run that first saw it, sources with tool, query and time, ownership evidence, links to first-party hosts, ports, HTTP facts, technologies, endpoints, params and functions</td></tr>
+<tr><td><code>.labyrinth/recon/&lt;run-id&gt;.md</code></td><td>The run summary: counts by scope state, what is new, versions to check, questions for the program, refusals, the next step</td></tr>
+<tr><td><code>.labyrinth/asm/</code></td><td>Copies of earlier program data from your workspace, with where and when each came from</td></tr>
+<tr><td><code>.labyrinth/ledger.jsonl</code></td><td>Raw tool output, through core&#x27;s evidence logger, never in the repo</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Why is 127.0.0.1 <code>LAB</code> and not <code>DECLARED_IN_SCOPE</code>?</strong>
+Loopback is always classified as your lab, before the contract is read. Both states allow active work, so it makes no difference to what is allowed.</p>
+<p><strong>Why is the port missing from the asset name?</strong>
+Assets are keyed by host. <code>127.0.0.1:4310</code> and <code>127.0.0.1:4311</code> are the same inventory asset; the port goes in its <code>ports</code> list.</p>
+<p><strong>A host I found isn&#x27;t probed. Why?</strong>
+Anything not <code>DECLARED_IN_SCOPE</code> or lab stays passive: <code>DISCOVERED_CANDIDATE</code>, <code>THIRD_PARTY</code>, <code>DECLARED_OUT_OF_SCOPE</code> and <code>UNKNOWN</code>. If it looks first-party, the run summary lists it as a question for the program. It becomes testable when <a href="/skills/setup/">/setup</a> records it in the contract with the policy line, then <code>inventory.py rescope</code> updates every asset.</p>
+<p><strong><code>import</code> printed <code>REFUSED line N</code>. What does that mean?</strong>
+The file had active data (a port, a probe result) for a host outside scope. Those rows are not recorded and the command exits 1. Find out how the tool reached that host; if traffic went outside scope, stop and tell whoever owns the engagement.</p>
+<p><strong>Does <code>/recon</code> file theories or findings?</strong>
+No. An exposed file or service seen here becomes a theory through <a href="/skills/theories/">/theories</a>, is confirmed with <a href="/skills/experiment/">/experiment</a>, and only then goes to <a href="/skills/impact-check/">/impact-check</a>. Recon output is inventory.</p>
+<p><strong>How is this different from enumerate-first?</strong>
+<a href="/skills/enumerate-first/">enumerate-first</a> is the rule Claude follows before touching any one target: check the map, fill it, go wide before deep. <code>/recon</code> is the full program-wide run that builds the map. The rule sends you to <code>/recon</code> when the map is missing or stale.</p>
+<p><strong>What should I do after the run?</strong>
+<code>coverage.py fill-from-inventory</code> so every function becomes coverage cells (<a href="/skills/coverage/">/coverage</a>), then <a href="/skills/attack-ideas/">/attack-ideas</a> on the richest app, or <a href="/skills/zero-click/">/zero-click</a> when the scope has clients or background pipelines.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li><code>inventory.py targets</code> lists only in-scope and lab hosts.</li>
+<li>Every asset in <code>inventory.py list</code> shows a scope state, and <code>show</code> lists the source and run for each sighting.</li>
+<li><code>inventory.py diff --run &lt;id&gt;</code> prints what this run saw first.</li>
+<li>Active data for an out-of-scope or unknown host prints <code>refused:</code> and is not in the file.</li>
+<li>The run summary has a QUESTIONS FOR THE PROGRAM line for every candidate or unknown that looks first-party.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/pick-program/">/pick-program</a> → <a href="/skills/setup/">/setup</a> → <strong>/recon</strong> → <a href="/skills/coverage/">/coverage</a> → <a href="/skills/attack-ideas/">/attack-ideas</a></p>
+<p>It is the map every later step reads: coverage cells, the attack model and control routes all come from <code>inventory.json</code>. Re-run it on a schedule; new assets reset coverage cells with <code>coverage.py refresh</code>.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/guides/hunting/">Hunting a target</a></li>
+<li><a href="/guides/engagement/">Set up an engagement</a> (scope states)</li>
+<li><a href="/guides/autopilot/">Running autopilot safely</a> (scheduled runs)</li>
+<li><a href="/skills/enumerate-first/">enumerate-first</a></li>
+<li><a href="/doctrine/#section-10">§10 Attack surface management</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-3">§3 Bounty hunting</a>: Hunt across every asset type</li><li><a href="/doctrine/#section-6">§6 Worst-day theory crafting</a>: Phase 0: model the application</li><li><a href="/doctrine/#section-7">§7 Research</a>: Read the target&#x27;s own docs</li><li><a href="/doctrine/#section-10">§10 Attack surface management</a>: Step zero, Discovery, First-party asset inventory, Technology fingerprinting, The pipeline</li><li><a href="/doctrine/#section-14">§14 Offensive methodology</a>: Enumerate first</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-hunt/skills/recon/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="recon-the-map-comes-first">/recon: the map comes first</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-hunt/skills/recon/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="recon-the-map-comes-first">/recon: the map comes first</h2>
 <p>Opposes: hunting from zero every time, and a crawler that wanders into a third party.</p>
 <p><code>${CLAUDE_PLUGIN_ROOT}</code> is this plugin&#x27;s folder, two levels above this file. All writes go through <code>scripts/inventory.py</code>, which classifies every host with the same function as core&#x27;s <code>contract.py check</code> and the scope-gate hook.</p>
 <h3 id="inputs-and-outputs">Inputs and outputs</h3>
@@ -174,17 +331,17 @@ NEXT: &lt;the one next step&gt;</code></pre>
 <ul>
 <li><code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/coverage.py&quot; fill-from-inventory --weight &lt;target-profile score&gt;</code> so every function becomes coverage cells (<code>/coverage</code>).</li>
 <li><code>/attack-ideas</code> on the richest in-scope app; <code>/zero-click</code> when the scope has clients, parsers or background pipelines.</li>
-<li>Recon output is inventory, never a finding: an exposed file or service seen here becomes a theory (<code>/theories</code>), is confirmed with <code>/experiment</code>, and only then goes to <code>/impact-check</code>, <code>/challenge</code> and <code>/report</code>. Accidental exposure of someone&#x27;s data is reported through the program, not explored.</li>
+<li>Recon output is inventory, never a finding: an exposed file or service seen here becomes a theory (<code>/theories</code>), is confirmed with <code>/experiment</code>, and only then goes to <code>/challenge</code>, <code>/impact-check</code> and <code>/report</code>. Accidental exposure of someone&#x27;s data is reported through the program, not explored.</li>
 <li>Schedule the next run (the autopilot plugin&#x27;s schedule, or by hand): re-verify scope every cycle; new assets reset coverage cells (<code>coverage.py refresh</code>).</li>
 </ul>
 <h3 id="rails">Rails</h3>
 <p>ASM is inventory and fingerprinting: no exploitation, credential guessing, fuzzing or authenticated activity here. Collected responses may hold secrets or personal data: keep them in the evidence store, never publish them, never use a discovered credential, and report accidental exposure through the program. The inventory is a map of unreported surface: it stays private.</p>
 <h3 id="doctrine-2">Doctrine</h3>
 <p><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/10-asm.md</code> (all of it: step zero, scope state, passive vs gated active, first-party inventory, fingerprinting, the pipeline, rails), <code>03-bounty-hunting.md</code> (HUNT ACROSS EVERY ASSET TYPE, MAP wide TEST narrow), <code>14-offensive-methodology.md</code> (§1 enumerate first), <code>06-worst-day.md</code> (PHASE 0 sources), <code>07-research.md</code> (HOW TO READ THE TARGET&#x27;S OWN DOCS).</p>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/pick-program/"><span>Previous</span><code>/pick-program</code></a><a class="next" href="/skills/attack-ideas/"><span>Next</span><code>/attack-ideas</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

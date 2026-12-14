@@ -296,6 +296,18 @@ h1 .badge { font-size: 0.78rem; }
 .skill-body { border-top: 1px solid var(--border); margin-top: 0.5rem; }
 .skill-body > h2:first-child { margin-top: 1.25rem; }
 a.pending { color: var(--text-dim); text-decoration-style: dotted; }
+.quickstart {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 1rem 1.25rem; margin: 0 0 2rem;
+  background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.15rem;
+  scroll-margin-top: calc(var(--topbar-h) + 16px);
+}
+.quickstart pre { margin: 0 0 0.5rem; }
+.quickstart p { margin: 0 0 0.4rem; font-size: 0.9rem; }
+.quickstart .qs-title { font-size: 0.75rem; font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.45rem; }
+.skill-docs h2 { padding-top: 0.25rem; }
+.skill-body-wrap { border: 1px solid var(--border); border-radius: 8px; padding: 0.6rem 1rem; margin: 0 0 1.25rem; }
+.skill-body-wrap > summary { cursor: pointer; font-weight: 600; }
+.skill-body-wrap[open] > summary { margin-bottom: 0.5rem; }
 
 /* ---------- home ---------- */
 .hero { text-align: center; padding: 2.5rem 0 1.5rem; }
@@ -398,6 +410,7 @@ a.pending { color: var(--text-dim); text-decoration-style: dotted; }
   .about .links { justify-content: center; }
   .doctrine-index ol { columns: 1; }
   .pager a { max-width: 100%; }
+  .quickstart { grid-template-columns: minmax(0, 1fr); }
   .skills-table td:first-child { white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -407,3 +420,28 @@ a.pending { color: var(--text-dim); text-decoration-style: dotted; }
   .topbar, .sidebar, .toc, .site-footer, .copy-btn, .pager { display: none !important; }
   .layout { display: block; }
 }
+
+/* learn path */
+.learn-steps { list-style: none; padding: 0; margin: 2rem 0 0; counter-reset: none; }
+.learn-step { margin: 0 0 2.5rem; padding: 0 0 2rem; border-bottom: 1px solid var(--border); }
+.learn-step:last-child { border-bottom: 0; }
+.learn-step h2 { display: flex; align-items: baseline; gap: 0.75rem; }
+.step-no {
+  font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.85em; color: var(--accent);
+  background: var(--accent-soft); border-radius: 6px; padding: 0.1rem 0.45rem;
+}
+.learn-start {
+  background: var(--accent-soft); border-left: 3px solid var(--accent);
+  border-radius: 4px; padding: 0.6rem 0.9rem;
+}
+.learn-read { font-size: 0.95em; }
+.cards-4 .h4, .learn-step .card h3 { font-size: 1rem; margin: 0 0 0.35rem; }
+
+/* home: tutorials list */
+.link-list { padding-left: 1.2rem; }
+.link-list li { margin: 0.35rem 0; }
+
+/* command line reference */
+.cli-sub { margin: 0.5rem 0; }
+.cli-sub > summary { cursor: pointer; padding: 0.25rem 0; }
+.cli-sub > summary code { font-size: 0.9em; }

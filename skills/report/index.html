@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,21 +135,187 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-report/">Report</a></p>
 <h1><code>/report</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">Raw finding in, 15-section report plus evidence bundle out, with the extra client-side evidence when the bug is zero-click.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when a finding is IMPACT PROVEN and needs a submission-ready report, or when asked to write up, report or package a finding. Runs the whole pipeline: verdict and scope check, capture, redaction, clean-room replay, the 15-section report, QA and the bundle.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/report &lt;finding id or folder&gt; [--platform hackerone|bugcrowd|vendor|cna|internal]</code></pre>
-<p>Typed in full it is <code>/labyrinth-report:report</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/report &lt;finding id or folder&gt; [--platform hackerone|bugcrowd|intigriti|vendor|cna|internal]</code></pre><p>Typed in full it is <code>/labyrinth-report:report</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-report@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-report/">Report</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-report@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-report/">Report</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/report</code> turns an IMPACT PROVEN finding into a bundle a triager can verify without asking you anything: captured evidence for every step, secrets masked, a one-file PoC replayed three times in a clean room, a 15-section <code>report.md</code>, a platform-shaped <code>submission.md</code>, and a final check that ends READY, OPEN or NOT READY.</p>
+<p>It is an orchestrator. It checks the verdict and the scope, runs <a href="/skills/screenshots/">/screenshots</a>, <a href="/skills/redact/">redact</a> and the replay, has you (or the section skills) write only what a capture cannot know, then builds and checks the bundle. Every request, response, command and screenshot in the report comes from a capture, never from memory. Anything below IMPACT PROVEN gets a short note of what would prove it, not a report.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Reach for <code>/report</code> once <a href="/skills/impact-check/">/impact-check</a> has settled the verdict at IMPACT PROVEN and you want the whole pipeline in one go. If you only need one part (new evidence, a corrected severity, a rewritten summary), run that skill on its own.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>A proven finding with a plan and <code>sections/</code>, nothing built yet</td><td><strong>/report</strong> <code>&lt;finding&gt;</code></td></tr>
+<tr><td>You only need fresh evidence for one plan</td><td><a href="/skills/screenshots/">/screenshots</a></td></tr>
+<tr><td>The bundle is built and you changed a section</td><td><a href="/skills/final-check/">/final-check</a> (rebuild first if <code>report.md</code> must change)</td></tr>
+<tr><td>The wording is loose but the evidence is fine</td><td><a href="/skills/polish/">/polish</a></td></tr>
+<tr><td>The report is READY and should go out</td><td><a href="/skills/submit/">/submit</a></td></tr>
+<tr><td>The vendor says it is fixed</td><td><a href="/skills/retest/">/retest</a></td></tr>
+<tr><td>Not for this: the verdict is LEAD or DEFECT, NO IMPACT</td><td><a href="/skills/experiment/">/experiment</a> for the next rung; <code>/report</code> only returns the short note</td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A contract from <a href="/skills/setup/">/setup</a> that puts the target in scope: the host for a web target, or a <code>package</code>, <code>executable</code>, <code>app</code> or <code>other</code> entry for a local tool.</li>
+<li>A finding folder, <code>.labyrinth/findings/&lt;id&gt;/</code>, with <code>finding.json</code> (verdict, header, severity, impact claims) and a replay plan (<code>replay.json</code> by default).</li>
+<li>The <code>sections/</code> files, or the section skills ready to write them: <a href="/skills/summary/">/summary</a>, <a href="/skills/root-cause/">/root-cause</a>, <a href="/skills/severity/">/severity</a>, <a href="/skills/detections/">/detections</a>, <a href="/skills/dupe-check/">/dupe-check</a>, plus <code>remediation.md</code> and <code>limitations.md</code>.</li>
+<li><code>node</code> and <code>python3</code>. Playwright for request and browser steps, Chromium for browser steps and pictures; a shell-only plan needs neither.</li>
+<li>For a web target, the lab or test system running, and the fixed build too if you want the fixed replay.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Verdict.</strong> Reads <code>finding.json</code>. Anything but IMPACT PROVEN stops here with the short note (VERDICT, WHAT IS SHOWN, WHAT WOULD PROVE IT, NEXT RUNG). <code>build-report.py</code> refuses it too, with exit 3.</li>
+<li><strong>Scope.</strong> Reads <code>.labyrinth/contract.json</code>. No contract: it stops and sends you to /setup. A web host must be <code>DECLARED_IN_SCOPE</code> or a lab host; a local tool needs an entry that <code>contract.py check &lt;path&gt;</code> reports as <code>DECLARED_IN_SCOPE</code>. Cross-account reads are proven only with test accounts listed in the contract.</li>
+<li><strong>Replay plan.</strong> Checks the plan against <code>references/replay-plan.md</code>: setup, baseline, exploit and control steps, <code>variables</code> for reader-specific values, every secret in <code>redact.secrets</code>, <code>cleanup</code> and <code>cleanup_paths</code>, <code>fixed</code> when the fixed build is known, <code>source_root</code> when sections cite code outside the project. A browser plan gets an HTTP-only or shell twin in <code>poc_plan</code>.</li>
+<li><strong>Capture.</strong> Runs <a href="/skills/screenshots/">/screenshots</a>. A failed exploit step means the claim is not proven today, and it stops.</li>
+<li><strong>Redact, then verify.</strong> <code>redact.py</code>, then <code>verify-shots.py --all-files</code> (<code>--ocr</code> when tesseract is installed). Never the other way round: text, HAR and trace files hold cookies and tokens in clear until redact runs.</li>
+<li><strong>PoC and clean-room replay.</strong> <code>build-report.py --poc-only</code> writes <code>poc.sh</code> and <code>bundle.json</code> and prints the replay commands. <code>replay.py</code> must pass 3/3 (or the plan&#x27;s threshold); a flaky replay is fixed, never waved through. Secrets go in by name with <code>--pass-env</code> after an <code>export</code>; Claude asks you for an unset one and never types it into a command. With a fixed build, every <code>--fixed</code> run should exit 1.</li>
+<li><strong>Write.</strong> Fills <code>sections/</code>, or checks filled ones against the source and the evidence and rewrites only what is wrong, then runs the full <code>build-report.py</code>. Diagrams are drawn from passed steps only.</li>
+<li><strong>QA.</strong> Runs <a href="/skills/final-check/">/final-check</a>: <code>check-report.py --qa</code> must check every box. It stays OPEN (exit 3) until the triager agent&#x27;s PASS read of the current <code>report.md</code> is under <code>## Triager</code> in <code>qa.md</code>. Every rebuild needs a new read.</li>
+<li><strong>Bundle.</strong> <a href="/skills/platform-format/">platform-format</a> shapes <code>submission.md</code>. <code>render-pdf.mjs</code> makes a PDF when a browser is there; exit 3 (no browser) means ship <code>report.md</code>, exit 6 (missing npm package) means it asks you before running <code>setup.sh</code>.</li>
+<li><strong>Hand off.</strong> Points you at <a href="/skills/submit/">/submit</a>, which prepares the submission. You send it.</li>
+</ol>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/report &lt;finding id or folder&gt;
+/report &lt;finding&gt; --platform hackerone|bugcrowd|vendor|cna|internal
+/report .labyrinth/findings/unpack-zipslip</code></pre>
+<p>The scripts it runs live in <code>${CLAUDE_PLUGIN_ROOT}/scripts</code> (<code>plugins/labyrinth-report/scripts</code> in a clone). <code>&lt;plan&gt;</code> defaults to <code>&lt;finding&gt;/replay.json</code> and <code>&lt;ev&gt;</code> to <code>&lt;finding&gt;/evidence</code>; pass both when a finding uses another plan, such as <code>replay-api.json</code> with <code>evidence-api/</code>.</p>
+<pre data-lang="text"><code class="language-text">node capture.mjs &lt;plan&gt; --out &lt;ev&gt; --project &quot;$CLAUDE_PROJECT_DIR&quot;
+python3 redact.py &lt;ev&gt; --plan &lt;plan&gt;
+python3 verify-shots.py &lt;ev&gt; --plan &lt;plan&gt; --all-files [--ocr]
+python3 build-report.py &lt;finding&gt; --plan &lt;plan&gt; --evidence &lt;ev&gt; --poc-only
+python3 replay.py &lt;finding&gt;/poc.sh --plan &lt;plan&gt; --env NAME=VALUE [--pass-env SECRET] [--fixed]
+python3 build-report.py &lt;finding&gt; --plan &lt;plan&gt; --evidence &lt;ev&gt; [--platform P] [--handle NAME] [--allow-failed]
+python3 check-report.py &lt;finding&gt; --plan &lt;plan&gt; --evidence &lt;ev&gt; [--source-root DIR] --qa
+node render-pdf.mjs &lt;finding&gt;/report.md [--out FILE | --html FILE]</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Script</th><th>Exit codes</th></tr></thead>
+<tbody>
+<tr><td><code>build-report.py</code></td><td>0 written; 2 bad input; 3 refused (below IMPACT PROVEN, no passed exploit step, or a failed step without <code>--allow-failed</code>, which lists it as UNVERIFIED instead)</td></tr>
+<tr><td><code>poc.sh</code></td><td>0 reproduced; 1 exploit failed while setup, baseline and controls held; 2 inconclusive</td></tr>
+<tr><td><code>replay.py</code></td><td>0 every run reproduced; 1 one did not. With <code>--fixed</code>: 1 every run exited 1 (the expected result), 0 a run reproduced, 3 inconclusive. Always: 2 bad input or missing variable, 4 no contract, 5 a host or a path variable out of scope</td></tr>
+<tr><td><code>check-report.py</code></td><td>0 READY; 1 NOT READY; 2 bad input; 3 OPEN (triager read missing, stale or not PASS)</td></tr>
+<tr><td><code>render-pdf.mjs</code></td><td>3 no browser; 6 an npm package is missing</td></tr>
+</tbody>
+</table></div>
+<h2 id="example">Example</h2>
+<p>The zip slip lab (<code>labs/zipslip-cli/</code>), a command-line bug with no browser and no network, run from the repository root as the project. The contract has an <code>executable</code> entry for <code>labs/zipslip-cli/unpack.py</code>, and the lab&#x27;s <code>finding/</code> folder was copied to <code>.labyrinth/findings/unpack-zipslip/</code>. You type:</p>
+<pre data-lang="text"><code class="language-text">/report .labyrinth/findings/unpack-zipslip</code></pre>
+<p>The verdict is IMPACT PROVEN and the tool is <code>DECLARED_IN_SCOPE</code>. Checking the plan, Claude finds <code>&quot;source_root&quot;: &quot;labs/zipslip-cli&quot;</code>, which check-report reads from the project once the plan is copied, so the <code>unpack.py:36</code> citations resolve. Then capture, redact and verify:</p>
+<pre data-lang="text"><code class="language-text">$ TARGET=$PWD/labs/zipslip-cli/unpack.py node plugins/labyrinth-report/scripts/capture.mjs .labyrinth/findings/unpack-zipslip/replay.json --out .labyrinth/findings/unpack-zipslip/evidence --project &quot;$CLAUDE_PROJECT_DIR&quot;
+PASS step 01 Build a benign, a malicious and a control archive
+PASS step 02 A normal archive extracts inside the destination
+PASS step 03 An entry named ../escaped.txt is written outside the destination (the tool must exit 0 and the file must exist)
+PASS step 04 Without ../ in the name, the same entry stays inside
+4/4 steps passed · 6 files written (5 hashed in hashes.txt, plus hashes.txt) · .labyrinth/findings/unpack-zipslip/evidence
+note: no browser to draw terminal frames: step(s) 01, 02, 03, 04 have text evidence only (no PNG). Run setup.sh (ask the user first) or set LABYRINTH_CHROMIUM for the pictures.
+$ python3 plugins/labyrinth-report/scripts/redact.py .labyrinth/findings/unpack-zipslip/evidence --plan .labyrinth/findings/unpack-zipslip/replay.json
+0 file(s) changed, 0 value(s) masked (strict)
+$ python3 plugins/labyrinth-report/scripts/verify-shots.py .labyrinth/findings/unpack-zipslip/evidence --plan .labyrinth/findings/unpack-zipslip/replay.json --all-files
+PASS step - secrets absent from every file: 0 secrets
+PASS step - redact.py pattern scan finds nothing left to mask: mode strict
+2/2 checks passed
+Checked: no browser screenshots in this capture (a text-only run), so no pixels were checked; 8 file(s) listed, but the plan names no secrets, so there was nothing to search for (redact.py&#x27;s pattern rules cover the text); redact.py&#x27;s pattern scan (strict) over every text file and zip entry.</code></pre>
+<p>The PoC, then the clean-room replay against the vulnerable build and the fixed one (<code>--fixed</code> adds the plan&#x27;s <code>FIXED=1</code>):</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-report/scripts/build-report.py .labyrinth/findings/unpack-zipslip --plan .labyrinth/findings/unpack-zipslip/replay.json --evidence .labyrinth/findings/unpack-zipslip/evidence --poc-only
+wrote .labyrinth/findings/unpack-zipslip/poc.sh and .labyrinth/findings/unpack-zipslip/bundle.json (stage poc-only)
+...
+$ python3 plugins/labyrinth-report/scripts/replay.py .labyrinth/findings/unpack-zipslip/poc.sh --plan .labyrinth/findings/unpack-zipslip/replay.json --env TARGET=labs/zipslip-cli/unpack.py
+...
+PASS run 1: exit 0 in 0.208s
+PASS run 2: exit 0 in 0.187s
+PASS run 3: exit 0 in 0.187s
+3/3 runs passed (reproducible); 1 distinct output(s) after normalizing -&gt; .labyrinth/findings/unpack-zipslip/replay-result.json
+$ python3 plugins/labyrinth-report/scripts/replay.py .labyrinth/findings/unpack-zipslip/poc.sh --plan .labyrinth/findings/unpack-zipslip/replay.json --env TARGET=labs/zipslip-cli/unpack.py --fixed
+...
+run 1: exit 1, not reproduced (expected), in 0.16s
+run 2: exit 1, not reproduced (expected), in 0.163s
+run 3: exit 1, not reproduced (expected), in 0.165s
+fixed build: did not reproduce in 3/3 runs, every run exited 1 with setup and controls intact. This is the expected result: the fix held (replay.py exits 1) -&gt; .labyrinth/findings/unpack-zipslip/replay-result-fixed.json</code></pre>
+<p>The <code>sections/</code> files were already filled, so Claude checks each file:line and quoted line against <code>unpack.py</code>, then builds and checks:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-report/scripts/build-report.py .labyrinth/findings/unpack-zipslip --plan .labyrinth/findings/unpack-zipslip/replay.json --evidence .labyrinth/findings/unpack-zipslip/evidence
+wrote report.md, submission.md (internal, from the contract), poc.sh, replay.shared.json, evidence.zip and bundle.json in .labyrinth/findings/unpack-zipslip
+no [NEEDS: ...] markers left
+$ python3 plugins/labyrinth-report/scripts/check-report.py .labyrinth/findings/unpack-zipslip --qa
+FINAL CHECK  unpack-zipslip  (.labyrinth/findings/unpack-zipslip)
+
+[x] Verdict is IMPACT PROVEN
+[x] report.md exists
+[x] report.md is built from the current sections/
+...
+[x] Every file:line reference is inside its file: 13 reference(s) checked
+...
+[x] Clean-room replay passed: 3/3 runs, threshold 100%
+[x] Fixed-build replay is current and shows the fix: 3 run(s), all exit 1
+...
+[x] CVSS score matches its vector: 5.5
+[x] poc.sh exists
+
+Every box is checked, but the report is not ready yet:
+OPEN: the triager&#x27;s cold read is not in qa.md yet (## Triager still holds the placeholder). Run the triager agent as a subagent with the finding folder path (final-check step 3) and paste its answer under ## Triager in qa.md; do not submit before it is there.</code></pre>
+<p>Claude then starts the triager agent with the folder&#x27;s path, pastes its answer under <code>## Triager</code> and reruns the check, which says READY only for PASS. On a copy of the same finding marked LEAD, the build is refused before anything is written:</p>
+<pre data-lang="text"><code class="language-text">refused: verdict is &#x27;LEAD&#x27;, and a report is written only for IMPACT PROVEN.
+  NEEDS:     A file outside the destination whose overwrite runs code (a shell profile, a cron file) for code execution; not attempted.
+  NEXT RUNG: Not pursued: the proof stops at the write outside the destination, inside the lab&#x27;s temp folder.
+Keep it as a short note in the finding folder and run the next-rung experiment.</code></pre>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>report.md</code></td><td>The 15 sections, from executive summary to limitations: the source of truth</td></tr>
+<tr><td><code>submission.md</code></td><td>The platform-shaped copy with its Attachments list. Nothing is sent</td></tr>
+<tr><td><code>poc.sh</code></td><td>The whole PoC with SETUP, RUN, RESULT and CLEANUP; exit 0, 1 or 2</td></tr>
+<tr><td><code>replay-result.json</code></td><td>The clean-room runs: pass rate, exit codes, durations, output variance, the PoC&#x27;s sha256</td></tr>
+<tr><td><code>replay-result-fixed.json</code></td><td>The same against the fixed build, when it was replayed</td></tr>
+<tr><td><code>replay.shared.json</code></td><td>The plan with secrets masked, safe to attach</td></tr>
+<tr><td><code>&lt;evidence&gt;.zip</code></td><td>The redacted evidence folder as one deterministic zip</td></tr>
+<tr><td><code>bundle.json</code></td><td>Plan, evidence folder, PoC hash, the files and what to attach</td></tr>
+<tr><td><code>qa.md</code></td><td>The final checklist and the triager&#x27;s read</td></tr>
+<tr><td><code>report.pdf</code></td><td>Only when <code>render-pdf.mjs</code> had a browser</td></tr>
+</tbody>
+</table></div>
+<p>Originals of redacted files and full replay outputs go to <code>.labyrinth/blobs/</code>, outside the bundle. Never attach them.</p>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Why did I get a short note instead of a report?</strong>
+The verdict in <code>finding.json</code> is not IMPACT PROVEN. Run the experiment the note names, settle the verdict with <a href="/skills/impact-check/">/impact-check</a>, then run <code>/report</code> again.</p>
+<p><strong>check-report says &quot;server.js not found under the project or the plan&#x27;s source_root&quot;. The code is right there.</strong>
+Citations resolve against the project and the plan&#x27;s <code>source_root</code>. A relative <code>source_root</code> is read from the plan&#x27;s folder, then from the project; the lab plans say <code>labs/notes-app</code> and <code>labs/zipslip-cli</code>, which resolve when the project holds the labs. An older plan that says <code>&quot;..&quot;</code> finds nothing once copied into <code>.labyrinth/findings/&lt;id&gt;/</code>. Fix the value, or pass <code>--source-root labs/notes-app</code> to check-report, as the box itself suggests.</p>
+<p><strong>Every box is checked but it says OPEN. What is missing?</strong>
+The triager&#x27;s cold read. Only PASS makes it READY; PASS-with-gaps and BLOCK stay OPEN, and a rebuild after the read makes it stale.</p>
+<p><strong>The replay passed 2 of 3. Can I lower the threshold?</strong>
+No. Fix the plan or the PoC (a missing wait, leftover state, a dependency on your shell) until every run passes.</p>
+<p><strong>replay.py exits 2 and names a variable.</strong>
+<code>poc.sh</code> needs it. Plain values go in with <code>--env NAME=VALUE</code>; a secret is exported first and passed with <code>--pass-env NAME</code>, never typed on the command line.</p>
+<p><strong>The fixed replay exits 1. Is that a failure?</strong>
+No. With <code>--fixed</code>, exit 1 means every run failed the exploit step with setup and controls intact: the fix held. Exit 0 there means the fixed build still reproduces.</p>
+<p><strong>There is no browser here. Can I still get a report?</strong>
+Yes, for request and shell plans: they capture as text and the replay, report and checks all work. Browser steps fail without Chromium and <code>render-pdf.mjs</code> exits 3, so you ship <code>report.md</code>.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li><code>capture.mjs</code> ends with <code>N/N steps passed</code> for the plan you report from.</li>
+<li><code>replay.py</code> prints <code>3/3 runs passed (reproducible)</code>, and every <code>--fixed</code> run exits 1.</li>
+<li><code>check-report.py</code> checks every box, and says READY after a triager PASS of the current <code>report.md</code>.</li>
+<li><code>report.md</code> has all 15 sections and no <code>[NEEDS: ...]</code> marker.</li>
+<li><code>submission.md</code> opens with &quot;Nothing has been sent&quot;: you send it yourself.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/impact-check/">/impact-check</a> → <strong>/report</strong> → <a href="/skills/final-check/">/final-check</a> → <a href="/skills/submit/">/submit</a> → <a href="/skills/retest/">/retest</a></p>
+<p><code>/report</code> is the one command between a proven finding and a submission. Each stage it runs is also a skill of its own, so you can rerun one part without redoing the rest.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/guides/first-report/">Your first report</a></li>
+<li><a href="/guides/screenshots/">Screenshots and redaction</a></li>
+<li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/skills/screenshots/">/screenshots</a>, <a href="/skills/redact/">redact</a>, <a href="/skills/challenge/">/challenge</a></li>
+<li><a href="/doctrine/#section-4">§4 Evidence standard</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-4">§4 Evidence standard</a>: Required structure, Reproduction standard</li><li><a href="/doctrine/#section-9">§9 Zero-click</a>: Evidence for client-side findings</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-report/skills/report/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="report-from-proven-finding-to-submission-ready-bundle">/report: from proven finding to submission-ready bundle</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-report/skills/report/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="report-from-proven-finding-to-submission-ready-bundle">/report: from proven finding to submission-ready bundle</h2>
 <p>Opposes: reports written from memory, evidence typed by hand, a PoC nobody replayed, and secrets in the attachments.</p>
 <p>Every request, response, command and screenshot in the report comes from a capture. You write only what a capture cannot know (summary, root cause, exposure, defenses, fix, limits). Scripts live in <code>${CLAUDE_PLUGIN_ROOT}/scripts</code>; the finding folder is <code>.labyrinth/findings/&lt;id&gt;/</code>.</p>
 <h3 id="steps">Steps</h3>
@@ -187,7 +362,7 @@
 <h3 id="output">Output</h3>
 <p>For a report: the path of each bundle file, the replay result (<code>3/3 runs passed</code>), check-report&#x27;s verdict, the triager&#x27;s first line, and what is left for the user (review, then /submit).</p>
 <p>For anything below IMPACT PROVEN, a short note only:</p>
-<pre data-lang="text"><code class="language-text">VERDICT: &lt;LEAD | DEFECT, NO IMPACT | IMPACT IMPLIED&gt;
+<pre data-lang="text"><code class="language-text">VERDICT: &lt;LEAD | DEFECT, NO IMPACT&gt;
 WHAT IS SHOWN: &lt;one line, with the evidence pointer&gt;
 WHAT WOULD PROVE IT:
   1. &lt;the experiment, and the artifact it would produce&gt;
@@ -198,10 +373,10 @@ NEXT RUNG: &lt;the one next step and its cost&gt;</code></pre>
 <li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/04-evidence-standard.md</code>: Required structure, Reproduction standard (raw HTTP and curl, exact responses, SETUP and CLEANUP, determinism, controls).</li>
 <li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/09-zero-click.md</code>: Evidence for client-side findings (browser captures, what the victim sees).</li>
 </ul>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="next" href="/skills/screenshots/"><span>Next</span><code>/screenshots</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

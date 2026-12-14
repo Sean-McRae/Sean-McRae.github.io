@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,21 +135,173 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-hunt/">Hunt</a></p>
 <h1><code>/attack-ideas</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">Industrial theory generation for one app: the phase-0 model, four generators, cross-products, quantity and novelty gates, and a one-page worst-day summary.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when an in-scope app or component has been mapped and needs a full set of attack theories, when the theory ledger is thin for a surface, or when coverage check Q or S fails. Builds the written model, runs the four generators and the cross-products, files every theory in the ledger and ranks them into test batches.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/attack-ideas [app, component or surface]</code></pre>
-<p>Typed in full it is <code>/labyrinth-hunt:attack-ideas</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/attack-ideas [app, component or surface]</code></pre><p>Typed in full it is <code>/labyrinth-hunt:attack-ideas</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-hunt@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-hunt/">Hunt</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-hunt@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-hunt/">Hunt</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/attack-ideas</code> generates the full theory space for one mapped app or component, then ranks it into test batches. It writes a model of the app first (functions, actors, objects, controls, trust boundaries, technology), registers each control for <a href="/skills/verify-controls/">/verify-controls</a>, and then runs four generators: function by function, control by control, the worst day worked backward, and defense in depth. It crosses them (feature by feature, role by function by object state, entry point by defense, and more), applies transformations when ideas slow down, and files every theory as a full record in the ledger.</p>
+<p>The output is a ranked ledger, a model file and a one-page worst-day summary whose top batch goes straight to <a href="/skills/experiment/">/experiment</a>. It exists to stop you testing the first idea that comes to mind, or the checklist every other hunter already ran.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Run it once an in-scope app has been mapped and needs theories, when the ledger is thin for a surface, or when <a href="/skills/coverage/">/coverage</a> check Q or S fails.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>A mapped app with few or no theories</td><td><strong>/attack-ideas</strong></td></tr>
+<tr><td>Theories exist and you need to keep them honest, re-rank or close them</td><td><a href="/skills/theories/">/theories</a></td></tr>
+<tr><td>You have one theory and want to test it</td><td><a href="/skills/experiment/">/experiment</a></td></tr>
+<tr><td>You have source code and want sink-driven leads</td><td><a href="/skills/source-review/">/source-review</a></td></tr>
+<tr><td>The surface isn&#x27;t mapped yet</td><td>Not this. Run <a href="/skills/recon/">/recon</a> first; the model is never invented</td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A contract from <a href="/skills/setup/">/setup</a>.</li>
+<li>An inventory with functions and endpoints for the app (<a href="/skills/recon/">/recon</a>), and ideally coverage cells for it (<a href="/skills/coverage/">/coverage</a>).</li>
+<li>Optional: <code>.labyrinth/target-profile.md</code> (how the <a href="/skills/target-profile/">target-profile</a> weights fit) and earlier control rows.</li>
+<li>The worksheet <code>references/attack-ideas-worksheet.md</code> in the plugin, which holds every question, failure mode and catastrophe class.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Model before theories.</strong> <code>.labyrinth/model/&lt;app&gt;.md</code> gets six parts: functional inventory (every capability as a verb, including admin, debug, legacy and plan-gated ones), actors and roles, objects with owner, visibility and lifecycle, the controls table, trust boundaries and data flows, technology with known failure patterns. Each line names its source. Unknowns become &quot;unknown: find out&quot; tasks, never invented behaviour.</li>
+<li><strong>Register the controls</strong> with <code>controls.py add</code>, so <a href="/skills/verify-controls/">/verify-controls</a> has rows to work.</li>
+<li><strong>Generator 1, function by function:</strong> INPUT, IDENTITY, OBJECT, STATE, EFFECT, ERROR, RESOURCE, OUTPUT, HISTORY.</li>
+<li><strong>Generator 2, control by control:</strong> every plausible failure mode (ABSENT, MISCONFIGURED, INCOMPLETE, MISPLACED, BYPASSABLE, RACEABLE, FAIL-OPEN and the rest).</li>
+<li><strong>Generator 3, worst day backward:</strong> goal, capabilities, how each is obtained, which control is in the way, from every adversary position, plus thirty pre-mortems.</li>
+<li><strong>Generator 4, defense in depth:</strong> each layer fails in turn; shared libraries, configs and identity providers; the single point of failure.</li>
+<li><strong>Cross-products</strong>, then <strong>transformations</strong> (INVERT, REPEAT, REORDER, OMIT and others) and the theory sources A to N when generation slows.</li>
+<li><strong>File every theory</strong> with <code>theories.py add</code> and all fields. The tool refuses a near-duplicate (same surface, class, assumption and mechanism); merge it instead. An idea with no manipulation or no falsifiable prediction is rewritten or filed as a research question for <a href="/skills/study/">/study</a> or <a href="/skills/new-bug-class/">/new-bug-class</a>.</li>
+<li><strong>Check the floors:</strong> at least 10 theories per core function, 6 per control, 15 attack paths per catastrophe class, 30 pre-mortems, one in five off the standard checklists. <code>theories.py stats</code> names the sources you haven&#x27;t used; <code>coverage.py quota</code> shows each surface&#x27;s theory count and class spread against the quota. Stop when new passes produce mostly duplicates.</li>
+<li><strong>Rank and batch</strong> with <code>theories.py list --rank</code>: (a) cheap, high value, testable now; (b) needs a local reproduction; (c) needs research; (d) blocked by rules or scope, parked with the question for the program; (e) low value, kept but not tested.</li>
+<li><strong>Write the worst-day summary</strong> and hand batch (a) to <a href="/skills/experiment/">/experiment</a>.</li>
+</ol>
+<p>Nothing from this skill is a finding.</p>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/attack-ideas
+/attack-ideas notes-api
+/attack-ideas &quot;the export feature on app.example.com&quot;</code></pre>
+<p>The commands it runs:</p>
+<pre data-lang="bash"><code class="language-bash">H=&quot;${CLAUDE_PLUGIN_ROOT}/scripts&quot;
+python3 &quot;$H/controls.py&quot; add NAME --asset HOST --layer LAYER --defends &quot;what it should prevent&quot; [--detects]
+python3 &quot;$H/theories.py&quot; add --title &quot;one line&quot; --asset HOST --surface FUNCTION --class CLASS --target &quot;endpoint or control&quot; \
+  --adversary &quot;who, holding what&quot; --assumption &quot;what it trusts&quot; --manipulation &quot;exact inputs, sequence, timing&quot; \
+  --mechanism &quot;G2 failure mode&quot; --predict-true &quot;observed if true&quot; --predict-false &quot;observed if false&quot; \
+  --impact &quot;catastrophe and severity&quot; --provides &quot;primitives&quot; --needs &quot;complements&quot; \
+  --cost cheap|medium|expensive --where local|lab|live|any \
+  --score-impact N --score-plausibility N --score-novelty N --score-cost N --profile-fit N \
+  --prior-art &quot;CVE, writeup, pattern; or none found&quot; --source A-N --generator G1|G2|G3|G4|X|T \
+  [--technique &quot;technique or card id&quot;]
+python3 &quot;$H/theories.py&quot; stats
+python3 &quot;$H/theories.py&quot; list --rank
+python3 &quot;$H/theories.py&quot; move ID PARKED --reason &quot;rule&quot; --unpark &quot;what would unpark it&quot;
+python3 &quot;$H/coverage.py&quot; quota [--asset HOST]
+python3 &quot;$H/coverage.py&quot; check --only QS</code></pre>
+<p><code>--where</code> is local, lab, live or any (not decided yet, the default); the old word either is read as any. <code>coverage.py quota</code> lists every surface in the matrix with its theory count and class spread against the quota, and marks the ones UNDER.</p>
+<p>Scores are 1 to 5 (<code>--profile-fit</code> is 0 to 6). The rank is impact x plausibility x novelty / cost, then x (1 + fit) / 7 when fit is set.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Exit code (<code>theories.py</code>)</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Filed, listed or printed</td></tr>
+<tr><td>1</td><td><code>refused:</code>: near-duplicate, unknown source or generator, missing <code>--title</code> or <code>--source</code>, a score out of range</td></tr>
+<tr><td>2</td><td>Bad arguments (argparse)</td></tr>
+</tbody>
+</table></div>
+<h2 id="example">Example</h2>
+<p>The notes lab on port 4310, mapped by <a href="/skills/recon/">/recon</a>: five functions on <code>127.0.0.1</code>, among them <code>read-note</code> (<code>GET /api/notes/{id}</code>) and <code>view-note</code> (<code>GET /view/{id}</code>).</p>
+<p>You type:</p>
+<pre data-lang="text"><code class="language-text">/attack-ideas notes-api</code></pre>
+<p>Claude writes <code>.labyrinth/model/notes-api.md</code>, then registers the one access control the model shows:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/controls.py add authz:note-owner --asset 127.0.0.1 --layer authz --defends &quot;stop one user reading another user&#x27;s notes&quot;
+authz:note-owner (authz, prevents) on 127.0.0.1</code></pre>
+<p>It files theories from the generators. The first comes from Generator 1 (OBJECT on <code>read-note</code>):</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/theories.py add --title &quot;Any signed-in user reads another user&#x27;s note by id&quot; --asset 127.0.0.1 --surface read-note --class authz --target &quot;GET /api/notes/{id}&quot; --adversary &quot;alice, a normal signed-in user&quot; --assumption &quot;only the owner asks for a note id&quot; --manipulation &quot;as alice, GET /api/notes/102 (bob&#x27;s note)&quot; --mechanism ABSENT --predict-true &quot;200 with bob&#x27;s note and owner bob&quot; --predict-false &quot;404 or 403, no body&quot; --impact &quot;read every user&#x27;s private notes&quot; --provides &quot;idor, info leak&quot; --needs &quot;valid account&quot; --cost cheap --where local --score-impact 4 --score-plausibility 4 --score-novelty 2 --score-cost 1 --profile-fit 4 --prior-art &quot;CWE-639 pattern; none found for this app&quot; --source A --generator G1
+T-001 IDEA  Any signed-in user reads another user&#x27;s note by id</code></pre>
+<p>A reworded copy of the same idea is refused:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/theories.py add --title &quot;Note read by id is blocked for other users (reworded)&quot; --asset 127.0.0.1 --surface read-note --class authz --assumption &quot;only the owner asks for a note id&quot; --mechanism ABSENT --source A --generator G2
+refused: near-duplicate of T-001 (Any signed-in user reads another user&#x27;s note by id): same surface, class, assumption and mechanism. Merge it into that entry; a reworded repeat does not count (§15 §5). Use --dup-ok only if the mechanism really differs</code></pre>
+<p>Four more follow: <code>/view/{id}</code> through its server-side fetch (cross-product, source C), a non-numeric id reaching the lookup (source J), predictable session ids (Generator 2, source B) and a key leaking through note bodies (worst day backward, source E). Then the diversity check and the ranking:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/theories.py stats
+5 theories
+  IDEA                 5
+by source:
+  A assumption mining                         1 filed, 0 confirmed
+  B control scrutiny                          1 filed, 0 confirmed
+  C differentials                             1 filed, 0 confirmed
+  D state and time                            0 filed, 0 confirmed
+  E composition and chaining                  1 filed, 0 confirmed
+...
+by generator:
+  G1  function by function           2
+  G2  control by control             1
+  G3  worst day backward             1
+  X   cross-product                  1
+sources never used: D, F, G, H, I, K, L, M, N (rotate generators, §15 §4)
+$ python3 plugins/labyrinth-hunt/scripts/theories.py list --rank
+ID      STATUS                SCORE  SRC    TITLE
+T-001   IDEA                   22.9  A      Any signed-in user reads another user&#x27;s note by id
+T-002   IDEA                   17.1  C      /view/{id} renders another user&#x27;s note through the server-side fetch
+T-005   IDEA                   17.1  E      A key pasted in a note leaks through the note read
+T-003   IDEA                    5.7  J      A non-numeric note id reaches a lookup unparsed
+T-004   IDEA                    4.3  B      Session ids are predictable enough to guess bob&#x27;s
+5 theories
+$ python3 plugins/labyrinth-hunt/scripts/theories.py show T-001
+...
+priority: 4x4x2/1 = 32.0, x (1+fit 4.0)/7 = 22.9</code></pre>
+<p>Five theories is far below the floors (10 per core function), and <code>stats</code> names nine unused sources, so on a real target Claude keeps generating. <em>Abridged illustration of the worst-day summary</em>, <code>.labyrinth/model/notes-api-worst-day.md</code>:</p>
+<pre data-lang="markdown"><code class="language-markdown">APP: notes-api   MODEL: .labyrinth/model/notes-api.md   THEORIES: 5 (2 off-checklist)   DATE: 2026-12-14
+| # | Path to catastrophe | Theory ids | Why plausible | Status |
+| 1 | read every user&#x27;s notes by id | T-001, T-002 | ids are sequential (101..103) and the route takes any id | IDEA |
+| 2 | another user&#x27;s API key via a note body | T-005 | keys are shown on /account and users paste them | IDEA |
+PARKED QUESTIONS FOR THE PROGRAM: none
+NEXT WAVE (batch a, in rank order): T-001, T-002, T-005</code></pre>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>.labyrinth/model/&lt;app&gt;.md</code></td><td>The Phase 0 model in six parts, each line with its source, and &quot;unknown: find out&quot; tasks</td></tr>
+<tr><td><code>.labyrinth/theories.json</code></td><td>Every theory as a full record (through <code>theories.py</code>)</td></tr>
+<tr><td><code>.labyrinth/controls.json</code></td><td>One row per control in the model, for <a href="/skills/verify-controls/">/verify-controls</a></td></tr>
+<tr><td><code>.labyrinth/model/&lt;app&gt;-worst-day.md</code></td><td>One page: the five most plausible paths to catastrophe, parked questions, the next wave</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>How many theories is enough?</strong>
+The floors are a minimum: 10 per core function, 6 per control, 15 paths per catastrophe class, 30 pre-mortems, every feature pair that shares an object. Stop when new passes give mostly duplicates, not at a round number.</p>
+<p><strong>The tool called my theory a near-duplicate, but it&#x27;s different.</strong>
+The signature is the significant words of surface (or target), class, assumption and mechanism. If those match, the tool sees one idea. Change what actually differs (usually the mechanism), merge it into the existing entry as one parameterized theory, or use <code>--dup-ok</code> only when the mechanism really is different.</p>
+<p><strong>Why does <code>coverage.py check --only QS</code> say ok when I have five theories?</strong>
+Q and S judge only surfaces whose cells claim THEORIZED or TESTED-REFUTED. Until you claim coverage, they stay quiet. <code>coverage.py quota</code> lists every surface with its count, claimed or not; use it with <code>theories.py stats</code> and the floors above to judge volume.</p>
+<p><strong>What if I can&#x27;t fill <code>--manipulation</code> or the predictions?</strong>
+Then it isn&#x27;t a testable theory yet. Rewrite it until it names exact inputs and two observable outcomes, or send it to <a href="/skills/study/">/study</a> or <a href="/skills/new-bug-class/">/new-bug-class</a> as a research question.</p>
+<p><strong>What do source and generator mean?</strong>
+Source is where the idea came from (A assumption mining through N scale and regime changes). Generator is the procedure that produced it (G1 to G4, X cross-product, T transformation, R research, V variant). <code>stats</code> uses both to show where you have not looked.</p>
+<p><strong>Is any of this a finding?</strong>
+No. A theory reaches <a href="/skills/challenge/">/challenge</a>, <a href="/skills/impact-check/">/impact-check</a> and <a href="/skills/report/">/report</a> only after <a href="/skills/experiment/">/experiment</a> confirms it with evidence, and <a href="/skills/report/">/report</a> only once <code>/impact-check</code> says IMPACT PROVEN.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li><code>.labyrinth/model/&lt;app&gt;.md</code> exists before the first theory and every line names a source.</li>
+<li>Every control in the model appears in <code>controls.py list</code>.</li>
+<li><code>theories.py list --rank</code> shows a score for each theory, and <code>show</code> explains the number.</li>
+<li>A reworded repeat of an existing theory is refused as a near-duplicate.</li>
+<li><code>theories.py stats</code> shows several sources and generators in use, not one.</li>
+<li>The worst-day summary names a NEXT WAVE of theory ids.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/recon/">/recon</a> → <a href="/skills/coverage/">/coverage</a> → <strong>/attack-ideas</strong> → <a href="/skills/theories/">/theories</a> → <a href="/skills/experiment/">/experiment</a></p>
+<p>It is the breadth pass of the hunting rhythm: it fills the ledger that <a href="/skills/experiment/">/experiment</a> works through and that <a href="/skills/coverage/">/coverage</a> counts.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/guides/hunting/">Hunting a target</a></li>
+<li><a href="/skills/verify-controls/">/verify-controls</a></li>
+<li><a href="/skills/chain-bugs/">/chain-bugs</a></li>
+<li><a href="/doctrine/#section-6">§6 Worst-day theory crafting</a></li>
+<li><a href="/doctrine/#section-5">§5 Theory crafting</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-1">§1 Impact discipline</a>: Analysis posture</li><li><a href="/doctrine/#section-5">§5 Theory crafting</a>: Sources of theories</li><li><a href="/doctrine/#section-6">§6 Worst-day theory crafting</a>: The premise, Scope and posture, Phase 0: model the application, Generator 1: function by function, Generator 2: control failure modes, Generator 3: worst day backward, Phase 2: cross-products, Never running dry, Document the whole thing, Worked slice</li><li><a href="/doctrine/#section-10">§10 Attack surface management</a>: What the database is for</li><li><a href="/doctrine/#section-15">§15 Coverage</a>: Diversity enforcement</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-hunt/skills/attack-ideas/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="attack-ideas-generate-the-whole-theory-space-then-rank-it">/attack-ideas: generate the whole theory space, then rank it</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-hunt/skills/attack-ideas/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="attack-ideas-generate-the-whole-theory-space-then-rank-it">/attack-ideas: generate the whole theory space, then rank it</h2>
 <p>Opposes: testing the first idea that comes to mind, and the &quot;obvious bugs&quot; checklist that every other hunter already ran.</p>
 <p>The worksheet with every question, failure mode and catastrophe is <code>${CLAUDE_PLUGIN_ROOT}/references/attack-ideas-worksheet.md</code>. Keep it open; this file is the procedure.</p>
 <h3 id="inputs-and-outputs">Inputs and outputs</h3>
@@ -165,11 +326,12 @@
   --manipulation &quot;&lt;exact inputs, sequence, timing&gt;&quot; --mechanism &quot;&lt;G2 failure mode&gt;&quot; \
   --predict-true &quot;&lt;observed if true&gt;&quot; --predict-false &quot;&lt;observed if false&gt;&quot; \
   --impact &quot;&lt;catastrophe and severity&gt;&quot; --provides &quot;&lt;primitives&gt;&quot; --needs &quot;&lt;complements&gt;&quot; \
-  --cost cheap|medium|expensive --where local|live|either \
+  --cost cheap|medium|expensive --where local|lab|live|any \
   --score-impact N --score-plausibility N --score-novelty N --score-cost N --profile-fit N \
-  --prior-art &quot;&lt;CVE, writeup, pattern; or none found&gt;&quot; --source &lt;A-N&gt; --generator G1|G2|G3|G4|X|T</code></pre>
+  --prior-art &quot;&lt;CVE, writeup, pattern; or none found&gt;&quot; --source &lt;A-N&gt; --generator G1|G2|G3|G4|X|T \
+  [--technique &quot;&lt;technique or card id, when one applies&gt;&quot;]</code></pre>
 The tool refuses a near-duplicate (same surface, class, assumption and mechanism). Merge it into one parameterized theory instead of forcing it with <code>--dup-ok</code>. An idea with no manipulation or no falsifiable prediction gets rewritten, or filed as a research question for <code>/study</code> or <code>/new-bug-class</code>.</li>
-<li><strong>Check the floors.</strong> At least 10 theories per core function, 6 per control, 15 attack paths per catastrophe class, 30 pre-mortems, every feature pair that shares an object. At least one theory in five off every standard checklist. <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/theories.py&quot; stats</code> shows sources and generators, and names the sources you have not used; <code>coverage.py check --only QS</code> shows surfaces under quota or class spread. Stop when new passes produce mostly duplicates, not at a round number.</li>
+<li><strong>Check the floors.</strong> At least 10 theories per core function, 6 per control, 15 attack paths per catastrophe class, 30 pre-mortems, every feature pair that shares an object. At least one theory in five off every standard checklist. <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/theories.py&quot; stats</code> shows sources and generators, and names the sources you have not used; <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/coverage.py&quot; quota</code> lists every surface in the matrix with its theory count and class spread against the quota and marks those UNDER. (<code>coverage.py check --only QS</code> fails only for surfaces whose cells already claim THEORIZED or TESTED-REFUTED, so it stays quiet while you are still generating.) Stop when new passes produce mostly duplicates, not at a round number.</li>
 <li><strong>Rank and batch.</strong> <code>theories.py list --rank</code> (impact x plausibility x novelty / cost, weighted by target-profile fit, numbers shown). Sort into batches: (a) cheap, high value, in-scope testable now; (b) needs a local reproduction first; (c) needs research; (d) blocked by rules or scope: park with the exact question for the program (<code>theories.py move &lt;id&gt; PARKED --reason &quot;&lt;rule&gt;&quot; --unpark &quot;&lt;what would unpark it&gt;&quot;</code>); (e) low value: keep, don&#x27;t test.</li>
 <li><strong>Write the worst-day summary</strong> and hand batch (a) to <code>/experiment</code>.</li>
 </ol>
@@ -188,10 +350,10 @@ NEXT WAVE (batch a, in rank order): &lt;ids&gt;</code></pre>
 </ul>
 <h3 id="doctrine-2">Doctrine</h3>
 <p><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/06-worst-day.md</code> (all of it: Phase 0, Generators 1 to 4, Phase 2, the theory record, transformations, the gates, rank then test, the worst-day summary), <code>05-theory-crafting.md</code> (THE LOOP, HOW TO GENERATE THEORIES sources A to N, SEARCH STRATEGY), <code>15-coverage.md</code> (§3 quotas, §4 generator rotation, §5 dedup), <code>01-impact-discipline.md</code> (a theory is not a finding), <code>10-asm.md</code> (the inventory the model is built from).</p>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/recon/"><span>Previous</span><code>/recon</code></a><a class="next" href="/skills/theories/"><span>Next</span><code>/theories</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

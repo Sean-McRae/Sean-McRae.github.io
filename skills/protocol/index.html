@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,21 +135,143 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-research/">Research</a></p>
 <h1><code>/protocol</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">Reconstructs a protocol from your own captures and builds a minimal speaker to test it.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when an in-scope target speaks an undocumented or proprietary protocol (a device, a desktop or mobile client, a game, an IoT hub, a custom RPC), when captures show framing you cannot decode by eye, or when a structure-aware fuzzer needs a grammar. Captures only your own traffic, infers the grammar and state machine, cross-checks it against the code, and builds a minimal speaker to reach deep states.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/protocol &lt;protocol or client name&gt; [capture file]</code></pre>
-<p>Typed in full it is <code>/labyrinth-research:protocol</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/protocol &lt;protocol or client name&gt; [capture file]</code></pre><p>Typed in full it is <code>/labyrinth-research:protocol</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-research@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-research/">Research</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-research@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-research/">Research</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/protocol</code> recovers an undocumented or proprietary protocol from traffic you captured on your own endpoints, and turns it into something you can test with. It peels the layers (transport, encryption with your own keys, encoding), infers the grammar by aligning and diffing messages, ties every field to the code that builds or parses it, models the state machine, and builds a minimal speaker in standard-library Python that can emit and parse every message, fix up lengths and checksums, and walk to any state. The result is a field table, a state machine with the paths worth hunting marked, labelled captures and the speaker, all under <code>.labyrinth/protocol/&lt;name&gt;/</code>. It exists because replaying captures blindly and guessing field meanings without the code both miss the under-tested error, downgrade and reconnect paths where the bugs are.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Reach for it when an in-scope target speaks a protocol nobody documented: a device, a desktop or mobile client, a game, an IoT hub, a custom RPC. Also when captures show framing you cannot decode by eye, or when a structure-aware fuzzer needs a grammar.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>Your client talks a binary protocol you cannot read</td><td><strong>/protocol</strong> <code>&lt;client name&gt; [capture file]</code></td></tr>
+<tr><td>You need to know what a field means in code</td><td><a href="/skills/reverse/">/reverse</a> on the client or server, then back here</td></tr>
+<tr><td>The protocol is a public standard (HTTP, TLS, MQTT)</td><td><a href="/skills/study/">/study</a> the spec instead of recovering it</td></tr>
+<tr><td>Two implementations of the protocol exist</td><td><a href="/skills/parser-differential/">parser-differential</a> (Claude loads it on its own)</td></tr>
+<tr><td>You want volume against the grammar</td><td><a href="/skills/fuzz/">/fuzz</a> with the grammar and speaker, own instance only</td></tr>
+<tr><td>You want to sniff someone else&#x27;s traffic</td><td>Don&#x27;t. Capture only your own endpoints and accounts</td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>Your own endpoints to capture from: your device, your account, your test server. A contract from <a href="/skills/setup/">/setup</a> if any connection will touch an in-scope asset.</li>
+<li>A capture tool for the transport (a packet capture, a proxy log, serial or BLE logs).</li>
+<li>For TLS: a key log or keys from your own client. Nothing else gets decrypted.</li>
+<li>The client or server binary, if you have it, for <a href="/skills/reverse/">/reverse</a>. Downloaded binaries run only in the lab rig.</li>
+<li>Python 3 for the speaker.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Captures</strong> legitimate sessions from your own endpoints covering every feature you can trigger: login, normal use, errors, reconnect, version negotiation, update. Each file is named for the action that produced it (<code>captures/03-login-bad-password.pcap</code>); tool, time and versions go in <code>notes.md</code>.</li>
+<li><strong>Peels the layers:</strong> transport, then TLS or other encryption (only with keys from your own endpoint), then encoding (compression, base64, custom XOR).</li>
+<li><strong>Infers the grammar</strong> by aligning messages of the same type across captures: framing and length fields (and whether a length counts bytes, items or includes the header), opcodes, TLVs, sequence numbers and nonces, checksums (the common CRCs and sums), endianness.</li>
+<li><strong>Cross-checks with the code</strong> using <a href="/skills/reverse/">/reverse</a>: the function that builds and the one that parses each message. A field it cannot tie to code is marked &quot;inferred&quot;.</li>
+<li><strong>Writes <code>grammar.md</code></strong>: message, opcode, field, offset, size, type, meaning, source (capture or code address), confirmed or not.</li>
+<li><strong>Models the state machine</strong> in <code>states.md</code>: states, the messages between them, what each side checks before accepting a message. Error, negotiation, downgrade and reconnect paths are marked to hunt first.</li>
+<li><strong>Builds the speaker</strong> under <code>speaker/</code>, tests it against your own instance first, and confirms it round-trips your captures byte for byte.</li>
+<li><strong>Uses the speaker:</strong> out-of-order and repeated messages, skipped handshake steps, length and count disagreements, unknown opcodes, downgrade offers. Each idea goes into <a href="/skills/theories/">/theories</a> with a prediction before it is sent.</li>
+</ol>
+<p>Gates: no third party&#x27;s traffic, ever. The speaker talks only to your own instance, or to an in-scope asset within program rules and rate limits, and the scope gate applies to every live connection. Captures can hold credentials and session data: they stay under <code>captures/</code> and are redacted before you quote them anywhere.</p>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/protocol &lt;protocol or client name&gt;
+/protocol &lt;protocol or client name&gt; &lt;capture file&gt;</code></pre>
+<p>The skill has no script. It runs your capture tool, <a href="/skills/reverse/">/reverse</a> for the code side, and the speaker it writes:</p>
+<pre data-lang="bash"><code class="language-bash">python3 .labyrinth/protocol/&lt;name&gt;/speaker/&lt;speaker&gt;.py captures/*   # round-trip check against your captures</code></pre>
+<h2 id="example">Example</h2>
+<p>The labs have no network protocol of their own, so this example uses the fuzz lab&#x27;s record format (<code>labs/fuzz-lab/</code>) as a stand-in wire format. The &quot;endpoint&quot; is your own local build of <code>rec_parse</code> (a small driver that reads a file and prints what <code>rec_parse</code> returned, built from <code>labs/fuzz-lab/rec.c</code> normally and with <code>-DFIXED</code>). The &quot;captures&quot; are four inputs produced for that endpoint, one per feature.</p>
+<pre data-lang="text"><code class="language-text">/protocol lrec .labyrinth/protocol/lrec/captures</code></pre>
+<p>The labelled captures:</p>
+<pre data-lang="text"><code class="language-text">$ for f in captures/*; do printf &#x27;%s:&#x27; $f; od -An -c $f | tr -s &#x27; &#x27; | tr -d &#x27;\n&#x27;; echo; done
+captures/01-name-only.rec: L R E C 002 N \0 005 a l i c e
+captures/02-name-append.rec: L R E C 002 N \0 002 a l A \0 003 i c e
+captures/03-name-checksum.rec: L R E C 002 N \0 005 a l i c e C \0 005 \0 003 x y z
+captures/04-append-before-name.rec: L R E C 002 A \0 003 i c e</code></pre>
+<p>Aligning them gives a 5-byte header and repeated type, two-byte big-endian length, payload records. Inside <code>C</code>, two more bytes (<code>\0 003</code>) match the number of bytes that follow. The <a href="/skills/reverse/">/reverse</a> notes for the same parser give the code addresses. <em>Abridged illustration of <code>grammar.md</code>:</em></p>
+<pre data-lang="markdown"><code class="language-markdown">| Message | Opcode | Field | Offset | Size | Type | Meaning | Source | Confirmed? |
+|---|---|---|---|---|---|---|---|---|
+| header | - | magic | 0 | 4 | bytes | &quot;LREC&quot; | captures 01-04; memcmp @0x11c7 | yes |
+| header | - | version | 4 | 1 | u8 | must be 2 | captures; cmp @0x11d8 | yes |
+| record | - | type | 0 | 1 | u8 | &#x27;N&#x27;, &#x27;A&#x27; or &#x27;C&#x27; | captures; dispatch @0x12dc | yes |
+| record | - | length | 1 | 2 | u16 BE | payload bytes, header excluded | captures; check @0x12d7 | yes |
+| C | 0x43 | count | 3 | 2 | u16 BE | bytes summed after the count | capture 03; cmp @0x1357 | yes |</code></pre>
+<p><em>Abridged illustration of <code>states.md</code>:</em> no name yet, then <code>N</code> sets the name (later <code>N</code> records are ignored, &quot;the first name wins&quot;), <code>A</code> appends and needs a name first (capture 04 is rejected, <code>rec_parse returned -1</code> below), <code>C</code> may come at any point. Paths to hunt first: <code>A</code> growing the name, and a <code>C</code> whose count disagrees with its length when it is the last record.</p>
+<p>The speaker, <code>speaker/lrec.py</code>, builds records with the length fixed up and lets the checksum count disagree on purpose. It must round-trip every capture before it is trusted:</p>
+<pre data-lang="text"><code class="language-text">$ python3 -I speaker/lrec.py captures/*.rec
+captures/01-name-only.rec [(&#x27;N&#x27;, 5)] round-trip ok
+captures/02-name-append.rec [(&#x27;N&#x27;, 2), (&#x27;A&#x27;, 3)] round-trip ok
+captures/03-name-checksum.rec [(&#x27;N&#x27;, 5), (&#x27;C&#x27;, 5)] round-trip ok
+captures/04-append-before-name.rec [(&#x27;A&#x27;, 3)] round-trip ok
+$ for f in captures/*.rec; do printf &#x27;%s: &#x27; $f; ./build/replay-fixed $f; done
+captures/01-name-only.rec: rec_parse returned 97
+captures/02-name-append.rec: rec_parse returned 97
+captures/03-name-checksum.rec: rec_parse returned 120
+captures/04-append-before-name.rec: rec_parse returned -1</code></pre>
+<p>The theory filed in <a href="/skills/theories/">/theories</a> first: &quot;a last <code>C</code> record whose count equals its length makes the parser read 2 bytes past the input&quot;. Then the speaker sends it to both builds of your own instance:</p>
+<pre data-lang="text"><code class="language-text">$ mkdir -p out
+$ python3 -I -c &quot;
+import sys; sys.path.insert(0, &#x27;speaker&#x27;); import lrec
+open(&#x27;out/t1-count-equals-length.rec&#x27;, &#x27;wb&#x27;).write(lrec.emit(lrec.checksum(b&#x27;&#x27;, count=2)))
+&quot;
+$ od -An -tx1 out/t1-count-equals-length.rec
+ 4c 52 45 43 02 43 00 02 00 02
+$ ./build/replay out/t1-count-equals-length.rec
+...
+READ of size 1 at 0x50200000001a thread T0
+    #0 0x5633dcda061b in rec_checksum labs/fuzz-lab/rec.c:32
+    #1 0x5633dcda0eca in rec_parse labs/fuzz-lab/rec.c:100
+$ ./build/replay-fixed out/t1-count-equals-length.rec
+rec_parse returned -1</code></pre>
+<p>The prediction held on the vulnerable build and the fixed build rejects the message. The finding goes to <a href="/skills/crash-triage/">/crash-triage</a> and <a href="/skills/exploitability/">/exploitability</a>; the grammar goes to <a href="/skills/fuzz/">/fuzz</a> for the rest of the message space.</p>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>.labyrinth/protocol/&lt;name&gt;/captures/</code></td><td>Your captures, each named for the action that produced it</td></tr>
+<tr><td><code>.labyrinth/protocol/&lt;name&gt;/notes.md</code></td><td>Capture tool, times, endpoint versions, the layers peeled and how</td></tr>
+<tr><td><code>.labyrinth/protocol/&lt;name&gt;/grammar.md</code></td><td>The field table: message, opcode, field, offset, size, type, meaning, source, confirmed</td></tr>
+<tr><td><code>.labyrinth/protocol/&lt;name&gt;/states.md</code></td><td>States, transitions, what each side checks, and the error, negotiation, downgrade and reconnect paths to hunt</td></tr>
+<tr><td><code>.labyrinth/protocol/&lt;name&gt;/speaker/</code></td><td>A standard-library Python client or server that emits and parses every message</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Can I capture traffic on a shared network or from other users?</strong>
+No. Only your own endpoints, accounts and instances. Never a third party&#x27;s traffic or data.</p>
+<p><strong>The traffic is TLS. Can I break it?</strong>
+Decrypt only with keys from your own endpoint, such as a key log from your own client. If you cannot get your own keys, the gap goes in <code>notes.md</code>.</p>
+<p><strong>Some fields I can&#x27;t tie to any code. Do I leave them out?</strong>
+Keep them in <code>grammar.md</code> marked &quot;inferred&quot;, with the captures they came from. Hunting can still use them; claims cannot rest on them.</p>
+<p><strong>Why build a speaker instead of replaying captures?</strong>
+Replays only reach states you already saw. A speaker fixes up lengths and checksums, so you can skip steps, reorder, repeat and lie about counts, which is where the state-machine bugs are.</p>
+<p><strong>Can the speaker hit the production server?</strong>
+Only if that asset is in scope, within program rules and rate limits, and the scope gate allows each connection. Test against your own instance first, always.</p>
+<p><strong>How is this different from /reverse and parser-differential?</strong>
+<a href="/skills/reverse/">/reverse</a> recovers code; <code>/protocol</code> recovers the messages and states and uses <code>/reverse</code> to confirm them. <a href="/skills/parser-differential/">parser-differential</a> compares two implementations once you know the format.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li>Every capture is named for the action that produced it, and <code>notes.md</code> says how it was made.</li>
+<li>Each grammar row cites a capture or a code address, and unconfirmed rows say &quot;inferred&quot;.</li>
+<li><code>states.md</code> marks the error, negotiation, downgrade and reconnect paths.</li>
+<li>The speaker round-trips every capture byte for byte.</li>
+<li>Each message you send with the speaker started as a theory with a prediction.</li>
+<li>Nothing in the captures folder came from anyone but you.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/reverse/">/reverse</a> → <strong>/protocol</strong> → <a href="/skills/theories/">/theories</a> and <a href="/skills/fuzz/">/fuzz</a> → <a href="/skills/experiment/">/experiment</a> → <a href="/skills/exploitability/">/exploitability</a> → <a href="/skills/challenge/">/challenge</a></p>
+<p>Recover the spec, then speak it: a grammar and a speaker turn a black box into something you can fuzz and reason about.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/skills/reverse/">/reverse</a>, <a href="/skills/firmware/">/firmware</a>, <a href="/skills/fuzz/">/fuzz</a></li>
+<li><a href="/skills/parser-differential/">parser-differential</a>, <a href="/skills/study/">/study</a></li>
+<li><a href="/guides/research/">Research workflows</a></li>
+<li><a href="/doctrine/#section-19">§19 Reverse engineering</a>, <a href="/doctrine/#section-12">§12 Fuzzing</a>, <a href="/doctrine/#section-7">§7 Research</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-7">§7 Research</a></li><li><a href="/doctrine/#section-12">§12 Fuzzing</a></li><li><a href="/doctrine/#section-19">§19 Reverse engineering</a>: Protocol RE from captures</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-research/skills/protocol/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="protocol-recover-the-spec-then-speak-it">/protocol: recover the spec, then speak it</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-research/skills/protocol/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="protocol-recover-the-spec-then-speak-it">/protocol: recover the spec, then speak it</h2>
 <p>Opposes: replaying captures blindly, guessing field meanings without checking the code that builds them, and intercepting anyone&#x27;s traffic but your own.</p>
 <h3 id="rules">Rules</h3>
 <ul>
@@ -182,10 +313,10 @@
 <li><code>/theories</code> and <code>/experiment</code> for state-machine ideas; <code>/exploitability</code> for confirmed bugs.</li>
 <li><code>/challenge</code> before any finding, then <code>/report</code>.</li>
 </ul>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/firmware/"><span>Previous</span><code>/firmware</code></a><a class="next" href="/skills/mobile/"><span>Next</span><code>/mobile</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

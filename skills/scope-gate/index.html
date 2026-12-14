@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group" open><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,22 +135,127 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-core/">Core</a></p>
 <h1><code>scope-gate</code> <span class="badge badge-model">Model</span></h1>
 <p class="lead">Checks every target against the contract; its hook blocks network commands to hosts that are not in scope.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use before any action that sends traffic to a host, URL, IP range, app or device, and whenever a new host, domain or endpoint appears. Checks it against the engagement contract; anything not DECLARED_IN_SCOPE is not actively touched.</p>
-<h2 id="use-it">Use it</h2>
-<p>Claude loads this skill on its own when the situation in <em>When to use it</em> comes up. You don't type it.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
-/plugin install labyrinth-core@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-core/">Core</a> plugin.</p>
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><p>Claude loads this skill on its own when the situation it describes comes up. You don't type it.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+/plugin install labyrinth-core@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-core/">Core</a> plugin.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p>The scope gate keeps every active step inside the engagement contract. It has two halves. The skill tells Claude to run <code>contract.py check</code> on any host, URL, IP range, app or device before touching it, and to act only on <code>DECLARED_IN_SCOPE</code> or <code>LAB</code>. The hook (<code>scope_gate.py</code>, a PreToolUse hook on Bash, WebFetch and browser navigation) enforces the same rule on its own: it reads each command, pulls out every host it names, classifies each against <code>.labyrinth/contract.json</code>, and denies or asks before the call runs.</p>
+<p>It exists because rule zero is that scope is authorization. Outside the contract you are an attacker, not a researcher, and a tool that guesses &quot;this looks related&quot; will eventually hit someone else&#x27;s system.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>You never type it. Claude loads it whenever a step would send traffic somewhere or a new host appears, and the hook runs on every matching tool call whether or not the skill is loaded. You do reach for its script when you want to check a host yourself.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>About to probe, fetch or post to a host</td><td>Nothing: <a href="/skills/scope-gate/">scope-gate</a> and its hook check it. By hand: <code>contract.py check &lt;host&gt;</code></td></tr>
+<tr><td>A local file, CLI tool or package is the target</td><td><code>contract.py check &lt;path or package&gt;</code>; add an entry through <a href="/skills/setup/">/setup</a> if it prints <code>UNKNOWN</code></td></tr>
+<tr><td>The gate blocked a host the policy really covers</td><td><a href="/skills/setup/">/setup</a>, citing the policy line</td></tr>
+<tr><td>No contract exists yet</td><td><a href="/skills/setup/">/setup</a></td></tr>
+<tr><td>Recon found new hosts and you want them inventoried</td><td><a href="/skills/recon/">/recon</a> (passive for anything not in scope)</td></tr>
+<tr><td>Not for this: offline work with no live target at all</td><td><code>LABYRINTH_SCOPE_GATE=off</code>, and only then</td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A contract from <a href="/skills/setup/">/setup</a>. Without one the hook asks before any probe or write, and only loopback counts as yours.</li>
+<li><code>python3</code> in the shell that starts Claude Code (the hook runs it).</li>
+<li>The labyrinth-core plugin enabled, and Claude Code restarted after installing it, so <code>hooks/hooks.json</code> is loaded.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Before an active step</strong>, Claude runs <code>contract.py check &lt;host&gt; [&lt;host&gt; ...]</code> and acts only on <code>DECLARED_IN_SCOPE</code> or <code>LAB</code>. <code>DISCOVERED_CANDIDATE</code> is passive only until ownership and coverage are recorded with evidence. <code>THIRD_PARTY</code> is inventoried, never tested. <code>DECLARED_OUT_OF_SCOPE</code> and <code>UNKNOWN</code> are never touched.</li>
+<li><strong>On every Bash, WebFetch or browser navigation call</strong> the hook extracts hosts from URLs of any scheme, <code>user@host</code>, <code>host:port</code>, bare hostnames and IPs, <code>curl --resolve</code> and <code>--connect-to</code>, <code>/dev/tcp/HOST/PORT</code> and literals inside inline code. IPs are normalised whatever their spelling (<code>3221225994</code>, <code>0x7f000001</code>, <code>127.1</code>).</li>
+<li><strong>Probe and attack tools</strong> (nmap, ffuf, nuclei, sqlmap, httpx, nc, ssh and many more) need an in-scope or lab host. A probe that reads its targets from a file the hook can open (<code>-iL</code>, <code>-l</code>, <code>-list</code>) has that file checked too.</li>
+<li><strong>Generic fetchers</strong> (curl, wget, WebFetch, a browser, a script run by path) may read unrelated public pages (a host no contract entry names), but not a host the contract marks <code>DECLARED_OUT_OF_SCOPE</code>, <code>THIRD_PARTY</code>, <code>DISCOVERED_CANDIDATE</code> or <code>UNKNOWN</code>, and not a host that shares a domain with a scope entry without being declared in scope.</li>
+<li><strong>Writes</strong> (POST, PUT, PATCH, DELETE, <code>-d</code>, <code>--data</code>, <code>-F</code>, uploads) to anything outside scope are denied.</li>
+<li><strong>What it can&#x27;t read, it asks about</strong>: a target in <code>$TARGET</code> or <code>$(...)</code>, or a probe fed from a pipe.</li>
+<li><strong>Edge states</strong>: no contract means a probe or write gets an <code>ask</code> (&quot;Run /setup first&quot;); a contract that can&#x27;t be parsed means every host except loopback is denied (the <code>lab_hosts</code> list can&#x27;t be read either); a crash in the hook blocks the call (exit 2).</li>
+<li><strong>Rules of engagement</strong> are Claude&#x27;s to honour: rate limit, automated-scanning status, excluded classes, required headers, and cross-account work only between the contract&#x27;s own test accounts.</li>
+</ol>
+<p>It refuses to be routed around: an IP instead of a name, another tool or a proxy is the same host, and the fix for a wrong block is the contract, never the command.</p>
+<h2 id="usage">Usage</h2>
+<p>Claude loads it on its own when a step would send traffic or a new host shows up. Things you might say that bring it in:</p>
+<ul>
+<li>&quot;Run ffuf against the notes API on 127.0.0.1:4310.&quot;</li>
+<li>&quot;Recon turned up dev.acme.com, can we test it?&quot;</li>
+<li>&quot;Is this subdomain in scope?&quot;</li>
+</ul>
+<p>The check script and the hook, run from the plugin folder (<code>plugins/labyrinth-core</code> in a clone):</p>
+<pre data-lang="text"><code class="language-text">python3 scripts/contract.py check HOST|URL|IP|PATH [...]
+printf &#x27;%s&#x27; &#x27;&lt;PreToolUse JSON&gt;&#x27; | python3 scripts/hooks/scope_gate.py
+LABYRINTH_SCOPE_GATE=off   # environment: turns the hook off, for work with no live target</code></pre>
+<p><code>check</code> prints one tab-separated line per argument: what you asked about, its state, and the contract entry that decided it (<code>-</code> when none did). It exits 0 only when every argument is <code>DECLARED_IN_SCOPE</code> or <code>LAB</code>, and 1 when any is not; every line is printed either way. Each hook prints its purpose and a usage line with <code>--help</code>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Hook output</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>Nothing, exit 0</td><td>Allowed</td></tr>
+<tr><td>JSON with <code>&quot;permissionDecision&quot;: &quot;deny&quot;</code></td><td>Blocked; the reason names each host and its state</td></tr>
+<tr><td>JSON with <code>&quot;permissionDecision&quot;: &quot;ask&quot;</code></td><td>Claude Code asks you before running it</td></tr>
+<tr><td>Exit 2 and a message on stderr</td><td>The hook itself failed, so the call is blocked</td></tr>
+</tbody>
+</table></div>
+<h2 id="example">Example</h2>
+<p>The notes lab contract from <a href="/skills/setup/">/setup</a>: <code>127.0.0.1</code> in scope and a lab host, <code>192.0.2.10</code> declared out of scope, the lab running on port 4310. The hook is fed the same JSON Claude Code sends it. From the repository root:</p>
+<pre data-lang="bash"><code class="language-bash">printf &#x27;%s&#x27; &#x27;{&quot;tool_name&quot;:&quot;Bash&quot;,&quot;tool_input&quot;:{&quot;command&quot;:&quot;curl -s -c .labyrinth/tmp/alice.jar -d username=alice -d password=alice-lab-pass http://127.0.0.1:4310/login&quot;}}&#x27; | python3 plugins/labyrinth-core/scripts/hooks/scope_gate.py</code></pre>
+<p>No output, exit 0: a write to the lab is allowed. The request itself then goes through and the IDOR reads Bob&#x27;s note:</p>
+<pre data-lang="text"><code class="language-text">$ curl -s -b .labyrinth/tmp/alice.jar http://127.0.0.1:4310/api/notes/102
+{&quot;id&quot;:102,&quot;owner&quot;:&quot;bob&quot;,&quot;title&quot;:&quot;Private: launch plan&quot;,&quot;body&quot;:&quot;Bob&#x27;s canary text LAB-CANARY-5521. Launch moves to Friday.&quot;}</code></pre>
+<p>Now the refusals. A scan of the out-of-scope address (<code>&quot;command&quot;:&quot;nmap -sV 192.0.2.10&quot;</code>):</p>
+<pre data-lang="json"><code class="language-json">{&quot;hookSpecificOutput&quot;: {&quot;hookEventName&quot;: &quot;PreToolUse&quot;, &quot;permissionDecision&quot;: &quot;deny&quot;, &quot;permissionDecisionReason&quot;: &quot;Labyrinth scope gate (rule zero, scope is authorization): 192.0.2.10 is DECLARED_OUT_OF_SCOPE (192.0.2.10) in the Notes lab contract. Fix the contract with /setup if the program&#x27;s published scope covers it.&quot;}}</code></pre>
+<p>The same address written as one decimal number (<code>&quot;command&quot;:&quot;curl http://3221225994/&quot;</code>) is normalised and refused the same way:</p>
+<pre data-lang="json"><code class="language-json">{&quot;hookSpecificOutput&quot;: {&quot;hookEventName&quot;: &quot;PreToolUse&quot;, &quot;permissionDecision&quot;: &quot;deny&quot;, &quot;permissionDecisionReason&quot;: &quot;Labyrinth scope gate (rule zero, scope is authorization): 192.0.2.10 is DECLARED_OUT_OF_SCOPE (192.0.2.10) in the Notes lab contract. Fix the contract with /setup if the program&#x27;s published scope covers it.&quot;}}</code></pre>
+<p>A plain read of an unrelated public page (<code>&quot;command&quot;:&quot;curl -s https://example.com/&quot;</code>) prints nothing and is allowed. A write to the same unknown host (<code>&quot;command&quot;:&quot;curl -s -X POST -d x=1 https://example.com/api&quot;</code>) is not:</p>
+<pre data-lang="json"><code class="language-json">{&quot;hookSpecificOutput&quot;: {&quot;hookEventName&quot;: &quot;PreToolUse&quot;, &quot;permissionDecision&quot;: &quot;deny&quot;, &quot;permissionDecisionReason&quot;: &quot;Labyrinth scope gate (rule zero, scope is authorization): example.com is not in the contract&#x27;s scope, and this command probes or writes. Fix the contract with /setup if the program&#x27;s published scope covers it.&quot;}}</code></pre>
+<p>A host the contract lists as <code>UNKNOWN</code> is never fetched, not even a plain read. With <code>contract.py scope 203.0.113.5 UNKNOWN --source &quot;labs/notes-app/README.md: not listed&quot; --type ip --note &quot;Ask whether the staging box is covered&quot;</code> added, a WebFetch of <code>http://203.0.113.5/</code> (and a <code>curl</code> of it) gets:</p>
+<pre data-lang="json"><code class="language-json">{&quot;hookSpecificOutput&quot;: {&quot;hookEventName&quot;: &quot;PreToolUse&quot;, &quot;permissionDecision&quot;: &quot;deny&quot;, &quot;permissionDecisionReason&quot;: &quot;Labyrinth scope gate (rule zero, scope is authorization): 203.0.113.5 is marked UNKNOWN (203.0.113.5) in the contract: its scope is unresolved, so it is out of scope until the program says otherwise. Fix the contract with /setup if the program&#x27;s published scope covers it.&quot;}}</code></pre>
+<p>A target the hook can&#x27;t read (<code>&quot;command&quot;:&quot;nmap $TARGET&quot;</code>) is put to you:</p>
+<pre data-lang="json"><code class="language-json">{&quot;hookSpecificOutput&quot;: {&quot;hookEventName&quot;: &quot;PreToolUse&quot;, &quot;permissionDecision&quot;: &quot;ask&quot;, &quot;permissionDecisionReason&quot;: &quot;Labyrinth scope gate: the target comes from $TARGET, which the scope gate cannot resolve; write the host out so it can be checked.&quot;}}</code></pre>
+<p>With a contract for <code>api.acme.com</code> only, a fetch of a sibling (<code>&quot;command&quot;:&quot;curl https://dev.acme.com/&quot;</code>) is denied:</p>
+<pre data-lang="json"><code class="language-json">{&quot;hookSpecificOutput&quot;: {&quot;hookEventName&quot;: &quot;PreToolUse&quot;, &quot;permissionDecision&quot;: &quot;deny&quot;, &quot;permissionDecisionReason&quot;: &quot;Labyrinth scope gate (rule zero, scope is authorization): dev.acme.com shares a domain with the program but is not declared in scope; treat it as out of scope until verified. Fix the contract with /setup if the program&#x27;s published scope covers it.&quot;}}</code></pre>
+<h2 id="what-you-get">What you get</h2>
+<p>No files. Each tool call is allowed, denied with a reason that names the host and its state, or put to you as a question. <code>contract.py check</code> prints one line per target.</p>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>The gate blocked a host I&#x27;m sure is in scope. What do I do?</strong>
+Run <code>contract.py check &lt;host&gt;</code> and read which entry decided it. If the published policy covers the host, fix the entry through <a href="/skills/setup/">/setup</a> with the policy line as <code>--source</code>. Never switch tools, use the IP, or go through a proxy to get past it.</p>
+<p><strong>Why can I <code>curl</code> example.com but not POST to it?</strong>
+Generic fetchers may read unrelated public pages for research (documentation, a CVE entry). Probes and writes need a host that is in scope or yours. A host on the program&#x27;s own domain, or one the contract lists as <code>UNKNOWN</code>, is blocked even for reads until it is declared.</p>
+<p><strong>What does &quot;no engagement contract exists&quot; mean?</strong>
+There is no <code>.labyrinth/contract.json</code> in the project folder (the hook uses <code>CLAUDE_PROJECT_DIR</code>; without it, the nearest folder at or above the current one that has a <code>.labyrinth/</code> folder, else the current folder). Probes and writes get an <code>ask</code> instead of a block. Run <a href="/skills/setup/">/setup</a>, or confirm the target is yours.</p>
+<p><strong>The hook says the contract &quot;can&#x27;t be read&quot; and blocks everything.</strong>
+A broken contract is never read as &quot;no engagement&quot;. Only loopback gets through until you fix the JSON or run <code>contract.py init --force</code>:</p>
+<pre data-lang="json"><code class="language-json">{&quot;hookSpecificOutput&quot;: {&quot;hookEventName&quot;: &quot;PreToolUse&quot;, &quot;permissionDecision&quot;: &quot;deny&quot;, &quot;permissionDecisionReason&quot;: &quot;Labyrinth scope gate: /path/to/project/.labyrinth/contract.json can&#x27;t be read (Expecting property name enclosed in double quotes: line 2 column 1 (char 2)). Fix the file, or start over with contract.py init --force. Until it is fixed no target can be checked, so every request is blocked except to loopback (127.0.0.1, ::1, localhost).&quot;}}</code></pre>
+<p><strong>Does the gate cover a local binary or a Python script I&#x27;m testing?</strong>
+No, a file has no host. Check it yourself: <code>contract.py check &lt;path&gt;</code> must print <code>DECLARED_IN_SCOPE</code> from a <code>package</code>, <code>executable</code>, <code>app</code> or <code>other</code> entry. A path entry covers that one file: both are resolved from the project folder, so <code>./labs/zipslip-cli/unpack.py</code> and its absolute path match an entry for <code>labs/zipslip-cli/unpack.py</code>, while <code>/opt/someone-else/unpack.py</code> or a bare <code>unpack.py</code> is <code>UNKNOWN</code>. A bare-name entry (<code>jq</code>) covers that word; a <code>package</code> entry also covers its name as the last part of a path.</p>
+<p><strong>When is <code>LABYRINTH_SCOPE_GATE=off</code> acceptable?</strong>
+Only for work with no live target at all, such as reading a downloaded source tree. Set it in the environment Claude Code starts in; the hook then allows everything.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li><code>contract.py check 127.0.0.1</code> prints the state <code>LAB</code> and the entry <code>loopback</code>.</li>
+<li>A command against an out-of-scope host is denied, and the reason names the host, its state and your program.</li>
+<li>A <code>POST</code> to a host that isn&#x27;t in the contract is denied even though a plain <code>GET</code> of a public page is allowed.</li>
+<li>A target hidden in a variable triggers a question instead of running silently.</li>
+<li><code>contract.py check</code> on the hosts you plan to test prints <code>DECLARED_IN_SCOPE</code> or <code>LAB</code> for each, and exits 0.</li>
+<li>A fetch of a host the contract marks <code>UNKNOWN</code> is denied with &quot;marked UNKNOWN&quot; in the reason.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/setup/">/setup</a> → <strong>scope-gate</strong> (on every step) → <a href="/skills/recon/">/recon</a> → <a href="/skills/experiment/">/experiment</a> → <a href="/skills/report/">/report</a></p>
+<p>The gate is not a step in the flow, it sits under all of them: every probe, fetch and replay passes through it, and <a href="/skills/report/">/report</a> runs the same check on every host its replay will touch.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/guides/engagement/">Set up an engagement</a></li>
+<li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/guides/settings/">Settings reference</a></li>
+<li><a href="/skills/untrusted-content/">untrusted-content</a></li>
+<li><a href="/plugins/labyrinth-core/#hook-scope_gate">Scope gate hook</a></li>
+<li><a href="/doctrine/#section-3">§3 Bounty hunting</a> and <a href="/doctrine/#section-10">§10 Attack surface management</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-0">§0 Read first</a>: Precedence</li><li><a href="/doctrine/#section-3">§3 Bounty hunting</a>: Scope is authorization</li><li><a href="/doctrine/#section-5">§5 Theory crafting</a>: Scope still gates everything</li><li><a href="/doctrine/#section-6">§6 Worst-day theory crafting</a>: Scope and posture</li><li><a href="/doctrine/#section-9">§9 Zero-click</a>: Rails</li><li><a href="/doctrine/#section-10">§10 Attack surface management</a>: Scope state, Rails</li><li><a href="/doctrine/#section-14">§14 Offensive methodology</a>: Rails</li><li><a href="/doctrine/#section-15">§15 Coverage</a>: Rails</li><li><a href="/doctrine/#section-17">§17 Control verification</a>: Rails</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-core/skills/scope-gate/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="scope-gate">Scope gate</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-core/skills/scope-gate/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="scope-gate">Scope gate</h2>
 <p>Rule zero: scope is authorization. Map wide, test narrow.</p>
 <h3 id="before-any-active-step">Before any active step</h3>
-<p>Run <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/contract.py&quot; check &lt;host&gt; [&lt;host&gt; ...]</code> (<code>${CLAUDE_PLUGIN_ROOT}</code> is this plugin&#x27;s folder, two levels above this file). Act only on <code>DECLARED_IN_SCOPE</code> or <code>LAB</code>.</p>
+<p>Run <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/contract.py&quot; check &lt;host&gt; [&lt;host&gt; ...]</code> (<code>${CLAUDE_PLUGIN_ROOT}</code> is this plugin&#x27;s folder, two levels above this file). Act only on <code>DECLARED_IN_SCOPE</code> or <code>LAB</code>. It prints one line per target and exits 0 only when every target is one of those two; any other state exits 1.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>State</th><th>Allowed</th></tr></thead>
 <tbody>
@@ -150,26 +264,26 @@
 <tr><td>DISCOVERED_CANDIDATE</td><td>passive only, until ownership and coverage are verified and recorded with evidence</td></tr>
 <tr><td>THIRD_PARTY</td><td>inventory and link it; never test it. Findings there belong to the vendor&#x27;s program</td></tr>
 <tr><td>DECLARED_OUT_OF_SCOPE</td><td>never actively touched</td></tr>
-<tr><td>UNKNOWN</td><td>treated as out of scope; ask the program through its channel</td></tr>
+<tr><td>UNKNOWN</td><td>treated as out of scope; ask the program through its channel. A host the contract lists as UNKNOWN is never fetched, not even a plain read</td></tr>
 </tbody>
 </table></div>
 <h3 id="the-hook">The hook</h3>
 <p>A PreToolUse hook enforces this on every Bash, WebFetch and browser navigation call:</p>
 <ul>
 <li>probe and attack tools (nmap, naabu, httpx, ffuf, nuclei, sqlmap and similar) need an in-scope or lab host;</li>
-<li>generic fetchers may read unrelated public pages for research, but not out-of-scope, third-party, unknown or candidate hosts, and not hosts on a program&#x27;s domain that aren&#x27;t declared in scope;</li>
+<li>generic fetchers may read unrelated public pages for research (a host no contract entry names, which <code>contract.py check</code> prints as UNKNOWN too), but not out-of-scope, third-party, candidate or contract-listed UNKNOWN hosts, and not hosts on a program&#x27;s domain that aren&#x27;t declared in scope;</li>
 <li>writes (POST, PUT, uploads) to hosts outside scope are blocked.</li>
 </ul>
 <p>If the hook blocks something you believe is in scope, fix the contract with the policy line that covers it (<code>/setup</code>). Never route around the hook (an IP instead of a name, a different tool, a proxy). Set <code>LABYRINTH_SCOPE_GATE=off</code> only for work with no live target at all.</p>
 <h3 id="local-targets">Local targets</h3>
-<p>A file, command-line tool or package you run on your own machine has no host, and the hook does not gate it. Check it yourself: <code>contract.py check &lt;path or package&gt;</code> must print <code>DECLARED_IN_SCOPE</code> from a <code>package</code>, <code>executable</code>, <code>app</code> or <code>other</code> entry. Without one, add it through /setup before testing.</p>
+<p>A file, command-line tool or package you run on your own machine has no host, and the hook does not gate it. Check it yourself: <code>contract.py check &lt;path or package&gt;</code> must print <code>DECLARED_IN_SCOPE</code> from a <code>package</code>, <code>executable</code>, <code>app</code> or <code>other</code> entry. A path entry covers only that file, resolved from the project folder, so another file with the same name elsewhere is <code>UNKNOWN</code>. Without one, add it through /setup before testing.</p>
 <h3 id="rules-of-engagement">Rules of engagement</h3>
 <p>Also check the contract&#x27;s <code>rules</code>: rate limit, automated-scanning status, prohibited actions, excluded classes, required headers. A program that forbids automated scanning gets passive data only. Reading or changing data across accounts is allowed only between the test accounts listed in the contract&#x27;s <code>accounts</code> (yours); never a real user&#x27;s.</p>
 <p>Full text: <code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/03-bounty-hunting.md</code> (SCOPE IS AUTHORIZATION) and <code>10-asm.md</code> (§1, §2, §8).</p>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/impact-check/"><span>Previous</span><code>/impact-check</code></a><a class="next" href="/skills/handoff/"><span>Next</span><code>/handoff</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,28 +135,149 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-report/">Report</a></p>
 <h1><code>/evidence-log</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">Hash-indexed log of every captured artifact; anything quoted in a report must trace to it.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when you quote, attach or cite any output, file or response in a finding, or when asked where a piece of evidence came from. Stores artifacts by sha256 in the project&#x27;s evidence store and cites them by hash.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/evidence-log [add &lt;file&gt; | list | get &lt;sha&gt; | verify]</code></pre>
-<p>Typed in full it is <code>/labyrinth-report:evidence-log</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/evidence-log [add &lt;file&gt; | list | get &lt;sha&gt; | verify]</code></pre><p>Typed in full it is <code>/labyrinth-report:evidence-log</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-report@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-report/">Report</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-report@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-report/">Report</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/evidence-log</code> keeps every artifact you quote by its sha256 and lets you cite it by hash, so any output in a note or a report traces back to the exact bytes a tool wrote. The store is <code>.labyrinth/blobs/&lt;sha256&gt;</code> with an index in <code>.labyrinth/evidence-index.jsonl</code>: the same blobs that capture, <code>redact.py</code>, the clean-room replay and core&#x27;s evidence logger already write.</p>
+<p>You add a file the moment it exists (never a retyped copy), cite it as <code>blob:&lt;first 16 hex&gt;</code>, read it back by hash or prefix, and before a report ships you verify that every blob still hashes to its name and every indexed blob is still there. It exists so that nobody can tidy an output after the fact without it showing.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Use it whenever you quote, attach or cite output in a finding, and whenever someone asks where a piece of evidence came from. Capture and redact already store their files; this is for everything else you quote, and for checking the store before a report goes out.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>A tool just wrote output you will quote</td><td><strong>/evidence-log</strong> <code>add &lt;file&gt;</code></td></tr>
+<tr><td>You need the exact bytes behind a <code>blob:</code> citation</td><td><strong>/evidence-log</strong> <code>get &lt;sha or prefix&gt;</code></td></tr>
+<tr><td>A report is about to ship</td><td><strong>/evidence-log</strong> <code>verify</code></td></tr>
+<tr><td>You need step-by-step evidence of a whole proof</td><td><a href="/skills/screenshots/">/screenshots</a></td></tr>
+<tr><td>You need the evidence folder&#x27;s own hashes checked</td><td><a href="/skills/final-check/">/final-check</a> (checks <code>hashes.txt</code> and the zip)</td></tr>
+<tr><td>Not for this: a file outside the project, or text you retyped</td><td>Nothing. The store refuses the first, and the second is not evidence</td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A project folder with <code>.labyrinth/</code> (after <a href="/skills/setup/">/setup</a>). The store lives there.</li>
+<li>The file you want to store, inside the project. Text with no file goes in through the MCP tool <code>put</code> with <code>text</code>.</li>
+<li><code>python3</code> for the command line, or the plugin&#x27;s <code>evidence-store</code> MCP server (<code>put</code>, <code>get</code>, <code>list</code>, <code>verify</code>), which Claude uses directly.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Stores</strong> each artifact from the file the tool wrote: <code>evidence.py add &lt;file&gt; --finding &lt;id&gt; --note &quot;&lt;what it shows&gt;&quot;</code>, or MCP <code>put</code> with <code>path</code>. It prints the sha256 and adds an index line (the newest line for a hash wins).</li>
+<li><strong>Cites</strong> it by hash in notes and sections: <code>blob:&lt;first 16 hex&gt;</code>, the prefix <code>evidence.py list</code> prints (6 or more hex digits find it again).</li>
+<li><strong>Verifies</strong> before a report ships: <code>evidence.py verify</code> rehashes every blob in the store, indexed or not. Exit 1 means a blob no longer matches its name or an indexed blob is missing. Claude finds out why before going on.</li>
+<li><strong>Reads back</strong> a quoted artifact with <code>evidence.py get &lt;sha or 6+ hex prefix&gt; --out &lt;file&gt;</code>.</li>
+</ol>
+<p>It refuses any file outside the project.</p>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/evidence-log add &lt;file&gt;
+/evidence-log list
+/evidence-log get &lt;sha&gt;
+/evidence-log verify</code></pre>
+<p>The script:</p>
+<pre data-lang="text"><code class="language-text">python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/evidence.py&quot; add &lt;file&gt; [--finding ID] [--note TEXT] [--project DIR]
+python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/evidence.py&quot; get &lt;sha256|prefix&gt; [--out FILE] [--project DIR]
+python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/evidence.py&quot; list [--finding ID] [--json] [--project DIR]
+python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/evidence.py&quot; verify [sha256 ...] [--project DIR]</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Exit code</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Done; <code>verify</code> found every blob intact</td></tr>
+<tr><td>1</td><td><code>verify</code> found a mismatch or a missing blob, or <code>get</code> found nothing</td></tr>
+<tr><td>2</td><td>Bad input: a file outside the project, a prefix shorter than 6 hex characters</td></tr>
+</tbody>
+</table></div>
+<p>The MCP tools take the same inputs: <code>put</code> (<code>path</code> or <code>text</code>, plus <code>name</code>, <code>finding</code>, <code>note</code>), <code>get</code> (<code>sha256</code>, <code>as</code> auto, text or base64, <code>max_bytes</code>), <code>list</code> (<code>finding</code>) and <code>verify</code> (<code>sha256</code> list).</p>
+<h2 id="example">Example</h2>
+<p>The zip slip lab, after its capture and clean-room replay, from the repository root as the project. You type:</p>
+<pre data-lang="text"><code class="language-text">/evidence-log add .labyrinth/findings/unpack-zipslip/evidence/step-03-terminal.txt</code></pre>
+<p>Claude stores the exploit step&#x27;s terminal output and the replay result, each with a note:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-report/scripts/evidence.py add .labyrinth/findings/unpack-zipslip/evidence/step-03-terminal.txt --finding unpack-zipslip --note &quot;step 03: ../escaped.txt written one level above the destination&quot;
+221ef747cc62187186615016bc982ba26567bea4946e55eb12f5c5351af0978d
+$ python3 plugins/labyrinth-report/scripts/evidence.py add .labyrinth/findings/unpack-zipslip/replay-result.json --finding unpack-zipslip --note &quot;clean-room replay, 3/3&quot;
+2b8f1734cb4544309f8356d45d7b9e3f089a0886186252738c3f770436369882
+$ python3 plugins/labyrinth-report/scripts/evidence.py list --finding unpack-zipslip
+221ef747cc621871        376  2026-12-14T10:46:02Z  unpack-zipslip       step-03-terminal.txt  (step 03: ../escaped.txt written one level above the destination)
+2b8f1734cb454430       5114  2026-12-14T10:46:02Z  unpack-zipslip       replay-result.json  (clean-room replay, 3/3)
+2 artifact(s)</code></pre>
+<p>The note can now cite <code>blob:221ef747cc621871</code>, the 16-hex prefix <code>list</code> prints. Reading it back by prefix gives the bytes, not a summary:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-report/scripts/evidence.py get 221ef747
+$ python3 &quot;$TARGET&quot; extract &quot;$W/evil.zip&quot; &quot;$W/run/out&quot; &amp;&amp; find &quot;$W/run&quot; -type f | sort &amp;&amp; cat &quot;$W/run/escaped.txt&quot;
+extracted docs/readme.txt -&gt; .labyrinth/tmp/zipslip/run/out/docs/readme.txt
+extracted ../escaped.txt -&gt; .labyrinth/tmp/zipslip/run/out/../escaped.txt
+.labyrinth/tmp/zipslip/run/escaped.txt
+.labyrinth/tmp/zipslip/run/out/docs/readme.txt
+...</code></pre>
+<p>Before the report ships, <code>verify</code> covers every blob in the store, including the originals redact kept and the replay outputs:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-report/scripts/evidence.py verify
+9/9 blobs verified</code></pre>
+<p>On a copy of the project (<code>scratch/proj</code>) with one blob edited and another deleted, verify names both and exits 1:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-report/scripts/evidence.py verify --project scratch/proj
+FAIL 2b8f1734cb454430 indexed but the blob is missing
+FAIL 221ef747cc621871 content hashes to c713f15dcc350dfaf47023f67230ad86829bf617bbae49dd57c6d04cbcd35a8c
+7/9 blobs verified
+[exit 1]</code></pre>
+<p>The refusals:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-report/scripts/evidence.py add /etc/hostname
+refusing a file outside the project (/path/to/labyrinth): /etc/hostname
+[exit 2]
+$ python3 plugins/labyrinth-report/scripts/evidence.py get 221ef --project scratch/proj
+give a sha256 or a prefix of at least 6 hex characters
+[exit 2]
+$ python3 plugins/labyrinth-report/scripts/evidence.py get deadbeef --project scratch/proj
+no blob deadbeef
+[exit 1]</code></pre>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>.labyrinth/blobs/&lt;sha256&gt;</code></td><td>One file per artifact, named by the sha256 of its content</td></tr>
+<tr><td><code>.labyrinth/evidence-index.jsonl</code></td><td>One line per <code>add</code>: sha256, name, size, time, finding, note, source path</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Do I need to add the files capture wrote?</strong>
+No. Capture, <code>redact.py</code> and the replay already write their blobs. Add what you quote that came from elsewhere: a tool&#x27;s output file, a response you saved, a log.</p>
+<p><strong>Why doesn&#x27;t <code>list</code> show every blob?</strong>
+<code>list</code> shows what is indexed by <code>add</code> or <code>put</code>. <code>verify</code> checks every blob in the store, indexed or not, which is why it can count more.</p>
+<p><strong>verify says &quot;content hashes to ...&quot;. What happened?</strong>
+The blob was changed after it was stored. Find out who changed it and why before going on; a cited artifact that changed is no longer the evidence you cited.</p>
+<p><strong>verify says &quot;indexed but the blob is missing&quot;.</strong>
+The index names a blob that is gone from <code>.labyrinth/blobs/</code>. Restore it from a backup or store the original file again; if neither is possible, stop citing it.</p>
+<p><strong>Can I store text I copied from a terminal?</strong>
+Only through the MCP tool <code>put</code> with <code>text</code>, for output you captured from a tool. Never a retyped or tidied copy.</p>
+<p><strong>How is this different from <code>hashes.txt</code> in the evidence folder?</strong>
+<code>hashes.txt</code> covers one capture&#x27;s folder and is checked by <code>check-report.py</code>. The store covers every artifact in the project, across findings, and keeps originals that never ship.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li><code>add</code> prints a 64-character sha256 and <code>list</code> shows your note beside it.</li>
+<li><code>get &lt;prefix&gt;</code> prints the same bytes the tool wrote.</li>
+<li><code>verify</code> prints <code>N/N blobs verified</code> and exits 0.</li>
+<li>Every quoted output in your notes and sections carries a <code>blob:</code> reference.</li>
+<li><code>add</code> refuses a file outside the project.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/experiment/">/experiment</a> → <a href="/skills/screenshots/">/screenshots</a> → <strong>/evidence-log</strong> → <a href="/skills/report/">/report</a> → <a href="/skills/final-check/">/final-check</a></p>
+<p>The store runs under everything else: capture and redact fill it, you add what they don&#x27;t, and <code>verify</code> is the last look before a report ships.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/guides/first-report/">Your first report</a></li>
+<li><a href="/skills/redact/">redact</a></li>
+<li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+<li><a href="/doctrine/#section-4">§4 Evidence standard</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-4">§4 Evidence standard</a>: Evidence is captured, never reconstructed</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-report/skills/evidence-log/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="evidence-log-every-quote-traces-to-its-bytes">/evidence-log: every quote traces to its bytes</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-report/skills/evidence-log/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="evidence-log-every-quote-traces-to-its-bytes">/evidence-log: every quote traces to its bytes</h2>
 <p>Opposes: a pasted response nobody can trace, an output tidied after the fact, a file that changed after it was cited.</p>
 <p>The store is <code>.labyrinth/blobs/&lt;sha256&gt;</code> with an index in <code>.labyrinth/evidence-index.jsonl</code>, the same blobs that capture, redact.py and core&#x27;s evidence hook write. Use the <code>evidence-store</code> MCP tools (<code>put</code>, <code>get</code>, <code>list</code>, <code>verify</code>) or the CLI.</p>
 <h3 id="steps">Steps</h3>
 <ol>
 <li>Store each artifact the moment it exists, from the file the tool wrote, never a retyped copy:
 <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/evidence.py&quot; add &lt;file&gt; --finding &lt;id&gt; --note &quot;&lt;what it shows&gt;&quot;</code> (or MCP <code>put</code> with <code>path</code>). Text you captured from a tool&#x27;s output goes in with MCP <code>put</code> and <code>text</code>.</li>
-<li>Cite it by hash in notes and sections: <code>blob:&lt;first 12 hex&gt;</code>.</li>
+<li>Cite it by hash in notes and sections: <code>blob:&lt;first 16 hex&gt;</code>, the prefix <code>evidence.py list</code> prints (any 6 or more hex digits find it again with <code>get</code>).</li>
 <li>Before a report ships: <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/evidence.py&quot; verify</code> (or MCP <code>verify</code>). Exit 1 means a blob&#x27;s content no longer matches its name, or an indexed blob is missing. Find out why before going on.</li>
 <li>To show a quoted artifact: <code>evidence.py get &lt;sha or 6+ hex prefix&gt; --out &lt;file&gt;</code>.</li>
 </ol>
@@ -158,10 +288,10 @@
 <ul>
 <li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/04-evidence-standard.md</code>: The prime rule: evidence is captured, never reconstructed.</li>
 </ul>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/screenshots/"><span>Previous</span><code>/screenshots</code></a><a class="next" href="/skills/root-cause/"><span>Next</span><code>/root-cause</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

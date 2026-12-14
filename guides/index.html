@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/" aria-current="page">Guides</a><a href="/skills/">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/" aria-current="page">Guides</a><a href="/skills/">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/" aria-current="page">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/" aria-current="page">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,11 +125,14 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
 <main id="main" tabindex="-1">
-<h1>Guides</h1><p class="lead">Short, practical how-tos, in the order you will need them.</p><ul class="cards"><li class="card"><h2 class="h3"><a href="/guides/install/">Install and first run</a></h2><p>Add the marketplace, install the plugins, and start your first engagement.</p></li><li class="card"><h2 class="h3"><a href="/guides/engagement/">Set up an engagement</a></h2><p>Write the engagement contract with /setup, and understand the five scope states the scope gate enforces.</p></li><li class="card"><h2 class="h3"><a href="/guides/first-report/">Your first report</a></h2><p>Take the notes lab&#x27;s IDOR from raw notes to a report with step-by-step screenshots, end to end, on your own machine.</p></li><li class="card"><h2 class="h3"><a href="/guides/screenshots/">Screenshots and redaction</a></h2><p>How the report plugin captures step-by-step evidence in headless Chromium, keeps secrets out of every picture, and proves it.</p></li><li class="card"><h2 class="h3"><a href="/guides/hunting/">Hunting a target</a></h2><p>Pick a program, map it inside scope, generate theories and test them one experiment at a time.</p></li><li class="card"><h2 class="h3"><a href="/guides/research/">Research workflows</a></h2><p>Turn one bug into a sweep, diff patches, fuzz, triage crashes, judge exploitability and reverse binaries.</p></li><li class="card"><h2 class="h3"><a href="/guides/autopilot/">Running autopilot safely</a></h2><p>Let the loop run for hours inside the contract, with integrity checks, a sandboxed rig and nothing sent without you.</p></li><li class="card"><h2 class="h3"><a href="/guides/settings/">Settings reference</a></h2><p>Every plugin option, the project files Labyrinth reads and writes, and the environment variables that change its behaviour.</p></li><li class="card"><h2 class="h3"><a href="/guides/troubleshooting/">Troubleshooting</a></h2><p>What to do when the scope gate blocks you, the contract is missing, the browser won&#x27;t start, or a hook misbehaves.</p></li></ul>
+<h1>Guides</h1><p class="lead">Short, practical how-tos, in the order you will need them.</p><ul class="cards"><li class="card"><h2 class="h3"><a href="/guides/install/">Install and first run</a></h2><p>Add the marketplace, install the plugins, and start your first engagement.</p></li><li class="card"><h2 class="h3"><a href="/guides/engagement/">Set up an engagement</a></h2><p>Write the engagement contract with /setup, and understand the five scope states the scope gate enforces.</p></li><li class="card"><h2 class="h3"><a href="/guides/first-report/">Your first report</a></h2><p>Take the notes lab&#x27;s IDOR from raw notes to a report with step-by-step screenshots, end to end, on your own machine.</p></li><li class="card"><h2 class="h3"><a href="/guides/screenshots/">Screenshots and redaction</a></h2><p>How the report plugin captures step-by-step evidence in headless Chromium, keeps secrets out of every picture, and proves it.</p></li><li class="card"><h2 class="h3"><a href="/guides/hunting/">Hunting a target</a></h2><p>Pick a program, map it inside scope, generate theories and test them one experiment at a time.</p></li><li class="card"><h2 class="h3"><a href="/guides/research/">Research workflows</a></h2><p>Turn one bug into a sweep, diff patches, fuzz, triage crashes, judge exploitability and reverse binaries.</p></li><li class="card"><h2 class="h3"><a href="/guides/autopilot/">Running autopilot safely</a></h2><p>Let the loop run for hours inside the contract, with integrity checks, a sandboxed rig and nothing sent without you.</p></li><li class="card"><h2 class="h3"><a href="/guides/settings/">Settings reference</a></h2><p>Every plugin option, the project files Labyrinth reads and writes, and the environment variables that change its behaviour.</p></li><li class="card"><h2 class="h3"><a href="/guides/troubleshooting/">Troubleshooting</a></h2><p>What to do when the scope gate blocks you, the contract is missing, the browser won&#x27;t start, or a hook misbehaves.</p></li><li class="card"><h2 class="h3"><a href="/guides/tutorial-web-bug/">Tutorial: from an empty folder to a report on a web bug</a></h2><p>Walk the notes lab from a blank project to a checked report, one skill at a time, with the commands Claude runs and the output they print.</p></li><li class="card"><h2 class="h3"><a href="/guides/tutorial-retest/">Tutorial: retest a fix and its variants</a></h2><p>Replay the zip slip lab&#x27;s PoC against the fixed build, retest it with two variant plans, read FIXED, NOT FIXED and INCONCLUSIVE, and rebuild the report.</p></li><li class="card"><h2 class="h3"><a href="/guides/tutorial-fuzz/">Tutorial: fuzz a parser and triage the crashes</a></h2><p>Generate a harness for the fuzz lab&#x27;s record parser, build it, run it, bucket the crashes by root cause, and hand a bucket to /exploitability.</p></li><li class="card"><h2 class="h3"><a href="/guides/tutorial-patch-variants/">Tutorial: turn a patch into a variant hunt</a></h2><p>Diff a fix with patch_diff.py, test what it might have missed, turn the fixed pattern into a stored grep query, sweep with it, and keep the lesson as a technique card.</p></li><li class="card"><h2 class="h3"><a href="/guides/glossary/">Glossary</a></h2><p>Every Labyrinth term in one place, with what it means in practice and where it comes from.</p></li><li class="card"><h2 class="h3"><a href="/guides/faq/">FAQ</a></h2><p>Short answers to the questions people ask before and while using Labyrinth.</p></li></ul>
 </main>
 
 </div>

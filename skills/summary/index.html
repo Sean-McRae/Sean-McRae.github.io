@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,21 +135,104 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-report/">Report</a></p>
 <h1><code>/summary</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">Five sentences or fewer that a non-technical reader can act on.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when writing a report&#x27;s executive summary or the one-paragraph version of a finding for a non-technical reader. Five plain sentences or fewer.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/summary &lt;finding folder&gt;</code></pre>
-<p>Typed in full it is <code>/labyrinth-report:summary</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/summary &lt;finding folder&gt;</code></pre><p>Typed in full it is <code>/labyrinth-report:summary</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-report@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-report/">Report</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-report@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-report/">Report</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/summary</code> writes the executive summary: five plain sentences or fewer, in a fixed order. What is wrong, what an attacker gains as demonstrated, how bad it is without words the evidence does not carry, who is affected, and what to do first. It goes in <code>sections/executive-summary.md</code> and becomes section 1 of the report.</p>
+<p>It exists because the summary is the only paragraph most readers (a manager, a product owner, a program&#x27;s first-line triager) will read. Jargon loses them, hedging hides the point and hype gets the whole report discounted. <code>check-report.py</code> counts the sentences and fails any word of impact (critical, leak, every user, overwrite, execute, take over, full access and the like) that no DEMONSTRATED claim in <code>finding.json</code> carries.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Use it when you write a report&#x27;s executive summary, or need a one-paragraph version of a finding for someone non-technical. Write it after <a href="/skills/severity/">/severity</a>, so &quot;how bad&quot; matches the score and the demonstrated claims.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>The report needs section 1</td><td><strong>/summary</strong> <code>&lt;finding&gt;</code></td></tr>
+<tr><td>You need the technical &quot;why&quot; for developers</td><td><a href="/skills/root-cause/">/root-cause</a></td></tr>
+<tr><td>You are not sure what was demonstrated</td><td><a href="/skills/impact-check/">/impact-check</a> first</td></tr>
+<tr><td>The whole report reads loose, not just the summary</td><td><a href="/skills/polish/">/polish</a></td></tr>
+<tr><td>The summary fails the final check</td><td><strong>/summary</strong> again, then <a href="/skills/final-check/">/final-check</a></td></tr>
+<tr><td>Not for this: a teaser or a tweet that claims more than the report</td><td>Nothing. The summary says what the evidence says</td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A finding folder with <code>finding.json</code> whose impact claims are labelled DEMONSTRATED or IMPLIED.</li>
+<li>Ideally the severity and exposure already written, so names and numbers match the rest of the report.</li>
+<li>Nothing to install.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Writes five sentences or fewer</strong>, in this order: what is wrong, in plain words; what an attacker gains, as demonstrated; how bad, without words the evidence does not carry; who is affected; what to do first.</li>
+<li><strong>Keeps out</strong> CVE ids, CWE numbers, tool names and acronyms a manager would not know.</li>
+<li><strong>Uses the same names and numbers</strong> as the rest of the report.</li>
+<li><strong>Is checked</strong> by <code>check-report.py</code>: more than five sentences fails, and an impact word that no DEMONSTRATED claim carries fails, with the words listed. The jargon rule is not checked by the script; it is the skill&#x27;s.</li>
+</ol>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/summary &lt;finding folder&gt;
+/summary .labyrinth/findings/unpack-zipslip</code></pre>
+<p>It writes <code>sections/executive-summary.md</code>. The check that reads it runs in <a href="/skills/final-check/">/final-check</a>, or by hand after a rebuild:</p>
+<pre data-lang="text"><code class="language-text">python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/build-report.py&quot; &lt;finding&gt; [--plan &lt;plan&gt; --evidence &lt;ev&gt;]
+python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/check-report.py&quot; &lt;finding&gt;</code></pre>
+<p>check-report reads the summary from <code>report.md</code>, so rebuild after you change the section. It exits 0 READY, 1 NOT READY, 2 bad input, 3 OPEN.</p>
+<h2 id="example">Example</h2>
+<p>The zip slip lab&#x27;s finding, copied to <code>.labyrinth/findings/unpack-zipslip/</code>. Its one DEMONSTRATED claim: extracting <code>evil.zip</code> into <code>run/out</code> wrote <code>run/escaped.txt</code>, one level above the destination, with the attacker&#x27;s content. You type:</p>
+<pre data-lang="text"><code class="language-text">/summary .labyrinth/findings/unpack-zipslip</code></pre>
+<p>Claude writes <code>sections/executive-summary.md</code> (this is the lab&#x27;s own file):</p>
+<pre data-lang="markdown"><code class="language-markdown">The unpack tool writes files outside the folder you extract into when an archive names a file with &quot;../&quot; in it. Whoever made the archive chooses that file&#x27;s name and its full content, and we showed it with our own test archive, which wrote a marker file one folder above the destination. This lets the archive author write files with the permissions of the person extracting, and it needs that person to extract the crafted archive. Anyone who extracts an archive from an untrusted source with this tool is affected. Make the extractor refuse any entry that would land outside the destination.</code></pre>
+<p>Five sentences in order: wrong, gained, how bad, who, what first. No &quot;zip slip&quot;, no CWE, no &quot;arbitrary code&quot;. After the build, the final check passes both summary boxes:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-report/scripts/check-report.py .labyrinth/findings/unpack-zipslip --qa
+...
+[x] Executive summary is five sentences or fewer
+[x] Summary impact words match a DEMONSTRATED claim
+...</code></pre>
+<p>On a copy of the finding (<code>t-sum</code>), an inflated summary was swapped in: &quot;The unpack tool lets an attacker take over the machine of every user who extracts an archive. ... It is critical.&quot; After a rebuild with <code>build-report.py</code>, the check fails both boxes and says which words have no demonstration behind them:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-report/scripts/check-report.py .labyrinth/findings/t-sum
+...
+[ ] Executive summary is five sentences or fewer: 6 sentences
+[ ] Summary impact words match a DEMONSTRATED claim: summary says &#x27;critical&#x27;, &#x27;every user&#x27;, &#x27;take over&#x27; but no DEMONSTRATED claim does: reword the summary, or prove it and add the claim
+...
+NOT READY: 2 of 25 boxes unchecked. Fix each one, or downgrade the claim.</code></pre>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>sections/executive-summary.md</code></td><td>Five sentences or fewer: wrong, gained, how bad, who, what first</td></tr>
+</tbody>
+</table></div>
+<p><code>build-report.py</code> places it as section 1 of <code>report.md</code>, and the platform copy in <code>submission.md</code> uses it too.</p>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>The bug really could take over the machine. Why can&#x27;t I say so?</strong>
+Because you did not show it. Say what you showed (&quot;writes a file with the permissions of the person extracting&quot;) and put the bigger outcome in the impact list as IMPLIED. If you want the words, prove the rung and add a DEMONSTRATED claim; the check then passes.</p>
+<p><strong>Why no CWE number or bug class name?</strong>
+The summary is for someone who will not look them up. The finding card and root cause carry the identifiers; the summary carries the meaning.</p>
+<p><strong>check-report passed, but the summary still has &quot;CWE-22&quot; in it.</strong>
+The script does not check jargon. It counts sentences and checks impact words. Keeping out ids, tool names and acronyms is the skill&#x27;s rule, so read it once as a manager would.</p>
+<p><strong>Can I hedge (&quot;may&quot;, &quot;potentially&quot;) to be safe?</strong>
+Hedging the demonstrated part makes it sound unproven. State what was shown plainly, and state what was not shown as not shown, as the notes lab&#x27;s summary does (&quot;very likely readable the same way, but we only read Bob&#x27;s&quot;).</p>
+<p><strong>I edited the summary but check-report still passes the old one.</strong>
+It reads <code>report.md</code>, not the section file. Rebuild with <code>build-report.py</code>, then check again. A rebuild also makes an earlier triager read stale.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li><code>sections/executive-summary.md</code> has five sentences or fewer, in the order wrong, gained, how bad, who, what first.</li>
+<li><code>check-report.py</code> shows <code>[x] Executive summary is five sentences or fewer</code> and <code>[x] Summary impact words match a DEMONSTRATED claim</code>.</li>
+<li>A non-technical reader can say what to do first after reading it.</li>
+<li>Every name and number in it matches the finding card and the impact list.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/severity/">/severity</a> → <strong>/summary</strong> → <a href="/skills/polish/">/polish</a> → <a href="/skills/final-check/">/final-check</a> → <a href="/skills/submit/">/submit</a></p>
+<p>The summary is written last among the sections, because it condenses them; <a href="/skills/report/">/report</a> calls it in its Write step.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/guides/first-report/">Your first report</a></li>
+<li><a href="/skills/root-cause/">/root-cause</a> and <a href="/skills/proof-level/">/proof-level</a></li>
+<li><a href="/doctrine/#section-4">§4 Evidence standard</a> and <a href="/doctrine/#section-1">§1 Impact discipline</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-4">§4 Evidence standard</a>: Required structure</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-report/skills/summary/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="summary-five-sentences-a-manager-can-act-on">/summary: five sentences a manager can act on</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-report/skills/summary/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="summary-five-sentences-a-manager-can-act-on">/summary: five sentences a manager can act on</h2>
 <p>Opposes: jargon, hedging and hype in the only paragraph most readers will read.</p>
 <h3 id="steps">Steps</h3>
 <p>Write <code>sections/executive-summary.md</code>, five sentences or fewer, in this order:</p>
@@ -156,10 +248,10 @@
 <ul>
 <li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/04-evidence-standard.md</code>: Required structure (section 1).</li>
 </ul>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/severity/"><span>Previous</span><code>/severity</code></a><a class="next" href="/skills/detections/"><span>Next</span><code>/detections</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

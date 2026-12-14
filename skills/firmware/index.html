@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,21 +135,136 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-research/">Research</a></p>
 <h1><code>/firmware</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">Lawful acquisition, unpacking, a surface map and emulation for local testing.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when an in-scope device, router, camera, IoT product or embedded component is the target, when a firmware image or update package is available, or when a device service needs fuzzing without the hardware. Obtains the image lawfully with provenance, unpacks it, builds the surface map (listening services, boot-time and privileged code, the update path, device trust), emulates what it can, and routes binaries to reverse engineering and fuzzing.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/firmware &lt;firmware image or vendor and model&gt;</code></pre>
-<p>Typed in full it is <code>/labyrinth-research:firmware</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/firmware &lt;firmware image or vendor and model&gt;</code></pre><p>Typed in full it is <code>/labyrinth-research:firmware</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-research@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-research/">Research</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-research@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-research/">Research</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/firmware</code> treats a device as what it usually is: a pile of parsers running as root. It has Claude obtain the firmware image lawfully and record where it came from with hashes, identify and unpack the container inside the lab rig, inventory the extracted tree, and build a surface map: every listening service and input source, what runs at boot and as whom, how updates are fetched and verified, and what the device trusts. Where hardware is scarce it emulates single binaries or the whole system in the rig, and records every peripheral it had to stub. High-value binaries go on to <a href="/skills/reverse/">/reverse</a> and <a href="/skills/fuzz/">/fuzz</a>. It exists to stop three habits: poking at the web UI while ignoring the image, unpacking hostile images on your own host, and trusting emulated results on real hardware.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Reach for it when a router, camera, IoT product or embedded component is in scope, when a firmware image or update package is available, or when a device service needs fuzzing without the device. It has no script of its own; it drives standard extraction and emulation tools inside your rig.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>An in-scope device, or its update package, is the target</td><td><strong>/firmware</strong> <code>&lt;image or vendor and model&gt;</code></td></tr>
+<tr><td>You already extracted one interesting binary</td><td><a href="/skills/reverse/">/reverse</a></td></tr>
+<tr><td>A device service needs fuzzing and the parser entry point is known</td><td><a href="/skills/fuzz/">/fuzz</a> (emulation style)</td></tr>
+<tr><td>The device speaks an undocumented protocol to its app or cloud</td><td><a href="/skills/protocol/">/protocol</a></td></tr>
+<tr><td>The device has a companion phone app</td><td><a href="/skills/mobile/">/mobile</a></td></tr>
+<tr><td>Getting the image would mean breaking a protection, or the device is not yours or not in scope</td><td>Don&#x27;t. Stop and note it; nothing here authorizes circumvention</td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A contract from <a href="/skills/setup/">/setup</a> whose scope covers the device or its firmware.</li>
+<li>The vendor, model and version, and a lawful source: the vendor&#x27;s update package or portal, your own device&#x27;s update channel, or a dump from hardware you own through documented debug or flash interfaces.</li>
+<li>A lab rig with the extraction and emulation tools in it (<code>file</code>, <code>binwalk</code>, <code>unblob</code>, <code>ubireader</code>, <code>jefferson</code>, <code>sasquatch</code>, <code>qemu-&lt;arch&gt;</code> and similar). <a href="/skills/lab/">/lab</a> writes the container definition and asks before installing anything. Set <code>rig.wrapper</code> in the contract.</li>
+<li>For on-device confirmation: a device you own, running the named firmware version.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Acquires</strong> the image into <code>.labyrinth/quarantine/&lt;image&gt;/</code> (the fetch is fine; nothing inside runs) and writes <code>.labyrinth/firmware/&lt;image&gt;/provenance.json</code>: vendor, model, version, source, retrieval time, sha256, size, and the license or EULA terms that apply. If a protection would need unlawful circumvention, it stops and notes it.</li>
+<li><strong>Identifies the container</strong> in the rig: <code>file</code>, a <code>binwalk</code> signature scan, an entropy check. High, flat entropy means compression or encryption; it notes which, and whether a decryption key is lawfully available.</li>
+<li><strong>Unpacks</strong> in the rig into <code>.labyrinth/firmware/&lt;image&gt;/extract/</code>, separating bootloader, kernel and root filesystem, and carving unknown blobs.</li>
+<li><strong>Inventories</strong> the tree: binaries with architecture, scripts, init and service configs, web roots, cron jobs, setuid files, default-credential files and keys (presence and path only), and the versions of bundled open-source components (which feed <a href="/skills/study/">/study</a> and CVE lookups).</li>
+<li><strong>Builds the surface map</strong> in <code>surface.md</code>: a table of each service or component (input source, user, starts at boot, what it parses, auth before parse, version), then the update path, device trust and privileged parsers, each with file references.</li>
+<li><strong>Emulates</strong> what it can, in the rig: one binary under <code>qemu-&lt;arch&gt;</code> with the extracted root as sysroot, or the full system. User-mode <code>qemu-&lt;arch&gt;</code> is not a sandbox: it passes the guest&#x27;s system calls straight to your host kernel, so it runs inside the rig container. Full-system <code>qemu-system-*</code> is a VM and counts as a sandbox, but it stays in the rig too, on the rig&#x27;s own network. Every stubbed peripheral and NVRAM value is written into <code>surface.md</code>, because each is a way the emulation can differ from the device.</li>
+<li><strong>Analyzes and fuzzes:</strong> each high-priority binary to <a href="/skills/reverse/">/reverse</a>, then <a href="/skills/fuzz/">/fuzz</a> at its parser entry points.</li>
+<li><strong>Confirms on the real build.</strong> A bug seen only under emulation says &quot;under emulation&quot; in its finding until it reproduces on a device you own running that firmware version.</li>
+</ol>
+<p>Rules it holds to: the image and everything in it are hostile and never run on your host; keys are recorded by presence and path, never used or published; emulated network services stay on the rig&#x27;s own network and never reach the internet or third-party hosts.</p>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/firmware &lt;path to image or update package&gt;
+/firmware &lt;vendor&gt; &lt;model&gt; &lt;version&gt;</code></pre>
+<p>There is no script. The commands Claude runs are the standard tools, always through the rig, for example:</p>
+<pre data-lang="bash"><code class="language-bash">&lt;rig.wrapper&gt; file .labyrinth/quarantine/&lt;image&gt;/&lt;file&gt;
+&lt;rig.wrapper&gt; binwalk -E .labyrinth/quarantine/&lt;image&gt;/&lt;file&gt;
+&lt;rig.wrapper&gt; binwalk -e -C .labyrinth/firmware/&lt;image&gt;/extract .labyrinth/quarantine/&lt;image&gt;/&lt;file&gt;
+&lt;rig.wrapper&gt; qemu-&lt;arch&gt; -L &lt;extracted root&gt; &lt;extracted root&gt;/usr/sbin/&lt;daemon&gt;</code></pre>
+<p>The core rig guard checks every Bash command before it runs. Outside a container or sandbox it denies one that executes, emulates, installs or builds anything under a quarantine or downloads folder or under <code>.labyrinth/firmware/&lt;image&gt;/extract/</code>, and an extractor (<code>binwalk -e</code>, <code>unblob</code>, <code>jefferson</code> and the like) run on the host over such a file. A read-only scan such as <code>binwalk -E</code> is not stopped, but Claude still runs it through the rig.</p>
+<h2 id="example">Example</h2>
+<p>There is no firmware image in this repository&#x27;s labs, so this example is an <em>illustrated session</em>, with one real check: the rig guard&#x27;s answer to an emulator command, taken by feeding the hook the command from a scratch project.</p>
+<p>You type:</p>
+<pre data-lang="text"><code class="language-text">/firmware .labyrinth/quarantine/lr1-1.2.0/LR1_v1.2.0.bin</code></pre>
+<p><em>Abridged illustration of Claude&#x27;s reply:</em></p>
+<pre data-lang="markdown"><code class="language-markdown">Scope: the contract lists the LR-1 router firmware (a fictional device) as DECLARED_IN_SCOPE (source: program policy).
+
+provenance.json written:
+  vendor LabCo (fictional), model LR-1, version 1.2.0, source: vendor update portal,
+  sha256 &lt;hash of the file&gt;, legal_notes: EULA permits analysis for the bounty program.
+
+Container (in the rig): uImage header, then a SquashFS root at a known offset.
+Entropy flat only over the kernel blob: compressed, not encrypted.
+
+Unpacked into .labyrinth/firmware/lr1-1.2.0/extract/: kernel, rootfs (MIPS little-endian).
+
+Surface map (surface.md, first rows):
+| Service or component | Listens on / input source | Runs as | Starts at boot? | Parses | Auth before parse? | Version | Notes |
+| httpd   | tcp/80  | root | yes (rcS) | HTTP, multipart uploads | no for /cgi-bin/upgrade | vendor | firmware upload handler |
+| upnpd   | udp/1900 | root | yes | SSDP, SOAP XML | no | miniupnpd 2.x | bundled version, check CVEs |
+
+Update path: fetched over HTTPS from the vendor; image checked against an MD5 in the header,
+no signature found in the upgrade CGI. High value: verify on the device before claiming.
+
+Next: emulate httpd under qemu-mipsel in the rig, stub NVRAM (lan_ipaddr, http_passwd),
+hand /usr/sbin/httpd to /reverse, then /fuzz the multipart parser.</code></pre>
+<p>When Claude emulates the daemon, it does so through the rig. The same command run directly on the host, with the binary still under the quarantine folder, is denied by the rig guard before it runs (real hook output; the project path is a scratch folder):</p>
+<pre data-lang="text"><code class="language-text">$ qemu-mipsel -L .labyrinth/quarantine/fw-1.2/root .labyrinth/quarantine/fw-1.2/root/usr/sbin/httpd
+Labyrinth rig guard: .labyrinth/quarantine/fw-1.2/root/usr/sbin/httpd is in a quarantine, downloads or unpacked-image folder, so it is treated as downloaded. Downloaded PoCs, binaries and firmware run only inside the lab container or another sandbox. Use /lab, or set your sandbox command with contract.py rig.</code></pre>
+<p>User-mode <code>qemu-mipsel</code> is not a sandbox, so naming it does not help. The same binary in the unpacked tree is denied the same way, and so is unpacking on the host:</p>
+<pre data-lang="text"><code class="language-text">$ binwalk -e -C .labyrinth/firmware/fw-1.2/extract .labyrinth/quarantine/fw-1.2/fw.bin
+Labyrinth rig guard: binwalk would unpack .labyrinth/firmware/fw-1.2/extract on this host. A downloaded image or app is hostile, and extractors and decompilers have had their own bugs: unpack it inside the lab container (/lab) or the sandbox set with contract.py rig.</code></pre>
+<p>The same emulation wrapped in a container (<code>docker run --rm -v $PWD/.labyrinth:/w lab-rig qemu-mipsel -L /w/quarantine/fw-1.2/root /w/quarantine/fw-1.2/root/usr/sbin/httpd</code>) passes the guard with no message.</p>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>.labyrinth/firmware/&lt;image&gt;/provenance.json</code></td><td>Vendor, model, version, source, retrieval time, sha256, size, legal notes</td></tr>
+<tr><td><code>.labyrinth/firmware/&lt;image&gt;/extract/</code></td><td>The unpacked tree, in the rig</td></tr>
+<tr><td><code>.labyrinth/firmware/&lt;image&gt;/inventory.md</code></td><td>Binaries and architectures, configs, bundled components and versions, presence of keys and default credentials</td></tr>
+<tr><td><code>.labyrinth/firmware/&lt;image&gt;/surface.md</code></td><td>The surface map table, update path, device trust, privileged parsers, and every emulation stub</td></tr>
+<tr><td><code>.labyrinth/quarantine/&lt;image&gt;/</code></td><td>The original image, untouched</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Can I dump the flash from a device I bought?</strong>
+Yes, if it is your hardware and you use documented debug or flash interfaces (UART, JTAG, SPI clip). Record that as the source in <code>provenance.json</code>. If getting a readable image means defeating a protection unlawfully, the skill stops and notes it.</p>
+<p><strong>The image is encrypted. What now?</strong>
+Claude notes it from the entropy check and asks whether the key is lawfully available (a vendor-published key, an older unencrypted version that ships the decryptor). Without that, the firmware path stops; device-side analysis on hardware you own may still work.</p>
+<p><strong>Why must unpacking happen in the rig? It&#x27;s just reading a file.</strong>
+Extractors and emulators have had their own bugs, and some extraction paths run the image&#x27;s own scripts. The doctrine treats the whole image as hostile, and so does the rig guard: it denies an extractor run on the host over a quarantined image, and treats <code>.labyrinth/firmware/&lt;image&gt;/extract/</code> as downloaded, so running an extracted binary or init script on the host is denied too. It only knows those folders, so if you unpack somewhere else, keep that work inside the container yourself.</p>
+<p><strong>I found a private key in the image. Can I test it?</strong>
+No. Keys are recorded by presence, path and type only. Never used, never published. Report presence with what the key is documented to grant.</p>
+<p><strong>My bug reproduces under qemu. Can I report it?</strong>
+State its reach as &quot;under emulation&quot; until you reproduce it on a device you own running the named firmware version. Each stubbed peripheral or NVRAM value is a way the emulated result can be wrong.</p>
+<p><strong>How is this different from /reverse?</strong>
+<a href="/skills/reverse/">/reverse</a> works on one binary in depth. <code>/firmware</code> is the step before: get the image, unpack it, and decide which binaries matter by mapping what listens, what runs as root at boot, and how updates are trusted.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li><code>provenance.json</code> exists with a sha256 that matches the file in quarantine, and a source you could defend.</li>
+<li>No extraction or emulation command ran on your host; each went through <code>rig.wrapper</code> or a container.</li>
+<li><code>surface.md</code> lists every listening service with its user and whether auth comes before parsing.</li>
+<li>The update path and device trust are answered with file references, not guesses.</li>
+<li>Every emulation stub is written down.</li>
+<li>Findings from emulation say &quot;under emulation&quot; until confirmed on hardware you own.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/setup/">/setup</a> → <strong>/firmware</strong> → <a href="/skills/reverse/">/reverse</a> → <a href="/skills/fuzz/">/fuzz</a> → <a href="/skills/crash-triage/">/crash-triage</a> → <a href="/skills/exploitability/">/exploitability</a> → <a href="/skills/report/">/report</a></p>
+<p><code>/firmware</code> turns an image into a ranked list of parsers worth attacking, with the update path and trust model written down. The deep work on each binary happens in reverse engineering and fuzzing.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/skills/reverse/">/reverse</a></li>
+<li><a href="/skills/protocol/">/protocol</a></li>
+<li><a href="/skills/fuzz/">/fuzz</a></li>
+<li><a href="/skills/lab/">/lab</a></li>
+<li><a href="/guides/research/">Research workflows</a></li>
+<li><a href="/doctrine/#section-19">Reverse engineering</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-2">§2 Autonomy and operations</a></li><li><a href="/doctrine/#section-3">§3 Bounty hunting</a></li><li><a href="/doctrine/#section-12">§12 Fuzzing</a></li><li><a href="/doctrine/#section-19">§19 Reverse engineering</a>: Firmware and embedded</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-research/skills/firmware/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="firmware-a-device-is-a-pile-of-parsers-with-root">/firmware: a device is a pile of parsers with root</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-research/skills/firmware/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="firmware-a-device-is-a-pile-of-parsers-with-root">/firmware: a device is a pile of parsers with root</h2>
 <p>Opposes: poking at a device&#x27;s web UI while ignoring the image, unpacking on your own host, and assuming an emulated result holds on real hardware.</p>
 <h3 id="rules">Rules</h3>
 <ul>
@@ -172,7 +296,7 @@
 <li><strong>Device trust</strong>: what does it trust from the network, peers, the cloud, the phone app and accessories?</li>
 <li><strong>Privileged parsers</strong>: which code parses external input as root at boot?</li>
 </ul></li>
-<li><p><strong>Emulate</strong> where hardware is scarce: user-mode emulation of one binary (<code>qemu-&lt;arch&gt;</code> with the extracted root as sysroot), or full-system emulation for services that need the rest of the system. Every emulator command goes through the rig (<code>qemu-*</code> is a recognized sandbox prefix; still keep it inside the rig container). Write which peripherals and NVRAM values you stubbed into <code>surface.md</code>, because each one is a way the emulation can differ from the device.</p></li>
+<li><p><strong>Emulate</strong> where hardware is scarce: user-mode emulation of one binary (<code>qemu-&lt;arch&gt;</code> with the extracted root as sysroot), or full-system emulation for services that need the rest of the system. Every emulator command runs inside the rig container. User-mode <code>qemu-&lt;arch&gt;</code> is not a sandbox: it passes the guest binary&#x27;s system calls straight to your host kernel as you, so the rig guard blocks it on the host when it runs anything from the image. Full-system <code>qemu-system-*</code> is a VM and counts as a sandbox, but keep it in the rig too, on the rig&#x27;s own network. Write which peripherals and NVRAM values you stubbed into <code>surface.md</code>, because each one is a way the emulation can differ from the device.</p></li>
 <li><p><strong>Analyze and fuzz.</strong> Hand each high-priority binary to <code>/reverse</code>, then <code>/fuzz</code> (emulation-based style) at its parser entry points. Fall back to on-device debug interfaces on hardware you own when emulation cannot model the hardware.</p></li>
 <li><p><strong>Confirm on the real build.</strong> A bug shown only under emulation says so in its finding, and its reach is stated as &quot;under emulation&quot; until reproduced on a device you own running the named firmware version.</p></li>
 </ol>
@@ -197,10 +321,10 @@
 <li><code>/exploitability</code> for confirmed bugs, with the device&#x27;s mitigations.</li>
 <li><code>/challenge</code> before any finding, then <code>/report</code>.</li>
 </ul>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/reverse/"><span>Previous</span><code>/reverse</code></a><a class="next" href="/skills/protocol/"><span>Next</span><code>/protocol</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

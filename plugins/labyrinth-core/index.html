@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/">Skills</a><a href="/plugins/" aria-current="page">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/">Skills</a><a href="/plugins/" aria-current="page">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group" open><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -141,10 +150,10 @@
 <li><em>Scope gate</em>: blocks probes and writes against hosts that aren&#x27;t in scope.</li>
 <li><em>Rig guard</em>: blocks running downloaded code outside your lab container.</li>
 <li><em>Query leak guard</em>: asks before a web search names your target or an open finding.</li>
-<li><em>Evidence logger</em>: records every command and its output, hashed, while a contract exists.</li>
+<li><em>Evidence logger</em>: records every command and its output, hashed, while a contract exists, with obvious secrets in the command masked.</li>
 <li><em>Context reload</em>: before a compaction, tells the summary to keep rule zero, the contract and open theories; after a compaction or restart, puts them and your last handoff back.</li>
 </ul></li>
-<li><strong>Honest verdicts.</strong> Every finding is IMPACT PROVEN, DEFECT NO IMPACT, or LEAD, with the header block.</li>
+<li><strong>Honest verdicts.</strong> Every finding is IMPACT PROVEN, DEFECT, NO IMPACT, or LEAD, with the header block.</li>
 </ul>
 <h3 id="commands">Commands</h3>
 <div class="table-wrap"><table>
@@ -159,7 +168,8 @@
 </table></div>
 <p>Claude also loads these on its own when they apply: <code>doctrine</code>, <code>impact-discipline</code>, <code>target-profile</code>, <code>scope-gate</code>, <code>untrusted-content</code>.</p>
 <h3 id="settings-2">Settings</h3>
-<p>The doctrine uses three personal names, set as plugin options: your research workspace folder, your browsing tool&#x27;s name and your source-review agent&#x27;s name. A project can override them in <code>.labyrinth/doctrine-settings.json</code>.</p>
+<p>The doctrine uses three personal names, set as plugin options: your research workspace folder, your browsing tool&#x27;s name and your source-review agent&#x27;s name. A project can override them in <code>.labyrinth/doctrine-settings.json</code>. The order, later wins: the plugin&#x27;s <code>references/doctrine/settings.json</code>, then a plugin option that is not empty, then the project file. <code>scripts/contract.py settings</code> prints each value and where it came from.</p>
+<p>The evidence logger masks obvious secrets in the commands it records (passwords, tokens, Authorization and Cookie headers, <code>-u user:pass</code>) as <code>***</code>; <code>input_sha256</code> stays the hash of the original command.</p>
 <h3 id="turning-the-scope-gate-off">Turning the scope gate off</h3>
 <p>Only for work with no live target: <code>LABYRINTH_SCOPE_GATE=off</code>.</p>
 </div>

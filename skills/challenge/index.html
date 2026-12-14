@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group" open><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,20 +135,144 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-core/">Core</a></p>
 <h1><code>/challenge</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">A skeptical triager interrogates a claimed finding before anyone writes a report.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use before writing any report, or whenever someone claims a finding. A skeptical triager interrogates the claim one question at a time until every &quot;but did you&quot; is answered with evidence, the verdict is downgraded, or the gaps are written down.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/challenge [finding folder or description]</code></pre>
-<p>Typed in full it is <code>/labyrinth-core:challenge</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
-/plugin install labyrinth-core@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-core/">Core</a> plugin.</p>
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/challenge [finding folder or description]</code></pre><p>Typed in full it is <code>/labyrinth-core:challenge</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+/plugin install labyrinth-core@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-core/">Core</a> plugin.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/challenge</code> plays the hostile triager before a real one does. It reads a finding folder, then asks the questions a skeptical reviewer will ask, one at a time, and waits for an answer that points at evidence: a ledger entry, a capture, a <code>file:line</code>. &quot;I think so&quot; is not an answer; it becomes a gap. It covers whether the bug is real, whether it is in scope, whether it is impact, whether it is new, and whether it is one finding or several.</p>
+<p>The result is <code>challenge.md</code> in the finding folder: the verdict after the challenge, every question with its answer and evidence pointer or a <strong>GAP:</strong> with the experiment that would close it, and a one-line recommendation. It exists to stop overclaiming while you can still run the missing experiment, instead of hearing about it in a triage reply.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Run it whenever someone claims a finding, and always before writing a report. It is the long interrogation; <a href="/skills/impact-check/">/impact-check</a> is the short, focused answer to &quot;so what?&quot; that settles the tier. Most findings get both, <code>/challenge</code> first.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>You have a finding folder and think it&#x27;s real</td><td><strong>/challenge</strong> <code>&lt;folder&gt;</code></td></tr>
+<tr><td>The bug is confirmed and you need to settle the tier and severity</td><td><a href="/skills/impact-check/">/impact-check</a></td></tr>
+<tr><td>You want a second read that isn&#x27;t anchored on yours</td><td>The <code>reviewer</code> agent (<code>/challenge</code> starts it too)</td></tr>
+<tr><td>The report is written and you want the final QA</td><td><a href="/skills/final-check/">/final-check</a></td></tr>
+<tr><td>You suspect it&#x27;s already known</td><td><a href="/skills/dupe-check/">/dupe-check</a></td></tr>
+<tr><td>Not for this: you only have a theory and no run yet</td><td><a href="/skills/experiment/">/experiment</a> first. There is nothing to challenge until something ran</td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A finding folder: <code>.labyrinth/findings/&lt;id&gt;/</code> with <code>finding.json</code> and your notes, ideally a PoC.</li>
+<li>The evidence ledger, <code>.labyrinth/ledger.jsonl</code>, which the evidence logger fills while a contract exists.</li>
+<li>A contract from <a href="/skills/setup/">/setup</a>, so the scope question can be answered with <code>contract.py check</code>.</li>
+<li>If you can still rerun experiments, the target (for the labs: the notes app running on 127.0.0.1).</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Reads the finding first</strong>: <code>finding.json</code>, notes, the PoC and the ledger entries it cites.</li>
+<li><strong>Starts the <code>reviewer</code> agent</strong> on the same folder for an independent read, without showing it any conclusions. The reviewer reads only and never touches a target.</li>
+<li><strong>Asks one question at a time</strong>, in order, and waits:
+<ul>
+<li><em>Is it real?</em> What exactly ran and where is the verbatim output; how many runs and how many succeeded; the baseline; the negative control; could the instrument be lying.</li>
+<li><em>Is it in scope?</em> Which contract entry covers it (<code>contract.py check &lt;host&gt;</code>); is the class excluded; whose data or account was touched.</li>
+<li><em>Is it impact?</em> What the attacker gains in one line on a realistic build today; the lowest starting position proven; default config and current version; user interaction; each defence a defender would name, and whether it was tested.</li>
+<li><em>Is it new?</em> Known CVE, advisory or disclosed report (<a href="/skills/dupe-check/">/dupe-check</a>); an incomplete fix of something already reported.</li>
+<li><em>Is it one finding?</em> One root cause or several.</li>
+</ul></li>
+<li><strong>Pushes back on vague answers.</strong> Anything not backed by evidence is recorded as <strong>GAP:</strong> with the experiment that would close it. This usually takes 15 to 40 questions.</li>
+<li><strong>Applies the gate</strong>: if any &quot;Is it impact?&quot; question is a gap, the verdict cannot be IMPACT PROVEN.</li>
+<li><strong>Writes <code>challenge.md</code></strong> with the verdict and header block, every question with its answer or gap, and one recommendation: report it, run the named experiments first, or downgrade.</li>
+</ol>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/challenge
+/challenge .labyrinth/findings/&lt;id&gt;
+/challenge &lt;short description of the claim&gt;</code></pre>
+<p>With no argument, Claude asks which finding you mean (or picks the one you were just working on). The only script it calls is the scope check:</p>
+<pre data-lang="text"><code class="language-text">python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/contract.py&quot; check &lt;host&gt;</code></pre>
+<p>It prints the host, its state and the contract entry that decided it, and exits 0 only when the host is <code>DECLARED_IN_SCOPE</code> or <code>LAB</code> (1 otherwise).</p>
+<h2 id="example">Example</h2>
+<p>The notes lab IDOR. The lab runs on port 4310 (vulnerable) and 4311 (<code>FIXED=1</code>), the contract is the notes lab one from <a href="/skills/setup/">/setup</a>, and the finding folder was copied from <code>labs/notes-app/finding/</code>. You type:</p>
+<pre data-lang="text"><code class="language-text">/challenge .labyrinth/findings/notes-idor</code></pre>
+<p><em>Abridged illustration of Claude&#x27;s reply</em></p>
+<blockquote>
+<p><strong>Q1. What exactly did you run, and where is the verbatim output?</strong></p>
+</blockquote>
+<p>You answer by running the requests, which the evidence logger records. Baseline, Alice&#x27;s own note:</p>
+<pre data-lang="text"><code class="language-text">$ curl -s -b .labyrinth/tmp/alice.jar http://127.0.0.1:4310/api/notes/101
+{&quot;id&quot;:101,&quot;owner&quot;:&quot;alice&quot;,&quot;title&quot;:&quot;Groceries&quot;,&quot;body&quot;:&quot;eggs, coffee, lemons&quot;}</code></pre>
+<p>The exploit, three times:</p>
+<pre data-lang="text"><code class="language-text">$ curl -s -b .labyrinth/tmp/alice.jar http://127.0.0.1:4310/api/notes/102
+{&quot;id&quot;:102,&quot;owner&quot;:&quot;bob&quot;,&quot;title&quot;:&quot;Private: launch plan&quot;,&quot;body&quot;:&quot;Bob&#x27;s canary text LAB-CANARY-5521. Launch moves to Friday.&quot;}
+...</code></pre>
+<p>The negative control, signed out:</p>
+<pre data-lang="text"><code class="language-text">$ curl -s -w &quot;\n%{http_code}\n&quot; http://127.0.0.1:4310/api/notes/102
+{&quot;error&quot;:&quot;sign in&quot;}
+401</code></pre>
+<p>Each run is one line in <code>.labyrinth/ledger.jsonl</code>; all three exploit runs share the output hash <code>a0dd7def1eda...</code>.</p>
+<p><em>Abridged illustration of Claude&#x27;s reply</em></p>
+<blockquote>
+<p><strong>Q6. Which contract entry covers the host?</strong></p>
+</blockquote>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-core/scripts/contract.py check 127.0.0.1
+127.0.0.1	LAB	loopback</code></pre>
+<blockquote>
+<p><strong>Q8. Whose data did you touch?</strong> Bob&#x27;s note 102. Is bob in the contract&#x27;s accounts? (You confirm: alice and bob are both test accounts listed in <code>accounts</code>.)</p>
+<p><strong>Q13. What would a defender say stops this?</strong> Notes say nothing about rate limits or a WAF. GAP: not tested. The fixed build on 4311 returns <code>{&quot;error&quot;:&quot;not found&quot;}</code> with 404 for the same request, so the owner check is the control, but no other layer was tried.</p>
+<p><strong>Q14. Known?</strong> <code>finding.json</code> says prior art is provisional and CVE databases were not checked. GAP: run <a href="/skills/dupe-check/">/dupe-check</a> or keep the &quot;Not checked&quot; line.</p>
+</blockquote>
+<p>After the last question it writes the file:</p>
+<p><em>Abridged illustration of <code>.labyrinth/findings/notes-idor/challenge.md</code></em></p>
+<pre data-lang="markdown"><code class="language-markdown">VERDICT:        IMPACT PROVEN
+ATTACKER GAINS: Any signed-in user reads the title and body of any other user&#x27;s note by its id.
+...
+1. What ran: GET /api/notes/102 as alice. Ledger output a0dd7def1eda..., 3 of 3 runs.
+3. Baseline: GET /api/notes/101 as alice returns her own note. Ledger b0de2ccea98b...
+4. Negative control: signed out, 401. Ledger 718f94d41ad6...
+...
+13. GAP: no defence other than the owner check was tried. Experiment: none needed for this lab (no WAF or rate limit in server.js).
+14. GAP: prior art not checked beyond the class. Experiment: /dupe-check.
+
+Recommendation: report it.</code></pre>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>.labyrinth/findings/&lt;id&gt;/challenge.md</code></td><td>The verdict after the challenge with the header block, each question with its answer and evidence pointer or a GAP and its experiment, and the recommendation</td></tr>
+<tr><td>The reviewer&#x27;s read</td><td>AGREE, DOWNGRADE or BLOCK on its first line, a numbered list of problems with evidence pointers, and &quot;What would convince me&quot;</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>How is this different from /impact-check?</strong>
+<code>/challenge</code> is the full interrogation across reality, scope, impact, novelty and root cause. <a href="/skills/impact-check/">/impact-check</a> answers only the &quot;so what&quot; questions in depth and writes <code>impact.md</code> and the verdict in <code>finding.json</code>. Run <code>/challenge</code> first, then <code>/impact-check</code>; <a href="/skills/next/">/next</a> suggests them in that order for a claimed finding with no verdict.</p>
+<p><strong>What happens when I can&#x27;t answer a question?</strong>
+It becomes a <strong>GAP:</strong> with the experiment that would close it. Gaps aren&#x27;t failures, but any gap under &quot;Is it impact?&quot; caps the verdict below IMPACT PROVEN.</p>
+<p><strong>Can I answer from memory?</strong>
+No. Each answer must point to a ledger entry, a capture or a <code>file:line</code>. If the evidence logger wasn&#x27;t running (no contract at the time), rerun the experiment now so it is recorded.</p>
+<p><strong>Does it touch the target?</strong>
+The skill itself only reads and asks. You may rerun experiments to answer a question, and those go through the scope gate like any other command. The reviewer agent never runs anything against a target.</p>
+<p><strong>My finding has two root causes. What then?</strong>
+Question 16 splits it: several root causes are several reports, and a chain gets a chain section. See <a href="/skills/chain-bugs/">/chain-bugs</a>.</p>
+<p><strong>Is the reviewer agent required?</strong>
+The skill asks Claude to run it for a second, independent read. It is a subagent in the core plugin, given the folder path only, so it isn&#x27;t anchored on your reasoning.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li>Questions arrive one at a time and each waits for your answer.</li>
+<li>Vague answers get pushed back on, and unanswered ones show up as <strong>GAP:</strong> lines with a named experiment.</li>
+<li><code>challenge.md</code> exists in the finding folder and starts with the header block.</li>
+<li>Every answer in it carries a ledger hash, capture path or <code>file:line</code>.</li>
+<li>A finding with a gap under &quot;Is it impact?&quot; does not come out IMPACT PROVEN.</li>
+<li>The file ends with one recommendation: report, run experiments, or downgrade.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/experiment/">/experiment</a> → <strong>/challenge</strong> → <a href="/skills/impact-check/">/impact-check</a> → <a href="/skills/report/">/report</a> → <a href="/skills/final-check/">/final-check</a></p>
+<p>It is the first gate after a result looks real. Everything that leaves <code>/challenge</code> with gaps goes back to an experiment, not forward to a report.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/guides/first-report/">Your first report</a></li>
+<li><a href="/skills/impact-discipline/">impact-discipline</a></li>
+<li><a href="/skills/dupe-check/">/dupe-check</a></li>
+<li><a href="/plugins/labyrinth-core/#agent-reviewer">Reviewer agent</a></li>
+<li><a href="/doctrine/#section-1">§1 Impact discipline</a> and <a href="/doctrine/#section-4">§4 Evidence standard</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-1">§1 Impact discipline</a>: Mindset, Final gate</li><li><a href="/doctrine/#section-3">§3 Bounty hunting</a>: Prove it like a triager is reading</li><li><a href="/doctrine/#section-4">§4 Evidence standard</a></li><li><a href="/doctrine/#section-5">§5 Theory crafting</a>: Integrity of the process, The standard</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-core/skills/challenge/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="challenge-the-hostile-triager-goes-first">/challenge: the hostile triager goes first</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-core/skills/challenge/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="challenge-the-hostile-triager-goes-first">/challenge: the hostile triager goes first</h2>
 <p>Opposes: overclaiming. The triager will ask these questions anyway; ask them first, while you can still run the experiment.</p>
 <h3 id="how-it-runs">How it runs</h3>
 <p>Ask one question at a time. Wait for the answer. Each answer must point to evidence (a ledger entry, a capture, a file:line). &quot;I think so&quot; is not an answer; it becomes a gap. Push back on vague answers. Keep going until every question below is answered or recorded as a gap. This usually takes 15 to 40 questions.</p>
@@ -185,10 +318,10 @@
 </ul>
 <p>If any question in &quot;Is it impact?&quot; is a gap, the verdict cannot be IMPACT PROVEN.</p>
 <p>Full text: <code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/01-impact-discipline.md</code> and <code>04-evidence-standard.md</code> (FINAL CHECK).</p>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/target-profile/"><span>Previous</span><code>target-profile</code></a><a class="next" href="/skills/impact-check/"><span>Next</span><code>/impact-check</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

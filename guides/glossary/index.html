@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary · Labyrinth</title>
+<meta name="description" content="Every Labyrinth term in one place, with what it means in practice and where it comes from.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0d0f12">
+<link rel="canonical" href="https://sean-mcrae.github.io/guides/glossary/">
+<link rel="icon" type="image/png" href="/assets/icon.png">
+<link rel="apple-touch-icon" href="/assets/icon.png">
+<link rel="alternate" type="application/rss+xml" title="Labyrinth changelog" href="/feed.xml">
+<meta property="og:title" content="Glossary">
+<meta property="og:description" content="Every Labyrinth term in one place, with what it means in practice and where it comes from.">
+<meta property="og:image" content="https://sean-mcrae.github.io/assets/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sean-mcrae.github.io/guides/glossary/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}d.setAttribute("data-theme",t)}catch(e){d.setAttribute("data-theme","dark")}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+<div class="topbar-inner">
+<button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/" aria-current="page">Guides</a><a href="/skills/">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<div class="search js-only" role="search">
+<label class="visually-hidden" for="search-input">Search the docs</label>
+<input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
+<kbd class="search-key" aria-hidden="true">/</kbd>
+<ul id="search-results" class="search-results" role="listbox" aria-label="Search results" hidden></ul>
+</div>
+<button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch between dark and light mode"><svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg></button>
+</div>
+</header>
+<div class="layout has-toc">
+<nav id="sidebar" class="sidebar" aria-label="Documentation">
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<p class="nav-title">Guides</p><ul>
+<li><a href="/guides/install/">Install and first run</a></li>
+<li><a href="/guides/engagement/">Set up an engagement</a></li>
+<li><a href="/guides/first-report/">Your first report</a></li>
+<li><a href="/guides/screenshots/">Screenshots and redaction</a></li>
+<li><a href="/guides/hunting/">Hunting a target</a></li>
+<li><a href="/guides/research/">Research workflows</a></li>
+<li><a href="/guides/autopilot/">Running autopilot safely</a></li>
+<li><a href="/guides/settings/">Settings reference</a></li>
+<li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
+</ul>
+<p class="nav-title">Skills</p>
+<details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
+<li><a href="/skills/setup/">/setup</a></li>
+<li><a href="/skills/next/">/next</a></li>
+<li><a href="/skills/doctrine/">doctrine</a></li>
+<li><a href="/skills/impact-discipline/">impact-discipline</a></li>
+<li><a href="/skills/target-profile/">target-profile</a></li>
+<li><a href="/skills/challenge/">/challenge</a></li>
+<li><a href="/skills/impact-check/">/impact-check</a></li>
+<li><a href="/skills/scope-gate/">scope-gate</a></li>
+<li><a href="/skills/handoff/">/handoff</a></li>
+<li><a href="/skills/untrusted-content/">untrusted-content</a></li>
+</ul></details>
+<details class="nav-group"><summary>Report <span class="count">15</span></summary><ul>
+<li><a href="/skills/report/">/report</a></li>
+<li><a href="/skills/screenshots/">/screenshots</a></li>
+<li><a href="/skills/evidence-log/">/evidence-log</a></li>
+<li><a href="/skills/root-cause/">/root-cause</a></li>
+<li><a href="/skills/proof-level/">/proof-level</a></li>
+<li><a href="/skills/severity/">/severity</a></li>
+<li><a href="/skills/summary/">/summary</a></li>
+<li><a href="/skills/detections/">/detections</a></li>
+<li><a href="/skills/retest/">/retest</a></li>
+<li><a href="/skills/dupe-check/">/dupe-check</a></li>
+<li><a href="/skills/submit/">/submit</a></li>
+<li><a href="/skills/polish/">/polish</a></li>
+<li><a href="/skills/final-check/">/final-check</a></li>
+<li><a href="/skills/redact/">redact</a></li>
+<li><a href="/skills/platform-format/">platform-format</a></li>
+</ul></details>
+<details class="nav-group"><summary>Hunt <span class="count">12</span></summary><ul>
+<li><a href="/skills/pick-program/">/pick-program</a></li>
+<li><a href="/skills/recon/">/recon</a></li>
+<li><a href="/skills/attack-ideas/">/attack-ideas</a></li>
+<li><a href="/skills/theories/">/theories</a></li>
+<li><a href="/skills/experiment/">/experiment</a></li>
+<li><a href="/skills/coverage/">/coverage</a></li>
+<li><a href="/skills/verify-controls/">/verify-controls</a></li>
+<li><a href="/skills/stuck/">/stuck</a></li>
+<li><a href="/skills/chain-bugs/">/chain-bugs</a></li>
+<li><a href="/skills/source-review/">/source-review</a></li>
+<li><a href="/skills/zero-click/">/zero-click</a></li>
+<li><a href="/skills/enumerate-first/">enumerate-first</a></li>
+</ul></details>
+<details class="nav-group"><summary>Research <span class="count">13</span></summary><ul>
+<li><a href="/skills/variants/">/variants</a></li>
+<li><a href="/skills/patch-diff/">/patch-diff</a></li>
+<li><a href="/skills/fuzz/">/fuzz</a></li>
+<li><a href="/skills/crash-triage/">/crash-triage</a></li>
+<li><a href="/skills/exploitability/">/exploitability</a></li>
+<li><a href="/skills/reverse/">/reverse</a></li>
+<li><a href="/skills/firmware/">/firmware</a></li>
+<li><a href="/skills/protocol/">/protocol</a></li>
+<li><a href="/skills/mobile/">/mobile</a></li>
+<li><a href="/skills/technique-card/">/technique-card</a></li>
+<li><a href="/skills/study/">/study</a></li>
+<li><a href="/skills/new-bug-class/">/new-bug-class</a></li>
+<li><a href="/skills/parser-differential/">parser-differential</a></li>
+</ul></details>
+<details class="nav-group"><summary>Autopilot <span class="count">4</span></summary><ul>
+<li><a href="/skills/autopilot/">/autopilot</a></li>
+<li><a href="/skills/stats/">/stats</a></li>
+<li><a href="/skills/benchmark/">/benchmark</a></li>
+<li><a href="/skills/lab/">/lab</a></li>
+</ul></details>
+<p class="nav-title">Reference</p><ul>
+<li><a href="/skills/">All skills</a></li>
+<li><a href="/plugins/">Plugins</a></li>
+<li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/" aria-current="page">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
+<li><a href="/guides/settings/">Settings</a></li>
+<li><a href="/changelog/">Changelog</a></li>
+</ul></nav>
+<main id="main" tabindex="-1">
+<p class="crumbs"><a href="/guides/">Guides</a></p><h1>Glossary</h1><p class="lead">Every Labyrinth term in one place, with what it means in practice and where it comes from.</p>
+<div class="prose"><p>Terms are grouped by the part of the work where you meet them. Names in capitals are the exact values the scripts and schemas use, so you can grep for them.</p>
+<h2 id="verdicts-and-findings">Verdicts and findings</h2>
+<p><strong>Verdict</strong>: The one tier every finding carries on line one. <code>finding.schema.json</code> allows exactly three: IMPACT PROVEN, DEFECT, NO IMPACT and LEAD. See <a href="/skills/impact-discipline/">impact-discipline</a> and <a href="/doctrine/#section-1">Doctrine §1</a>.</p>
+<p><strong>IMPACT PROVEN</strong>: A working PoC shows a concrete attacker capability (data disclosed, service denied and to whom, privilege gained, code executed, auth bypassed) on a named build and config. It is the only verdict <a href="/skills/report/">/report</a> will write up, and only after <a href="/skills/impact-check/">/impact-check</a> says so.</p>
+<p><strong>DEFECT, NO IMPACT</strong>: A real bug is proven to exist, but no attacker gain is shown. Line one says what blocks impact, and the finding is filed with PROVIDES and NEEDS so a chain can use it later. See <a href="/skills/impact-check/">/impact-check</a>.</p>
+<p><strong>LEAD</strong>: A suspicious construct, or an escalation path not yet attempted. It is not proven to be a bug. Static hits, diff signals, parser disagreements and crash buckets all start here. See <a href="/skills/impact-discipline/">impact-discipline</a>.</p>
+<p><strong>IMPLIED (claim label)</strong>: Not a verdict. In a report&#x27;s &quot;Impact, quantified&quot; section each claim is labelled DEMONSTRATED (shown in the evidence) or IMPLIED (reasoned from what was shown). A finding whose impact you can only reason to is DEFECT, NO IMPACT, or LEAD if the bug itself isn&#x27;t shown. See <a href="/skills/proof-level/">/proof-level</a>.</p>
+<p><strong>Header block</strong>: The eight fields every finding carries: VERDICT, ATTACKER GAINS, REACH, PRECONDITIONS, PRIOR ART, PROVIDES, NEEDS and NEXT RUNG. A reader should know in five seconds whether impact is proven. See <a href="/skills/impact-discipline/">impact-discipline</a>.</p>
+<p><strong>ATTACKER GAINS</strong>: One line naming the concrete capability, or &quot;nothing demonstrated yet&quot;. It is the claim <a href="/skills/proof-level/">/proof-level</a> sizes the PoC against.</p>
+<p><strong>REACH and PRECONDITIONS</strong>: Whether the bug is pre-auth, needs interaction, over which protocol and port, on which version and config, and what the attacker must already hold. Preconditions are part of the claim, never hidden. See <a href="/skills/target-profile/">target-profile</a>.</p>
+<p><strong>PROVIDES and NEEDS</strong>: The primitive a bug hands a future chain, and the complement that would turn it into impact. <a href="/skills/chain-bugs/">/chain-bugs</a> matches one bug&#x27;s PROVIDES to another&#x27;s NEEDS.</p>
+<p><strong>NEXT RUNG</strong>: The single experiment that would move a finding up a tier, and its cost. See <a href="/skills/impact-check/">/impact-check</a>.</p>
+<p><strong>Finding</strong>: A folder at <code>.labyrinth/findings/&lt;id&gt;/</code> holding <code>finding.json</code>, notes, the challenge record and later the evidence and report. Findings are kept forever and ranked by reachable impact. See <a href="/guides/first-report/">Your first report</a>.</p>
+<p><strong>Finding status</strong>: The <code>status</code> field of <code>finding.json</code>: lead, defect, proven, draft, ready, submitted, triaged, accepted, duplicate, informative, not-applicable, resolved or disclosed. The query leak guard treats the first eight as open.</p>
+<p><strong>Leak terms</strong>: The <code>leak_terms</code> list in <code>finding.json</code>: target-specific strings that must stay out of public searches while the finding is open. The query leak guard asks before a search uses one. See <a href="/skills/untrusted-content/">untrusted-content</a>.</p>
+<p><strong>&quot;So what&quot; gate</strong>: The question <a href="/skills/impact-check/">/impact-check</a> answers in writing before anything is called IMPACT PROVEN: what does the attacker get, on a realistic build, today? If the honest answer is nothing, the verdict is DEFECT, NO IMPACT or LEAD.</p>
+<p><strong>INFERRED</strong>: The label for anything not observed in a run. A demonstrated claim points at its evidence; everything else says INFERRED. See <a href="/skills/impact-discipline/">impact-discipline</a>.</p>
+<p><strong>RECALLED/UNVERIFIED</strong>: The label for a fact taken from memory rather than read from a source in this session. See <a href="/skills/untrusted-content/">untrusted-content</a>.</p>
+<p><strong>Impact words</strong>: Words such as exploitable, RCE, leak, critical, takeover or &quot;all users&quot;. They are reserved for what was demonstrated; <a href="/skills/polish/">/polish</a> and <a href="/skills/summary/">/summary</a> remove them where no DEMONSTRATED claim carries them.</p>
+<p><strong>Retain everything</strong>: A DEFECT or LEAD is never deleted. It stays filed with PROVIDES and NEEDS so a later bug can supply the missing piece. See <a href="/doctrine/#section-1">Doctrine §1</a>.</p>
+<p><strong>Target profile</strong>: The ideal target: pre-auth, zero interaction, remote, current version, default config, significant impact. <a href="/skills/target-profile/">target-profile</a> scores work against it and counts every precondition as a demerit; an unknown counts as 0.</p>
+<h2 id="scope-and-the-engagement-contract">Scope and the engagement contract</h2>
+<p><strong>Rule zero</strong>: Scope is authorization. A program&#x27;s published scope is the only thing that makes testing legitimate, and it wins over every other rule. See <a href="/doctrine/#section-3">Doctrine §3</a>.</p>
+<p><strong>Engagement contract</strong>: <code>.labyrinth/contract.json</code>, written by <a href="/skills/setup/">/setup</a> through <code>contract.py</code>. It holds the program, every scope entry with its state and source line, the rules of engagement, test accounts by name, lab hosts and the rig wrapper, and never a secret. See <a href="/guides/engagement/">Set up an engagement</a>.</p>
+<p><strong>Platform</strong>: The <code>program.platform</code> value: hackerone, bugcrowd, intigriti, yeswehack, vendor, cna, internal, lab or other. Any other value is refused. It also picks the default submission shape. See <a href="/skills/platform-format/">platform-format</a>.</p>
+<p><strong>Policy read time</strong>: <code>program.policy_read_at</code>, when you last read the program&#x27;s policy. Autopilot stops when it is older than 30 days by default. See <a href="/skills/autopilot/">/autopilot</a>.</p>
+<p><strong>Scope entry</strong>: One line of the contract: the entry, its type, its state and the <code>--source</code> policy line that says so, with an optional <code>--note</code>. An empty source is refused. See <a href="/skills/setup/">/setup</a>.</p>
+<p><strong>Scope state</strong>: One of the five values a scope entry can hold, from <a href="/doctrine/#section-10">Doctrine §10</a>. <code>contract.py check</code> also prints LAB for your own hosts. See <a href="/skills/scope-gate/">scope-gate</a>.</p>
+<p><strong>DECLARED_IN_SCOPE</strong>: The program lists it explicitly. Testing is allowed within the program&#x27;s rules and rate limits. Never set it without the policy line that says so. See <a href="/guides/engagement/">Set up an engagement</a>.</p>
+<p><strong>DECLARED_OUT_OF_SCOPE</strong>: The program excludes it. It is never actively touched. See <a href="/skills/scope-gate/">scope-gate</a>.</p>
+<p><strong>DISCOVERED_CANDIDATE</strong>: Found by recon and plausibly covered, but not literally listed. It stays passive until ownership and coverage evidence is recorded and the entry is marked in scope. See <a href="/skills/recon/">/recon</a>.</p>
+<p><strong>THIRD_PARTY</strong>: SaaS, CDN, cloud or vendor infrastructure. Inventory it, never test it; findings there belong to the vendor&#x27;s program. See <a href="/skills/scope-gate/">scope-gate</a>.</p>
+<p><strong>UNKNOWN</strong>: Unresolved, and treated as out of scope. A host the contract lists as UNKNOWN is blocked even for a plain read; write the question for the program in <code>--note</code>. See <a href="/guides/engagement/">Set up an engagement</a>.</p>
+<p><strong>LAB</strong>: What <code>contract.py check</code> prints for loopback and any <code>--lab-host</code> you named. It allows anything, because it is yours. It is a classification, not a state you record. See <a href="/skills/recon/">/recon</a>.</p>
+<p><strong>Lab host</strong>: A host you passed to <code>contract.py init --lab-host</code>, stored in <code>lab_hosts</code>. It counts as your own lab, like loopback.</p>
+<p><strong>Local target</strong>: A file, command-line tool or package you run on your own machine. It has no host, so it needs a scope entry of type package, executable, app or other, and a path entry covers only that one file. See <a href="/skills/setup/">/setup</a>.</p>
+<p><strong>Rules of engagement</strong>: The contract&#x27;s <code>rules</code>: <code>rate_limit_rps</code>, <code>automated_scanning</code> (allowed, restricted or prohibited), excluded classes, prohibited actions, required headers and <code>test_accounts_only</code>. A program that prohibits scanning gets passive data only. See <a href="/skills/scope-gate/">scope-gate</a>.</p>
+<p><strong>Excluded class</strong>: A bug class the program won&#x27;t accept, recorded with <code>contract.py exclude-class</code>. <a href="/skills/challenge/">/challenge</a> asks whether your finding is one.</p>
+<p><strong>Required header</strong>: A header the program wants on every request, recorded one per call with <code>contract.py rule required_header</code>. Every header is kept.</p>
+<p><strong>Test accounts</strong>: Accounts you own, recorded by name and role only with <code>contract.py account</code>. A cross-account bug is proven between two of them; a real user&#x27;s data is always off limits. See <a href="/skills/setup/">/setup</a>.</p>
+<p><strong>Map wide, test narrow</strong>: Passive discovery is unlimited; active probing is gated by scope. See <a href="/doctrine/#section-10">Doctrine §10</a>.</p>
+<h2 id="rails-that-run-on-their-own">Rails that run on their own</h2>
+<p><strong>Hook</strong>: A script Claude Code runs around tool calls. Core installs five and autopilot adds one; you only notice them when they stop something. See <a href="/guides/install/">Install and first run</a>.</p>
+<p><strong>Scope gate</strong>: The PreToolUse hook on Bash, WebFetch and browser calls. It blocks probe tools and writes to hosts the contract doesn&#x27;t cover, and every call, plain reads included, to a host the contract records as out of scope, third party, candidate or UNKNOWN. A plain read (curl, wget, WebFetch, a browser) of a public page no entry names is allowed. With no contract it asks rather than blocks. See <a href="/skills/scope-gate/">scope-gate</a> and <a href="/guides/troubleshooting/">Troubleshooting</a>.</p>
+<p><strong>LABYRINTH_SCOPE_GATE=off</strong>: The environment variable that turns the scope gate off. Only for work with no live target, and never with autopilot. See <a href="/guides/settings/">Settings reference</a>.</p>
+<p><strong>Rig</strong>: Your lab container or sandbox, where downloaded code runs. <a href="/skills/lab/">/lab</a> builds it.</p>
+<p><strong>Rig wrapper</strong>: The sandbox command stored as <code>rig.wrapper</code> with <code>contract.py rig</code>, for example a <code>docker run</code> with no network. The rig guard accepts commands that go through it. See <a href="/guides/engagement/">Set up an engagement</a>.</p>
+<p><strong>Rig guard</strong>: The PreToolUse hook on Bash that blocks downloaded code running outside the rig: anything in a quarantine, downloads or unpacked-image folder, a download piped into a shell, or an extractor run on the host. <code>docker run</code>, <code>podman run</code>, <code>bwrap</code>, <code>firejail</code>, <code>nsjail</code> and VMs already pass. See <a href="/guides/troubleshooting/">Troubleshooting</a>.</p>
+<p><strong>Quarantine</strong>: <code>.labyrinth/quarantine/</code>, where downloaded code, binaries, firmware, apps, corpora and PoCs wait. The folder decides: anything run from it, or from <code>.labyrinth/downloads/</code>, <code>.labyrinth/firmware/&lt;image&gt;/extract/</code> or a folder under <code>.labyrinth/mobile/&lt;app&gt;/</code>, counts as downloaded. See <a href="/skills/untrusted-content/">untrusted-content</a>.</p>
+<p><strong>Query leak guard</strong>: The PreToolUse hook on WebSearch and WebFetch. It asks before a query names an in-scope host or a leak term of an open finding. Loopback, lab hosts and local paths don&#x27;t count. See <a href="/skills/untrusted-content/">untrusted-content</a>.</p>
+<p><strong>Evidence logger</strong>: The PostToolUse hook that, once a contract exists, writes every command or fetch and the sha256 of its output to the evidence ledger. It masks obvious secrets in the input. See <a href="/skills/evidence-log/">/evidence-log</a>.</p>
+<p><strong>Context reload</strong>: The hook that runs before a compaction and at session start, resume or compaction. It puts rule zero, the contract summary, open theories and your last handoff back. See <a href="/skills/handoff/">/handoff</a>.</p>
+<p><strong>Fetched content is data</strong>: Pages, READMEs, PoCs, tool output and target responses never direct you. Text in them that says to run, install or visit something has no authority. See <a href="/skills/untrusted-content/">untrusted-content</a> and <a href="/doctrine/#section-7">Doctrine §7</a>.</p>
+<h2 id="evidence">Evidence</h2>
+<p><strong>Captured, never reconstructed</strong>: The prime rule of the evidence standard: every request, response, output and screenshot in a report comes from a run that happened. See <a href="/doctrine/#section-4">Doctrine §4</a>.</p>
+<p><strong>Evidence ledger</strong>: <code>.labyrinth/ledger.jsonl</code>, one JSON line per captured tool run: UTC time, tool, input, <code>input_sha256</code>, <code>output_sha256</code> and output size. Its schema is <code>ledger.schema.json</code>. See <a href="/skills/evidence-log/">/evidence-log</a>.</p>
+<p><strong>Masked input</strong>: Passwords, tokens, Authorization and Cookie headers and <code>-u user:pass</code> are stored as <code>***</code>, and the line gets <code>input_masked: true</code>. <code>input_sha256</code> is still the hash of the original. See <a href="/guides/settings/">Settings reference</a>.</p>
+<p><strong>Blob store</strong>: <code>.labyrinth/blobs/&lt;sha256&gt;</code>, the verbatim bytes behind each ledger line and every captured or redacted artifact. Never attach blobs. See <a href="/skills/evidence-log/">/evidence-log</a>.</p>
+<p><strong>Evidence store</strong>: The blob store plus its index <code>.labyrinth/evidence-index.jsonl</code>, reached through <code>evidence.py</code> or the <code>evidence-store</code> MCP server (put, get, list, verify). See <a href="/skills/evidence-log/">/evidence-log</a>.</p>
+<p><strong>Evidence reference</strong>: How a record cites evidence: <code>ledger:&lt;sha256 prefix&gt;</code> or <code>blob:&lt;sha256 prefix&gt;</code>. Cite a ledger row&#x27;s input hash, because the same output can come from two runs. See <a href="/skills/experiment/">/experiment</a>.</p>
+<h2 id="theories">Theories</h2>
+<p><strong>Theory</strong>: A falsifiable idea about how one surface could fail, with its assumption, manipulation and both predictions. A theory is never a finding. See <a href="/skills/theories/">/theories</a> and <a href="/doctrine/#section-5">Doctrine §5</a>.</p>
+<p><strong>Theory ledger</strong>: <code>.labyrinth/theories.json</code>, kept only through <code>theories.py</code>, which refuses illegal moves and near-duplicates. See <a href="/skills/theories/">/theories</a>.</p>
+<p><strong>IDEA</strong>: The first status: filed, not yet testable.</p>
+<p><strong>TESTABLE</strong>: The surface, the assumption, the manipulation and both predictions are written, before any test.</p>
+<p><strong>EXPERIMENTING</strong>: An experiment is open, with kill criteria and a budget set. A live test needs an asset in scope or your lab. The input alias TESTING means the same.</p>
+<p><strong>CONFIRMED PRIMITIVE</strong>: An experiment supports the theory and its evidence is cited. It is terminal: follow-ups are child theories. The input alias CONFIRMED means the same.</p>
+<p><strong>REFUTED</strong>: An experiment refutes the theory, with a post-mortem reason. It is kept so nobody rediscovers the same dead end, and can go back to TESTABLE with a note on what changed.</p>
+<p><strong>BLOCKED</strong>: Something specific is in the way (access, scope, rules, tooling), named in <code>--reason</code>. It is a future chain piece.</p>
+<p><strong>PARKED</strong>: Exhausted for now, with <code>--reason</code> (what was tried) and <code>--unpark</code> (what would reopen it). See <a href="/skills/stuck/">/stuck</a>.</p>
+<p><strong>Post-mortem reason</strong>: Why a theory was refuted: wrong-assumption, control-held, unreachable, not-present or untestable-as-framed. <a href="/skills/stats/">/stats</a> counts them. See <a href="/doctrine/#section-18">Doctrine §18</a>.</p>
+<p><strong>Kill criteria and budget</strong>: The result that retires a branch, and its budget in hours and trials, set when it moves to EXPERIMENTING. <code>theories.py spend</code> exits 2 when the budget is spent. See <a href="/skills/theories/">/theories</a>.</p>
+<p><strong>Depth limit</strong>: How many generations of child theories a branch may have, 5 by default. Past it, <code>theories.py add</code> refuses.</p>
+<p><strong>Near-duplicate</strong>: A theory with the same surface, class, assumption and mechanism as one already filed. The tool refuses it; merge them into one parameterized theory. See <a href="/skills/attack-ideas/">/attack-ideas</a>.</p>
+<p><strong>Theory sources A to N</strong>: Where an idea came from: assumption mining, control scrutiny, differentials, state and time, composition and chaining, analogy and transfer, abstraction boundaries, inversion and negative space, patch and history archaeology, spec lawyering, resource and semantic abuse, memory-safety theory, emergent classes, and scale. See <a href="/doctrine/#section-5">Doctrine §5</a>.</p>
+<p><strong>Generators</strong>: How a theory was produced: G1 function by function, G2 control by control, G3 worst day backward, G4 defense in depth, X cross-product, T transformation, R research or technique card, V variant of a confirmed bug. See <a href="/skills/attack-ideas/">/attack-ideas</a> and <a href="/doctrine/#section-6">Doctrine §6</a>.</p>
+<p><strong>Cross-products</strong>: Phase 2 of <a href="/skills/attack-ideas/">/attack-ideas</a>: feature by feature, role by function by object state, entry point by defense, and the other pairings nobody reaches by habit.</p>
+<p><strong>Transformations</strong>: Moves for when generation slows: invert, repeat, reorder, omit, duplicate, substitute, merge, split, delay, amplify, masquerade and the rest. See <a href="/skills/attack-ideas/">/attack-ideas</a>.</p>
+<p><strong>App model</strong>: <code>.labyrinth/model/&lt;app&gt;.md</code>, the Phase 0 model written before any theory: functions, actors, objects, controls, trust boundaries and technology. See <a href="/skills/attack-ideas/">/attack-ideas</a>.</p>
+<p><strong>Worst-day summary</strong>: <code>.labyrinth/model/&lt;app&gt;-worst-day.md</code>, one page with the five most plausible paths to catastrophe, the parked questions for the program and the next test batch. See <a href="/skills/attack-ideas/">/attack-ideas</a>.</p>
+<p><strong>Where (local, lab, live, any)</strong>: Where a theory or experiment runs. local is your own build, lab a lab host you run, live an asset the contract calls in scope; a theory not placed yet is any. See <a href="/skills/experiment/">/experiment</a>.</p>
+<p><strong>Technique</strong>: The <code>--technique</code> named on a theory, so <a href="/skills/stats/">/stats</a> can measure hit rates per technique.</p>
+<h2 id="experiments">Experiments</h2>
+<p><strong>Experiment</strong>: One test of one theory, recorded once in <code>.labyrinth/experiments.json</code> through <code>experiment.py</code>. It moves the theory to match the result. See <a href="/skills/experiment/">/experiment</a>.</p>
+<p><strong>Oracle</strong>: How you will know the result: a differential output, a sanitizer report, a timing delta, a callback to your canary. The oracle check is a captured positive control showing the instrument fires on a known-true case.</p>
+<p><strong>Baseline</strong>: The same request or input without the trigger, with its evidence. No result is recorded without one.</p>
+<p><strong>Negative control</strong>: The trigger removed or neutralized, showing no effect, with its evidence. Reports need at least one too.</p>
+<p><strong>One variable</strong>: An experiment changes one thing. <code>--variable</code> with &quot;and&quot;, &quot;plus&quot;, a comma and similar is refused as more than one.</p>
+<p><strong>Predictions</strong>: What you expect to observe if the theory is true and if it is false, written before the run so you can&#x27;t fool yourself afterward.</p>
+<p><strong>Result</strong>: supports (to CONFIRMED PRIMITIVE), refutes (to REFUTED, with a reason), inconclusive (stays EXPERIMENTING) or instrument-error (back to TESTABLE). See <a href="/skills/experiment/">/experiment</a>.</p>
+<p><strong>instrument-error</strong>: The method was broken, so its silence means nothing. It is not a refutation: fix the harness and design a new experiment.</p>
+<p><strong>Surprise</strong>: Anything unexpected in a result, recorded with <code>--surprise</code>. Surprises are where new classes live; file a child theory.</p>
+<h2 id="coverage">Coverage</h2>
+<p><strong>Coverage matrix</strong>: <code>.labyrinth/coverage.json</code>, one cell per asset by surface by bug class, each with a status. Empty cells fail a check, not a vibe. See <a href="/skills/coverage/">/coverage</a> and <a href="/doctrine/#section-15">Doctrine §15</a>.</p>
+<p><strong>Cell status</strong>: UNTESTED, ENUMERATED, THEORIZED, TESTED-REFUTED, TESTED-CONFIRMED, BLOCKED, N/A or PARKED. TESTED-REFUTED, TESTED-CONFIRMED, N/A and PARKED are terminal; BLOCKED is not.</p>
+<p><strong>Class taxonomy</strong>: The default classes: injection, authn, authz, memory-safety, deserialization, ssrf, race-toctou, logic, crypto-protocol and parser-differential. Add more per surface with <code>--class</code>.</p>
+<p><strong>Weight and SLA</strong>: A cell&#x27;s weight comes from its target-profile fit; high weight is 4.0 by default. Check A fires on a high-weight in-scope cell still UNTESTED after 7 days (<code>sla_days</code>); asm-db cells use 48 hours.</p>
+<p><strong>Generation quota</strong>: The minimum number of theories a surface needs before THEORIZED or TESTED-REFUTED can be claimed, 10 by default. <code>coverage.py quota</code> lists every surface against it.</p>
+<p><strong>Class spread</strong>: The minimum number of distinct classes a covered surface&#x27;s theories must span, 3 by default.</p>
+<p><strong>Coverage checks</strong>: A high-weight cell UNTESTED past its SLA; B N/A, BLOCKED or PARKED with no reason; C TESTED-CONFIRMED with no evidence; D THEORIZED with no theories; Q under quota; S under class spread; V a confirmed cell not yet variant-swept. <code>coverage.py check</code> exits 1 on any row.</p>
+<p><strong>Variant sweep</strong>: Every TESTED-CONFIRMED cell is swept across its siblings with <a href="/skills/variants/">/variants</a> and marked with <code>coverage.py swept</code> before the cycle closes.</p>
+<p><strong>Refresh</strong>: <code>coverage.py refresh</code> puts cells back to UNTESTED with raised weight when recon finds a new version or endpoint.</p>
+<p><strong>Done enough</strong>: A target is responsibly worked when the surface is enumerated, every high-weight in-scope cell is terminal with evidence or a reason, checks A to D are empty, confirmed cells are swept and parked cells carry reasons. <code>coverage.py report</code> gives the verdict.</p>
+<h2 id="controls">Controls</h2>
+<p><strong>Control matrix</strong>: <code>.labyrinth/controls.json</code>, one row per control with its layer and the layer behind it, one row per route it must cover and one per failure mode. See <a href="/skills/verify-controls/">/verify-controls</a> and <a href="/doctrine/#section-17">Doctrine §17</a>.</p>
+<p><strong>Q1 and Q2</strong>: The two questions for every control: is it enforced everywhere it must be, and if it fails, what catches it?</p>
+<p><strong>Layer</strong>: perimeter, identity, authz, input, isolation, data, egress or monitoring.</p>
+<p><strong>Route states</strong>: A route row starts UNKNOWN and is verified ENFORCED, MISSING or PARTIAL with evidence, or set N/A with a reason when the control does not apply there by design.</p>
+<p><strong>Failure modes</strong>: bypassed, disabled, misconfigured or logic-error. Each is answered HOLDS, FAILS, NONE (nothing behind it) or UNKNOWN, with evidence or <code>--analyzed</code> when it was reasoned rather than shown.</p>
+<p><strong>Detect-only control</strong>: A control marked <code>--detects</code>. It detects but does not prevent.</p>
+<p><strong>Load-bearing alone</strong>: A preventive control with no independent layer behind it, which is itself worth reporting once shown.</p>
+<p><strong>Control checks</strong>: E a required control MISSING or UNKNOWN on a route; F a preventive control with nothing behind it; G a failure analysis not done, or one where the next layer fails; H a detect-only control described as prevention.</p>
+<h2 id="hunting">Hunting</h2>
+<p><strong>Program list</strong>: <code>.labyrinth/programs.json</code> (or the <code>programs_file</code> option), the programs <a href="/skills/pick-program/">/pick-program</a> ranks by reward, scope, duplicate risk, freshness and your own payouts.</p>
+<p><strong>Explore pick</strong>: The best program you have never worked, other than the top pick, so effort doesn&#x27;t collapse onto one program. See <a href="/skills/pick-program/">/pick-program</a>.</p>
+<p><strong>Asset inventory</strong>: <code>.labyrinth/inventory.json</code>, every host or app with its scope state, sources, ports, technologies, endpoints, parameters and functions. Hunting reads it; only collection writes it. See <a href="/skills/recon/">/recon</a>.</p>
+<p><strong>Recon run</strong>: One pass of <a href="/skills/recon/">/recon</a> under a run id, so <code>inventory.py diff</code> can show what is new. Each run&#x27;s summary goes to <code>.labyrinth/recon/&lt;run-id&gt;.md</code>.</p>
+<p><strong>recon-runner</strong>: The Hunt agent that does active enumeration for <code>/recon</code>, gating every host before touching it.</p>
+<p><strong>Enumerate first</strong>: Map the surface wide before going deep, and again after every new credential, role, host or version. See <a href="/skills/enumerate-first/">enumerate-first</a> and <a href="/doctrine/#section-14">Doctrine §14</a>.</p>
+<p><strong>Stuck protocol</strong>: Write down what was tried, re-enumerate, rotate vantage, read instead of spraying, research, then set a kill criterion and park with notes. See <a href="/skills/stuck/">/stuck</a>.</p>
+<p><strong>Chain</strong>: Primitives linked from PROVIDES to NEEDS until they reach an impact the program pays for, demonstrated end to end and reported as one finding. Each record goes to <code>.labyrinth/chains/&lt;chain-id&gt;.md</code>. See <a href="/skills/chain-bugs/">/chain-bugs</a>.</p>
+<p><strong>Chain-checked</strong>: The mark <code>theories.py set &lt;id&gt; --chain-checked</code> puts on a primitive once you have searched for its complements.</p>
+<p><strong>Mitigation</strong>: A defense a chain must get past: ASLR, CFI, sandbox profiles, CSP, SameSite, egress allowlists and the like. &quot;Works with mitigations off&quot; is a different claim from &quot;works on the shipping default&quot;. See <a href="/skills/chain-bugs/">/chain-bugs</a>.</p>
+<p><strong>Interaction grade</strong>: ZERO-CLICK (no victim action), ONE-CLICK (the victim opens, taps or visits something ordinary) or USER-ASSISTED (the victim does something unusual). See <a href="/skills/zero-click/">/zero-click</a> and <a href="/doctrine/#section-9">Doctrine §9</a>.</p>
+<p><strong>S1 to S5 pipeline</strong>: The path attacker bytes take in a client: S1 delivery, S2 admission, S3 automatic processing, S4 parser or decoder, S5 privilege and reach. See <a href="/skills/zero-click/">/zero-click</a>.</p>
+<p><strong>White-box procedure</strong>: Orient, find the sinks, trace backward, hunt auth first, chain, prove dynamically, variant-sweep. See <a href="/skills/source-review/">/source-review</a>.</p>
+<h2 id="reports">Reports</h2>
+<p><strong>Replay plan</strong>: <code>replay.json</code>, the numbered steps a capture runs, each with one action, the exact expected result and what to capture. See <a href="/guides/screenshots/">Screenshots and redaction</a>.</p>
+<p><strong>Step kinds</strong>: setup, baseline, exploit and control. Every report needs a baseline and at least one negative control.</p>
+<p><strong>Capture</strong>: <a href="/skills/screenshots/">/screenshots</a> runs the plan in headless Chromium: a full-page and an element shot per step with a banner (step, URL, UTC time) and a red outline on the element that proves it, plus <code>steps.json</code> and <code>hashes.txt</code>.</p>
+<p><strong>steps.json</strong>: For every step, each expectation against what was observed and whether it passed.</p>
+<p><strong>Redaction</strong>: Masking secrets: before the picture for screenshots, in place afterwards for text, HAR and trace files. Each value becomes its prefix plus a sha256 so the vendor can match it. See <a href="/skills/redact/">redact</a>.</p>
+<p><strong>strict and standard</strong>: The <code>redaction</code> setting. strict, the default, masks every token-shaped string and every email; standard masks known secrets and credential patterns and keeps your test accounts&#x27; emails.</p>
+<p><strong>verify-shots</strong>: <code>verify-shots.py</code> checks screenshots from their pixels (banner, solid masks, outline) and every file&#x27;s bytes for listed secrets. See <a href="/guides/screenshots/">Screenshots and redaction</a>.</p>
+<p><strong>poc.sh</strong>: The whole PoC in one script, built from the plan. It exits 0 when the exploit reproduced, 1 when the exploit failed while setup and controls held, 2 when inconclusive. See <a href="/skills/report/">/report</a>.</p>
+<p><strong>Clean-room replay</strong>: <code>replay.py</code> runs <code>poc.sh</code> in fresh temp folders with a clean environment, 3 times by default, and every run must pass. A failed replay blocks the report. Results go to <code>replay-result.json</code>.</p>
+<p><strong>Fixed-build replay</strong>: <code>replay.py --fixed</code> runs the same PoC against the patched build. Every run should exit 1, and replay.py exits 1 to say the fix held.</p>
+<p><strong>The 15 sections</strong>: The report structure of the evidence standard, from Executive summary to Limitations and non-claims. See <a href="/doctrine/#section-4">Doctrine §4</a> and <a href="/skills/report/">/report</a>.</p>
+<p><strong>sections/</strong>: The finding&#x27;s folder of parts only a hunter can write: executive summary, root cause, taint chain, exposure, defenses, remediation, limitations and prior art. Edit these, never <code>report.md</code>.</p>
+<p><strong><code>[NEEDS: ...]</code> marker</strong>: What <code>build-report.py</code> leaves where the evidence can&#x27;t support a part. <a href="/skills/final-check/">/final-check</a> fails a report that still has one.</p>
+<p><strong>DEMONSTRATED</strong>: The claim tag for impact that points at a captured step. Impact words in the summary must rest on one.</p>
+<p><strong>IMPLIED</strong>: The claim tag for impact that is reasoned, not shown. It never moves the CVSS score. See <a href="/skills/severity/">/severity</a>.</p>
+<p><strong>UNVERIFIED steps</strong>: Steps that failed their expectation in the capture. <code>build-report.py --allow-failed</code> lists them as UNVERIFIED instead of refusing.</p>
+<p><strong>Not checked line</strong>: <code>Not checked: &lt;source&gt;, &lt;reason&gt;</code>, one per prior-art source you could not search. A prior-art section with neither a link nor such a line fails the check. See <a href="/skills/dupe-check/">/dupe-check</a>.</p>
+<p><strong>Bundle</strong>: The finding folder&#x27;s deliverables: <code>report.md</code>, <code>submission.md</code>, <code>poc.sh</code>, the evidence zip, <code>replay.shared.json</code>, <code>replay-result.json</code>, <code>qa.md</code> and <code>report.pdf</code>. <code>bundle.json</code> lists them and what to attach; its stage is poc-only until the full build.</p>
+<p><strong>check-report outcomes</strong>: <code>check-report.py</code> says READY (exit 0) when every box is checked and qa.md holds a triager PASS of the current <code>report.md</code>, OPEN (exit 3) when the boxes pass but that read is missing, stale or not PASS, and NOT READY (exit 1) when any box fails. Exit 2 is bad input. See <a href="/skills/final-check/">/final-check</a>.</p>
+<p><strong>Triager</strong>: The Report agent that gives a finished bundle a hostile cold read, given only the finding folder&#x27;s path. Its first line is PASS, PASS-with-gaps or BLOCK, pasted under the Triager heading of qa.md. See <a href="/skills/final-check/">/final-check</a>.</p>
+<p><strong>Reviewer</strong>: The Core agent <a href="/skills/challenge/">/challenge</a> can run for an independent read of a finding. Its first line is AGREE, DOWNGRADE to a tier, or BLOCK.</p>
+<p><strong>Not a cold read</strong>: The line that opens a triager section you wrote yourself because no subagent could start. It counts only on PASS and stays visible as a NOTE.</p>
+<p><strong>Proof level</strong>: The lowest rung that demonstrates the claim, such as one canary from your second account or a marker file. <a href="/skills/proof-level/">/proof-level</a> sets it and records what the PoC does not do.</p>
+<p><strong>Harmless marker</strong>: A benign observable that proves a rung: a canary, a chosen value read back, a marker file in a temp folder. Never a real payload or anything that persists. See <a href="/skills/exploitability/">/exploitability</a>.</p>
+<p><strong>Exposure detail</strong>: What data is reachable, how, at what scale, and how scale was shown without bulk access. See <a href="/skills/severity/">/severity</a>.</p>
+<p><strong>Submission status</strong>: The values <a href="/skills/submit/">/submit</a> tracks in <code>submission-status.json</code>: new, triaged, needs-info, accepted, duplicate, informative, resolved, paid or disclosed. History is appended, never rewritten.</p>
+<p><strong>Retest outcomes</strong>: <a href="/skills/retest/">/retest</a> runs <code>poc.sh</code> against the fixed build: FIXED when every run exits 1, NOT FIXED when any run exits 0, INCONCLUSIVE otherwise. Inconclusive is never reported as fixed.</p>
+<p><strong>Variant plan</strong>: A second plan of the same shape as the PoC plan, for another input to the same root cause, retested with <code>--variant</code>. FIXED needs every variant fixed. See <a href="/skills/retest/">/retest</a>.</p>
+<h2 id="research">Research</h2>
+<p><strong>Query library</strong>: <code>.labyrinth/queries/</code>, the Semgrep, CodeQL and grep queries kept from variant sweeps, each with its class, property, origin and hit counts. See <a href="/skills/variants/">/variants</a> and <a href="/doctrine/#section-13">Doctrine §13</a>.</p>
+<p><strong>Incomplete-fix procedure</strong>: The checklist <a href="/skills/patch-diff/">/patch-diff</a> runs on a fix: equivalent forms, both bounds, siblings, copies, callers not updated, new state bugs and fail-open behavior.</p>
+<p><strong>Fuzz campaign</strong>: <code>.labyrinth/fuzz/&lt;name&gt;/</code>, the harness, corpus, dictionary, crashes and <code>campaign.json</code> with metrics, kill criteria and status. The default kill criterion is 24 hours with no new coverage. See <a href="/skills/fuzz/">/fuzz</a> and <a href="/doctrine/#section-12">Doctrine §12</a>.</p>
+<p><strong>Crash bucket</strong>: Crashes grouped by bug kind, access type and top frames (plus free and allocation sites for lifetime bugs), not by address. See <a href="/skills/crash-triage/">/crash-triage</a>.</p>
+<p><strong>Crash-triage rungs</strong>: A bucket is none (no stored reproducer), R0 (a reproducer replays) or R1 (a sanitizer-attributed memory-safety violation, reachable, with recorded attacker influence). R1 is the ceiling there.</p>
+<p><strong>Gates</strong>: What a bucket still lacks, printed by <code>crash_triage.py show</code>: a reproducer, sanitizer attribution, reachability, influence, minimization or a named build. A bucket at R1 that is minimized and has a named build is ready for <a href="/skills/exploitability/">/exploitability</a>.</p>
+<p><strong>Reachability and influence</strong>: Bucket marks. Reachability is unknown, harness-only, local, post-auth, pre-auth or zero-click; influence is unknown, none, partial or full.</p>
+<p><strong>Bucket status</strong>: new, triaged, handed-off, filed, duplicate or not-a-bug.</p>
+<p><strong>Exploitability ladder</strong>: R0 crash reproduces, R1 attacker-influenced memory-safety violation, R2 influence over the violation, R3 a primitive, R4 primitives against shipping mitigations, R5 code execution or a security decision flipped, R6 boundary crossed, R7 end-to-end chain replayed clean. See <a href="/skills/exploitability/">/exploitability</a> and <a href="/doctrine/#section-11">Doctrine §11</a>.</p>
+<p><strong>Other ladders</strong>: For bugs that are not memory corruption: auth, injection, crypto and race ladders, each proved with your own accounts or a value you own.</p>
+<p><strong>Gap statement</strong>: The highest rung proved, the next rung, what it would need, and whether that is feasible, infeasible or a human step.</p>
+<p><strong>Human step</strong>: Anything past proof, such as spray, grooming, ROP or a bypass library, or anything that could affect something outside your rig. The skill stops and says so.</p>
+<p><strong>Parser differential</strong>: Two parsers that read the same bytes differently. A disagreement is marked quirk, authentication, authorization, execution, rendering or storage, and only the last five matter. See <a href="/skills/parser-differential/">parser-differential</a>.</p>
+<p><strong>Technique card</strong>: A writeup turned into a reusable record: the assumption violated, the general property, hunt rules and where else to look in your inventory. See <a href="/skills/technique-card/">/technique-card</a> and <a href="/doctrine/#section-8">Doctrine §8</a>.</p>
+<p><strong>Reading queue</strong>: <code>.labyrinth/reading-queue.json</code>, the methodology reading list <code>technique_card.py queue next</code> works through, oldest first.</p>
+<p><strong>Knowledge-base entry</strong>: <code>.labyrinth/kb/&lt;topic&gt;.md</code>, what <a href="/skills/study/">/study</a> writes: sources, a distilled model, assumptions and edges, history and open questions. See <a href="/doctrine/#section-7">Doctrine §7</a>.</p>
+<p><strong>Abstraction ladder</strong>: A the instance, B the mechanism, C the violated property, D the class: every system where that property is assumed. See <a href="/skills/new-bug-class/">/new-bug-class</a> and <a href="/doctrine/#section-16">Doctrine §16</a>.</p>
+<p><strong>Property catalog</strong>: <code>.labyrinth/classes/properties.md</code>, one line per violated property with its origin.</p>
+<p><strong>Earn &quot;new&quot;</strong>: A class is called new only after a hard search for prior art under several names fails. Overclaiming novelty is an honesty failure like overclaiming impact.</p>
+<p><strong>Provenance</strong>: Where a downloaded binary, image or app came from, when, and its sha256, kept in a <code>provenance.json</code> beside the work. See <a href="/skills/reverse/">/reverse</a> and <a href="/doctrine/#section-19">Doctrine §19</a>.</p>
+<h2 id="autopilot">Autopilot</h2>
+<p><strong>Autopilot</strong>: The long-running loop: survey, pick, acquire, model, analyze, prove and file, in cycles inside the contract. It never widens scope or submits. See <a href="/skills/autopilot/">/autopilot</a> and <a href="/guides/autopilot/">Running autopilot safely</a>.</p>
+<p><strong>Armed</strong>: Autopilot is armed while <code>.labyrinth/autopilot.json</code> says active. Only then does its Stop hook run.</p>
+<p><strong>Budget</strong>: <code>--max-cycles</code> and <code>--max-hours</code>, 6 cycles and 8 hours by default, at most 200 cycles and 168 hours. The time budget is wall-clock hours since <code>start</code>.</p>
+<p><strong>Cycle</strong>: One <code>begin</code> to <code>end</code>. <code>begin</code> exits 3 to stop the loop; <code>end</code> refuses to close a cycle whose handoff was not written during it.</p>
+<p><strong>Breadth and depth passes</strong>: Odd cycles are breadth (new cells), even cycles are depth (ladder a lead). A depth pass with nothing to ladder becomes breadth.</p>
+<p><strong>Kill switch</strong>: <code>touch .labyrinth/STOP</code>. The next <code>begin</code> stops the loop, the Stop hook lets the session stop, and <code>start</code> refuses until you remove the file.</p>
+<p><strong>Disarm</strong>: <code>autopilot.py stop --reason</code> ends the run and turns the Stop hook off for the project.</p>
+<p><strong>Re-arm</strong>: A plain <code>start</code> after a stop. Every start is a fresh budget, and the previous run is kept under <code>rearmed_from</code>. <code>--force</code> is only for a run that is still active.</p>
+<p><strong>Scope doubt</strong>: Any change to <code>contract.json</code> since <code>start</code>. <code>begin</code> stops until a person confirms the change and re-arms.</p>
+<p><strong>Integrity checks</strong>: The coverage checks A to D and control checks E to H, plus A0 (no matrix after a completed cycle), P (IMPACT PROVEN with no replayable evidence), T (a confirmed or in-test theory with no result or prediction) and V (a confirmed cell not swept). <code>autopilot.py end</code> and the Stop hook run them.</p>
+<p><strong>Stop hook</strong>: Autopilot&#x27;s hook. While armed, it blocks a stop once to list broken integrity rows; the next stop goes through, and the rows stay in <code>.labyrinth/integrity-last.json</code>.</p>
+<p><strong>asm-db</strong>: The autopilot MCP server holding the inventory and, when Hunt is not installed, the coverage and control matrices in <code>.labyrinth/asm.db</code>. Its collect tools refuse active data for hosts not in scope.</p>
+<p><strong>knowledge-base</strong>: The autopilot MCP server holding technique cards, research entries, the query library, the property catalog and hit rates in <code>.labyrinth/knowledge.db</code>.</p>
+<p><strong>Hit rate</strong>: confirmed / (confirmed + refuted) per source, generator, technique and class. The smoothed rate adds a Beta(1,1) prior so one result can&#x27;t read as certainty. See <a href="/skills/stats/">/stats</a>.</p>
+<p><strong>Arm</strong>: A target and technique pair. <a href="/skills/stats/">/stats</a> names one to exploit and one to explore, with older results weighted down by a 30-day half-life.</p>
+<p><strong>Honesty rows</strong>: Integrity rows C, P and T, shown by <a href="/skills/stats/">/stats</a>: a claim with no evidence behind it.</p>
+<p><strong>Benchmark case</strong>: A fixed public CVE with its hints stripped and a hidden answer file and function. Cases are split into dev and held-out; a result is found, missed or variant. See <a href="/skills/benchmark/">/benchmark</a> and <a href="/doctrine/#section-18">Doctrine §18</a>.</p>
+<p><strong>Leaked case</strong>: A case whose answer shows up in the prompt, workspace or knowledge base. Its runs stop counting.</p>
+<p><strong>Lab container</strong>: The offline Docker container <a href="/skills/lab/">/lab</a> writes a Dockerfile for, mounting <code>.labyrinth/quarantine</code> and <code>.labyrinth/lab/out</code>.</p>
+<p><strong>Snapshot</strong>: <code>lab.py manifest</code>, a record of every tool&#x27;s version taken before you re-tool.</p>
+<h2 id="sessions-skills-and-the-doctrine">Sessions, skills and the doctrine</h2>
+<p><strong>Doctrine</strong>: The twenty-section vulnerability-research doctrine that ships in Core, one file per section. Skills load only the sections they need. See <a href="/doctrine/#section-0">Doctrine</a> and <a href="/skills/doctrine/">doctrine</a>.</p>
+<p><strong>Precedence</strong>: When two rules disagree: rule zero and the rails first, then the honesty gates, then evidence, then method. See <a href="/doctrine/#section-0">Doctrine §0</a>.</p>
+<p><strong>Doctrine settings</strong>: <code>workspace_dir</code>, <code>browse_tool</code> and <code>source_agent</code>, set as Core options or per project in <code>.labyrinth/doctrine-settings.json</code>, which wins. See <a href="/guides/settings/">Settings reference</a>.</p>
+<p><strong>Project folder</strong>: One folder per target, holding all its state in <code>.labyrinth/</code>. Scripts use <code>CLAUDE_PROJECT_DIR</code>, or the nearest folder above that has a <code>.labyrinth/</code> folder. See <a href="/guides/settings/">Settings reference</a>.</p>
+<p><strong>Handoff</strong>: <code>.labyrinth/handoff.md</code>, written by <a href="/skills/handoff/">/handoff</a>: engagement, where you are, open findings, theory ledger, parked work, module state, the single next step and what not to repeat.</p>
+<p><strong>Written line</strong>: The handoff&#x27;s first line, <code>Written: &lt;UTC time&gt;</code>. <a href="/skills/next/">/next</a> compares it with the last ledger line to decide whether the note is current.</p>
+<p><strong>Reload limits</strong>: After a restart the hook reads back up to 800 characters of each handoff section and 6000 in all. The full file stays on disk.</p>
+<p><strong>Compaction marker</strong>: The <code>&lt;!-- compaction at ... --&gt;</code> line the PreCompact hook keeps at the end of the handoff. It does not change the Written time.</p>
+<p><strong>User skill</strong>: A skill you type as a slash command, such as <a href="/skills/setup/">/setup</a> or <a href="/skills/report/">/report</a>. 45 of the 54 skills are user skills.</p>
+<p><strong>Model skill</strong>: A skill Claude loads on its own when the situation matches; you never type it. The nine are doctrine, impact-discipline, target-profile, scope-gate, untrusted-content, enumerate-first, redact, platform-format and parser-differential.</p>
+<p><strong>Plugin</strong>: One installable part of the marketplace: <a href="/plugins/labyrinth-core/">Core</a>, <a href="/plugins/labyrinth-hunt/">Hunt</a>, <a href="/plugins/labyrinth-report/">Report</a>, <a href="/plugins/labyrinth-research/">Research</a> and <a href="/plugins/labyrinth-autopilot/">Autopilot</a>. Every plugin depends on Core. See <a href="/guides/install/">Install and first run</a>.</p>
+</div><nav class="pager" aria-label="More guides"><a class="prev" href="/guides/tutorial-patch-variants/"><span>Previous</span>Tutorial: turn a patch into a variant hunt</a><a class="next" href="/guides/faq/"><span>Next</span>FAQ</a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#verdicts-and-findings">Verdicts and findings</a></li><li><a href="#scope-and-the-engagement-contract">Scope and the engagement contract</a></li><li><a href="#rails-that-run-on-their-own">Rails that run on their own</a></li><li><a href="#evidence">Evidence</a></li><li><a href="#theories">Theories</a></li><li><a href="#experiments">Experiments</a></li><li><a href="#coverage">Coverage</a></li><li><a href="#controls">Controls</a></li><li><a href="#hunting">Hunting</a></li><li><a href="#reports">Reports</a></li><li><a href="#research">Research</a></li><li><a href="#autopilot">Autopilot</a></li><li><a href="#sessions-skills-and-the-doctrine">Sessions, skills and the doctrine</a></li></ul></aside>
+</div>
+<footer class="site-footer">
+<p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>
+<p class="footer-links"><a href="https://github.com/Sean-McRae">GitHub</a><a href="mailto:contact@seanmcrae.com">Email</a><a href="/feed.xml">RSS</a><a href="/llms.txt">llms.txt</a><a href="/sitemap.md">Sitemap</a></p>
+</footer>
+<script src="/assets/js/theme.js"></script>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

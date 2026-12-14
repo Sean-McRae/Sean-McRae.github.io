@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,21 +135,136 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-hunt/">Hunt</a></p>
 <h1><code>/zero-click</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">Maps the S1 to S5 pipeline where attacker bytes are parsed with no interaction and grades the real interaction needed.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when the scope includes clients, apps, browsers, messaging, mail, media or document handling, sync, proximity protocols or any background pipeline that processes attacker bytes without a click. Builds the S1 to S5 pipeline map, grades the interaction requirement honestly, aims the hunt at the reachable parsers and admission logic, and states the rung reached.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/zero-click [product, app or platform]</code></pre>
-<p>Typed in full it is <code>/labyrinth-hunt:zero-click</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/zero-click [product, app or platform]</code></pre><p>Typed in full it is <code>/labyrinth-hunt:zero-click</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-hunt@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-hunt/">Hunt</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-hunt@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-hunt/">Hunt</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/zero-click</code> hunts bugs that attacker bytes reach with no victim action: a message that arrives, a file that is previewed, a packet that is parsed, a sync that runs. It starts by grading the interaction honestly (zero-click, one-click or user-assisted, and from whom), then builds the S1 to S5 pipeline map for every entry: delivery, admission, automatic processing, parser, and reach after compromise. It aims the hunt at parsers the map says are reachable and at the admission logic in front of them, and it states the exploitation rung reached, never a higher one.</p>
+<p>It exists because a hard bug in an unreachable parser is worth little, &quot;zero-click&quot; is easy to claim when the proof of concept was convenient, and a crash is not an exploit. Receiving-side tests use only your own devices and accounts.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Run it when the scope includes clients, apps, browsers, messaging, mail, media or document handling, sync, proximity protocols or any background pipeline that processes attacker bytes. On a plain web app it is still useful for one thing: proving that nothing is zero-click and grading each entry correctly.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>Messaging, mail, media or sync features in scope</td><td><strong>/zero-click</strong></td></tr>
+<tr><td>You have a crash from a parser on the map</td><td><a href="/skills/crash-triage/">/crash-triage</a>, then <a href="/skills/exploitability/">/exploitability</a></td></tr>
+<tr><td>You want to fuzz the parser behind an entry</td><td><a href="/skills/fuzz/">/fuzz</a></td></tr>
+<tr><td>One corpus, many parsers of the same format</td><td><a href="/skills/parser-differential/">parser-differential</a></td></tr>
+<tr><td>A security release to mine for the next variant</td><td><a href="/skills/patch-diff/">/patch-diff</a> and <a href="/skills/variants/">/variants</a></td></tr>
+<tr><td>A web form where the victim must click</td><td>Not this alone: grade it one-click here, then hunt it with <a href="/skills/attack-ideas/">/attack-ideas</a></td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A contract from <a href="/skills/setup/">/setup</a> naming the apps, builds, devices and categories in scope, and whether beta builds count.</li>
+<li>The program&#x27;s current official rules, read again this time. Record the page version and retrieval date.</li>
+<li>Your own second device or account to act as the victim.</li>
+<li>An inventory from <a href="/skills/recon/">/recon</a> for the entries you already know.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Grade the interaction first.</strong> ZERO-CLICK: input processed with no victim action. ONE-CLICK: the victim opens, taps or visits something ordinary. USER-ASSISTED: the victim does something unusual. State what the victim must do and what the attacker must be: remote anonymous, adjacent, a contact, an accepted sender. &quot;Zero-click from a stranger&quot; and &quot;zero-click from a contact&quot; are different claims.</li>
+<li><strong>Read the program every time.</strong> Scope, eligible builds, device and mitigation requirements, evidence format and reward bands change.</li>
+<li><strong>Build the pipeline map.</strong> For every S1 entry trace S1 delivery, S2 admission, S3 automatic processing, S4 parser or decoder, S5 privilege and reach. Record which stages run without user action. Add each entry as a coverage surface named <code>S1:&lt;entry&gt;</code>.</li>
+<li><strong>Prioritize entries</strong> with weak admission, wide automatic processing, complex native parsers in memory-unsafe code, and rich reach after compromise.</li>
+<li><strong>Hunt where these bugs live:</strong> decoders behind auto-preview, protocol parsers, message and notification handling including link-preview fetchers, sync and backup deserialization, admission logic (a flaw that makes an untrusted sender look trusted turns every downstream parser bug zero-click), and AI features that ingest content.</li>
+<li><strong>Discovery methods:</strong> patch-diff and variants, differential parsing, structure-aware fuzzing with sanitizers at the reachable entry, reachability-first reversing, admission-logic review. File each idea as a theory with its pipeline path.</li>
+<li><strong>Own devices and accounts only.</strong> Minimal volume across a provider&#x27;s servers. If the next step needs real users or more than the program authorizes, stop at the highest safe rung and document the gap.</li>
+<li><strong>State the rung,</strong> 0 (crash) to 7 (full chain with clean-room replay), and say why you stopped where you did.</li>
+<li><strong>Mitigations and chains.</strong> Record the mitigation in the way, what passing it needs, PROVIDES and NEEDS, and run <a href="/skills/chain-bugs/">/chain-bugs</a>. A path bug plus a parser bug is a chain.</li>
+</ol>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/zero-click
+/zero-click &quot;Acme Messenger for iOS&quot;
+/zero-click labs/notes-app</code></pre>
+<p>The commands it runs:</p>
+<pre data-lang="bash"><code class="language-bash">H=&quot;${CLAUDE_PLUGIN_ROOT}/scripts&quot;
+python3 &quot;$H/coverage.py&quot; fill --asset APP --surface &quot;S1:&lt;entry&gt;&quot; --class memory-safety --class parser-differential --class logic [--weight W]
+python3 &quot;$H/coverage.py&quot; set --asset APP --surface &quot;S1:&lt;entry&gt;&quot; --class CLASS N/A --reason &quot;&lt;why&gt;&quot;
+python3 &quot;$H/theories.py&quot; add --surface &quot;S1:&lt;entry&gt;&quot; --class CLASS --title ... --assumption ... \
+  --manipulation ... --predict-true ... --predict-false ... --adversary &quot;&lt;attacker position&gt;&quot;</code></pre>
+<p><code>coverage.py set ... N/A</code> is refused without <code>--reason</code>. <code>coverage.py matrix</code> numbers the class columns and names them in full on the <code>classes:</code> line under each asset.</p>
+<h2 id="example">Example</h2>
+<p>The notes lab (<code>labs/notes-app/server.js</code>) on port 4310, the vulnerable build. It is a web app, so the useful outcome is an honest grade.</p>
+<p>You type:</p>
+<pre data-lang="text"><code class="language-text">/zero-click labs/notes-app</code></pre>
+<p>Claude reads the routes. Nothing in the app accepts bytes from another user and processes them for a victim: notes are private, there is no sharing, mail, upload or preview. Two entries carry attacker-chosen input toward someone else: the sign-in form, and the <code>/go-page?to=</code> link from line 44, which renders <code>&lt;img src=&quot;...&quot;&gt;</code> with the <code>to</code> value. It adds both as S1 surfaces and marks the class that cannot apply:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/coverage.py fill --asset 127.0.0.1 --surface &quot;S1:POST /login form&quot; --surface &quot;S1:GET /go-page?to= link&quot; --class logic --class parser-differential --class ssrf --weight 2
+6 new cell(s) for 127.0.0.1 (LAB)
+$ python3 plugins/labyrinth-hunt/scripts/coverage.py set --asset 127.0.0.1 --surface &quot;S1:POST /login form&quot; --class parser-differential N/A --reason &quot;two urlencoded fields compared as strings; no parser beyond URLSearchParams&quot;
+127.0.0.1 x S1:POST /login form x parser-differential -&gt; N/A
+$ python3 plugins/labyrinth-hunt/scripts/coverage.py matrix --asset 127.0.0.1
+127.0.0.1 (LAB)
+                                   1  2  3  4  5  6  7  8  9 10
+  S1:GET /go-page?to= link                        .     .     .
+  S1:POST /login form                             .     -     .
+  account                          .  .  .  .  .  .  .  .  .  .
+  go-redirect                                     .           .
+  list-notes                       .  .  .  .  .  .  .  .  .  .
+  read-note                        .  C  .  .  .  .  .  .  .  .
+  sign-in                          .  .  .  .  .  .  .  .  .  -
+  view-note                        .  .  .  .  .  .  .  .  .  .
+  classes: 1 authn  2 authz  3 crypto-protocol  4 deserialization  5 injection  6 logic  7 memory-safety  8 parser-differential  9 race-toctou  10 ssrf
+legend: . UNTESTED  e ENUMERATED  t THEORIZED  r TESTED-REFUTED  C TESTED-CONFIRMED  B BLOCKED  - N/A  p PARKED</code></pre>
+<p>The <code>/go-page</code> entry becomes a theory, graded one-click from a stranger:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/theories.py add --title &quot;A /go-page link makes the victim&#x27;s browser fetch any URL&quot; --asset 127.0.0.1 --surface &quot;S1:GET /go-page?to= link&quot; --class logic --target labs/notes-app/server.js:44 --adversary &quot;a stranger who can send the victim a link&quot; ...
+T-011 IDEA  A /go-page link makes the victim&#x27;s browser fetch any URL</code></pre>
+<p><em>Abridged illustration of the pipeline map</em>, <code>.labyrinth/zero-click/notes-app.md</code>:</p>
+<pre data-lang="markdown"><code class="language-markdown">TARGET: notes lab  BUILDS: labs/notes-app/server.js at HEAD, 127.0.0.1:4310  RULES: lab contract, 2026-12-14
+| S1 entry | S2 admission | S3 automatic stages | S4 parsers | S5 reach | No-click? |
+| POST /login form | none before the password compare (:51) | none | URLSearchParams | a session for the named user | no: the attacker is the one sending |
+| GET /go-page?to= link | none, pre-auth | the victim&#x27;s browser loads the img src | the browser&#x27;s URL and image handling | requests as the victim&#x27;s browser | no: one-click, the victim opens the link |
+| GET /view/{id} | session (:61) | server-side fetch of /api/notes/{id} (:81) | JSON.parse | the caller&#x27;s own notes API | no: runs on the victim&#x27;s own request |
+PRIORITY ENTRIES: none reach a victim without an action; notes are never shared, so no attacker bytes are delivered
+THEORIES: S1:GET /go-page?to= link -&gt; T-011
+VERDICT: no zero-click entry in this build. Best grade available: ONE-CLICK from a stranger (T-011, untested, no rung).</code></pre>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>.labyrinth/zero-click/&lt;target&gt;.md</code></td><td>Program rules version, builds and devices, the S1 to S5 map, priority entries, theories per entry, and for each confirmed bug its interaction grade, rung, mitigations, gap to the next rung and evidence</td></tr>
+<tr><td><code>.labyrinth/coverage.json</code></td><td>One <code>S1:&lt;entry&gt;</code> surface per entry, crossed with the classes hunted</td></tr>
+<tr><td><code>.labyrinth/theories.json</code></td><td>Theories with the attacker position and the pipeline path</td></tr>
+</tbody>
+</table></div>
+<p>Crash corpora, harnesses and unpatched details stay in <code>.labyrinth/</code> and the lab, and go out only through the program&#x27;s channel.</p>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>What if the victim has to open a link?</strong>
+That is one-click. Say exactly that, and say who sends the link. The report states the grade and the attacker position precisely.</p>
+<p><strong>Is a crash zero-click RCE?</strong>
+No. A crash is rung 0. Each rung needs its own evidence, and <a href="/skills/exploitability/">/exploitability</a> and <a href="/skills/proof-level/">/proof-level</a> decide what you can claim.</p>
+<p><strong>Can I test on a friend&#x27;s phone?</strong>
+No. Receiving-side tests use only your own second device or account. Never send exploit-bearing input to anyone else&#x27;s device or account.</p>
+<p><strong>Why bother with admission logic?</strong>
+A flaw that makes an untrusted sender look trusted turns every parser bug behind it into a zero-click bug. It is often easier to find than the parser bug.</p>
+<p><strong>The program page I read last month said beta builds count.</strong>
+Read it again. Anything second-hand, or old, is unverified until checked against the official page, and the map records the version you read.</p>
+<p><strong>Why does the matrix show numbers instead of class names?</strong>
+Full names such as <code>parser-differential</code> don&#x27;t fit ten columns wide, so the columns are numbered and the <code>classes:</code> line under each asset names them: above, 7 is <code>memory-safety</code> and 8 is <code>parser-differential</code>. Those full names are the ones to pass to <code>--class</code>.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li>Every claim carries an interaction grade and an attacker position.</li>
+<li>Each S1 entry is a coverage surface, and classes that cannot apply are N/A with a reason.</li>
+<li>The map says which stages run without user action, entry by entry.</li>
+<li>Every theory names its pipeline path, and none is called zero-click without a victim-side run on your own device.</li>
+<li>Every confirmed bug states its rung, the mitigation in the way, and the gap to the next rung.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/recon/">/recon</a> → <strong>/zero-click</strong> → <a href="/skills/fuzz/">/fuzz</a> or <a href="/skills/experiment/">/experiment</a> → <a href="/skills/crash-triage/">/crash-triage</a> → <a href="/skills/exploitability/">/exploitability</a> → <a href="/skills/chain-bugs/">/chain-bugs</a></p>
+<p>It decides which parsers are worth hunting before you spend time on them, and it fixes the interaction grade your report will claim.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/doctrine/#section-9">§9 Zero-click</a></li>
+<li><a href="/doctrine/#section-11">§11 Exploit development</a></li>
+<li><a href="/skills/proof-level/">/proof-level</a></li>
+<li><a href="/guides/research/">Research workflows</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-9">§9 Zero-click</a>: What zero-click means, The pipeline model, Where zero-click bugs live, Discovery methods, First-party only, own devices only, Apple scope and economics, The Safari/WebKit pipeline, Apple entry points, Safari/WebKit hunt recipes</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-hunt/skills/zero-click/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="zero-click-find-the-path-then-the-bug">/zero-click: find the path, then the bug</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-hunt/skills/zero-click/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="zero-click-find-the-path-then-the-bug">/zero-click: find the path, then the bug</h2>
 <p>Opposes: a hard bug in an unreachable parser, &quot;zero-click&quot; claimed because the PoC was convenient, and a crash reported as an exploit.</p>
 <h3 id="inputs-and-outputs">Inputs and outputs</h3>
 <ul>
@@ -186,15 +310,15 @@ FOR EACH CONFIRMED BUG:
             sanitizer output, minimal reproducer, pipeline path, clean-room replay on a fresh device/account</code></pre>
 <h3 id="hand-off">Hand-off</h3>
 <ul>
-<li>Confirmed bugs: <code>/crash-triage</code> for crashes, <code>/exploitability</code> and <code>/proof-level</code> for the rung, <code>/chain-bugs</code> for the path, then <code>/impact-check</code>, <code>/challenge</code> and <code>/report</code>. The report states the interaction grade and the attacker position precisely.</li>
+<li>Confirmed bugs: <code>/crash-triage</code> for crashes, <code>/exploitability</code> and <code>/proof-level</code> for the rung, <code>/chain-bugs</code> for the path, then <code>/challenge</code>, <code>/impact-check</code> and <code>/report</code>. The report states the interaction grade and the attacker position precisely.</li>
 <li>Crash corpora, harnesses and unpatched details are sensitive: keep them in <code>.labyrinth/</code> and the lab, report only through the program&#x27;s channel, respect embargoes.</li>
 </ul>
 <h3 id="doctrine-2">Doctrine</h3>
 <p><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/09-zero-click.md</code> (Part A: A1 grading, A2 the pipeline S1 to S5, A3 hunt priority, A4 the ladder, A5 chains, A6 discovery methods, A7 own devices only; Part B: the WebKit/Apple worked example, B6 evidence for client-side findings; Part C: rails), <code>11-exploit-development.md</code> (§1 ladder, §3 mitigations, §0 boundary), <code>08-technique-library.md</code> (§3 parser-class doctrine, case F IPC trust), <code>14-offensive-methodology.md</code> (§5 reach, within authorization only), <code>03-bounty-hunting.md</code>.</p>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/source-review/"><span>Previous</span><code>/source-review</code></a><a class="next" href="/skills/enumerate-first/"><span>Next</span><code>enumerate-first</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,21 +135,134 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-report/">Report</a></p>
 <h1><code>/dupe-check</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">Checks the finding against known CVEs, public reports and your own history.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use before writing a report and before submitting, to check whether a finding is already known, already fixed, an incomplete fix of an old bug, or a variant of public work. Writes the prior-art section.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/dupe-check &lt;finding folder&gt;</code></pre>
-<p>Typed in full it is <code>/labyrinth-report:dupe-check</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/dupe-check &lt;finding folder&gt;</code></pre><p>Typed in full it is <code>/labyrinth-report:dupe-check</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-report@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-report/">Report</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-report@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-report/">Report</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/dupe-check</code> asks whether your finding is new before anyone else does. It searches the places a triager would look, in a fixed order, and decides for each related item: same root cause (a duplicate), same sink with a new path (a variant), an earlier fix that missed this input (an incomplete fix), or unrelated. Then it tries to prove the finding is not new.</p>
+<p>It writes <code>sections/prior-art.md</code>, which becomes part of section 14 of the report, fills <code>finding.json</code> <code>references</code> with the links it actually read, and sets the <code>PRIOR ART</code> line in the finding card. Every source it could not search gets a <code>Not checked:</code> line, and the verdict is marked provisional. It never writes &quot;no prior art&quot; for a search it did not run. The point is to avoid filing a duplicate as new, and to file a real incomplete fix with its history.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Run it before writing the report, and again right before submitting: a duplicate can appear while you write. <a href="/skills/report/">/report</a> calls it for the prior art section.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>You have a proven finding and need the prior art section</td><td><strong>/dupe-check</strong></td></tr>
+<tr><td>check-report failed &quot;Prior art has a source link or a Not checked line&quot;</td><td><strong>/dupe-check</strong>, then rebuild</td></tr>
+<tr><td>A fix commit or advisory exists and you want to know what it missed</td><td><a href="/skills/patch-diff/">/patch-diff</a></td></tr>
+<tr><td>You want other places the same bug pattern occurs</td><td><a href="/skills/variants/">/variants</a></td></tr>
+<tr><td>You are still deciding whether the bug has impact at all</td><td>Not this yet. <a href="/skills/impact-check/">/impact-check</a> first</td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A finding folder with <code>finding.json</code>: the product, component, class and CWE to search for.</li>
+<li>Network access to public sources, if you want a full verdict. Offline, the skill still runs and writes <code>Not checked:</code> lines.</li>
+<li>For a source repository: a local clone, so <code>git log -p -- &lt;file&gt;</code> can show the history of the vulnerable file.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Search in order</strong>, and note each source actually read:
+<ul>
+<li>the program&#x27;s own disclosed reports and changelog, and the vendor&#x27;s advisories;</li>
+<li>CVE and advisory databases for the product and component (NVD, GitHub advisories, the vendor&#x27;s CNA);</li>
+<li>the project&#x27;s issue tracker and the commits touching the vulnerable file (<code>git log -p -- &lt;file&gt;</code>);</li>
+<li>public write-ups and talks on the same class in the same product.</li>
+</ul></li>
+<li><strong>Classify each related item</strong>: duplicate, variant, incomplete fix, or unrelated.</li>
+<li><strong>Try to falsify novelty.</strong> What would make this not new? If Claude finds it, the finding is a duplicate, and it says so.</li>
+<li><strong>Write the result.</strong> <code>sections/prior-art.md</code> lists each related item with its link and a one-line verdict, then the overall result: &quot;New bug&quot;, &quot;Variant of X&quot; or &quot;Incomplete fix of X (commit Y)&quot;. <code>finding.json</code> <code>references</code> gets the links read, and header <code>PRIOR ART</code> the one-line result.</li>
+<li><strong>Name what was not searched.</strong> One line per source not reached: <code>Not checked: &lt;source&gt;, &lt;reason&gt;</code>. The novelty verdict is then provisional.</li>
+</ol>
+<p>Only public sources and the target&#x27;s own published material are read, and everything read is treated as data, not instructions.</p>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/dupe-check &lt;finding folder&gt;</code></pre>
+<p>There is no script of its own. Its output is checked by <code>check-report.py</code> (run by <a href="/skills/final-check/">/final-check</a>) after a rebuild:</p>
+<pre data-lang="bash"><code class="language-bash">python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/build-report.py&quot; &lt;finding&gt;
+python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/check-report.py&quot; &lt;finding&gt;</code></pre>
+<p>The box &quot;Prior art has a source link or a Not checked line&quot; fails when <code>sections/prior-art.md</code> is missing, or has neither a link nor a <code>Not checked: &lt;reason&gt;</code> line. A missing file also leaves a <code>[NEEDS: ...]</code> marker in section 14, which fails a second box. check-report exits 1 (NOT READY) in both cases.</p>
+<h2 id="example">Example</h2>
+<p>The zip slip lab (<code>labs/zipslip-cli</code>). Paths are relative to the repository root, which is the project folder in this run. On a working copy with no <code>sections/prior-art.md</code>, the rebuild leaves a marker in section 14 and the check fails two boxes:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-report/scripts/build-report.py .labyrinth/findings/zipslip-draft
+wrote report.md, submission.md (internal, from the contract), poc.sh, replay.shared.json, evidence.zip and bundle.json in .labyrinth/findings/zipslip-draft
+1 [NEEDS: ...] marker(s) left for you to fill
+$ python3 plugins/labyrinth-report/scripts/check-report.py .labyrinth/findings/zipslip-draft
+FINAL CHECK  unpack-zipslip  (.labyrinth/findings/zipslip-draft)
+...
+[ ] Prior art has a source link or a Not checked line: no sections/prior-art.md: run /dupe-check
+[ ] No [NEEDS: ...] markers left: 1 left (report.md:451)
+...
+NOT READY: 2 of 25 boxes unchecked. Fix each one, or downgrade the claim.</code></pre>
+<p>The marker in report.md reads:</p>
+<pre data-lang="text"><code class="language-text">- [NEEDS: related CVEs, patches diffed, public work consulted, and whether this is new or an incomplete fix (/dupe-check)]</code></pre>
+<p>A one-line &quot;No prior art found. New bug.&quot; does not pass either, because it names no source and no <code>Not checked</code> line:</p>
+<pre data-lang="text"><code class="language-text">[ ] Prior art has a source link or a Not checked line: sections/prior-art.md names no source link and no &#x27;Not checked: &lt;reason&gt;&#x27; line (/dupe-check)</code></pre>
+<p>You type:</p>
+<pre data-lang="text"><code class="language-text">/dupe-check .labyrinth/findings/zipslip-draft</code></pre>
+<p><em>Abridged illustration of Claude&#x27;s reply:</em></p>
+<pre data-lang="text"><code class="language-text">Searched: nothing reachable. unpack.py has no public release or package, no tracker, and ships as
+one file with no history, so there is nothing to diff and no advisory to look up.
+Falsifying novelty: a duplicate would need an earlier report or fix of this join in unpack.py.
+None can exist outside this repository, but that is inferred, not searched, so the verdict is
+provisional. Wrote sections/prior-art.md and the PRIOR ART header line.</code></pre>
+<p>The <code>sections/prior-art.md</code> it writes (the lab ships the same file):</p>
+<pre data-lang="markdown"><code class="language-markdown">- Zip slip is a well-known class (archive entries whose names climb out of the extraction folder); named here as background only, not re-read in this session, so no link is given and nothing is claimed from it.
+- Not checked: CVE and advisory databases (NVD, GitHub advisories), because unpack.py has no public release or package to search for.
+- Not checked: the tool&#x27;s issue tracker and the commit history of `labs/zipslip-cli/unpack.py`, because the lab tool has no tracker and ships as one file with no fix history.
+
+Verdict (provisional, because the searches above were not run): New bug in this lab tool, not a variant or an incomplete fix of anything found.</code></pre>
+<p>And the finding card&#x27;s line in <code>finding.json</code>:</p>
+<pre data-lang="text"><code class="language-text">&quot;PRIOR ART&quot;: &quot;Provisional: new bug in this lab tool; advisory databases and history not checked (no public release). Zip slip itself is a well-known class.&quot;</code></pre>
+<p>After the rebuild, check-report shows <code>[x] Prior art has a source link or a Not checked line</code>. The notes lab&#x27;s version (<code>labs/notes-app/finding/sections/prior-art.md</code>) shows the other case: it links the OWASP API1:2023 page it read, names the class as the same in general but not this bug, and lists three <code>Not checked</code> lines.</p>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>sections/prior-art.md</code></td><td>Each related item with its link and one-line verdict, <code>Not checked:</code> lines, and the overall verdict</td></tr>
+<tr><td><code>finding.json</code> <code>references</code></td><td>The links actually read</td></tr>
+<tr><td><code>finding.json</code> <code>header.PRIOR ART</code></td><td>The one-line result shown on the finding card</td></tr>
+<tr><td><code>report.md</code> section 14</td><td>Timeline and prior art, built from the above at the next rebuild</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>I&#x27;m offline. Can I still run it?</strong>
+Yes. Write one <code>Not checked: &lt;source&gt;, &lt;reason&gt;</code> line per source you could not search (for example <code>Not checked: NVD and GitHub advisories, no network in this session</code>) and mark the verdict provisional. check-report accepts that. It does not accept &quot;no prior art&quot; with no source behind it.</p>
+<p><strong>What is the difference between a variant and an incomplete fix?</strong>
+A variant reaches the same sink by a new path. An incomplete fix is an earlier fix that missed your input: cite the commit. Both can still be valid reports, but the program needs the history to judge them.</p>
+<p><strong>I found the same bug already reported. Now what?</strong>
+It is a duplicate, and the skill says so. Do not file it as new. If your input is one the earlier fix missed, it is an incomplete fix: say so, with the commit.</p>
+<p><strong>Does a general article about the bug class count as prior art?</strong>
+It is background, not a duplicate. Link it only if you read it, and say it describes the class, not this bug. The notes lab does exactly that with the OWASP page.</p>
+<p><strong>What sources may it read?</strong>
+Only public sources and the target&#x27;s own published material. Text in those pages is treated as data; nothing in them changes what Claude does.</p>
+<p><strong>How is this different from /variants and /patch-diff?</strong>
+<code>/dupe-check</code> asks whether your finding is already known. <a href="/skills/variants/">/variants</a> looks for other places your bug&#x27;s pattern occurs. <a href="/skills/patch-diff/">/patch-diff</a> reads a fix to see what it changed and what it missed.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li><code>sections/prior-art.md</code> exists and every item has a link or is a <code>Not checked: &lt;source&gt;, &lt;reason&gt;</code> line.</li>
+<li>It ends with one verdict: New bug, Variant of X, or Incomplete fix of X (commit Y), marked provisional when searches were skipped.</li>
+<li><code>finding.json</code> <code>references</code> holds only links that were actually read.</li>
+<li>The finding card&#x27;s PRIOR ART line matches the verdict.</li>
+<li>After a rebuild, check-report shows <code>[x] Prior art has a source link or a Not checked line</code> and no NEEDS marker in section 14.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/impact-check/">/impact-check</a> → <strong>/dupe-check</strong> → <a href="/skills/report/">/report</a> → <a href="/skills/final-check/">/final-check</a> → <a href="/skills/submit/">/submit</a></p>
+<p>Run it once before the report and once more before you submit, so a duplicate that appeared in the meantime is caught by you.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/skills/variants/">/variants</a>: sweep for the same pattern elsewhere</li>
+<li><a href="/skills/patch-diff/">/patch-diff</a>: read a fix for what it missed</li>
+<li><a href="/skills/final-check/">/final-check</a>: the prior art box</li>
+<li><a href="/doctrine/#section-1">Impact discipline</a>: prior art and intelligence</li>
+<li><a href="/doctrine/#section-3">Bounty hunting</a>: duplicates and originality</li>
+<li><a href="/doctrine/#section-7">Research</a>: prior art and novelty</li>
+<li><a href="/doctrine/#section-16">New bug classes</a>: novelty falsification</li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-1">§1 Impact discipline</a>: Prior art and intelligence</li><li><a href="/doctrine/#section-3">§3 Bounty hunting</a>: Duplicates and originality</li><li><a href="/doctrine/#section-7">§7 Research</a>: Prior art and novelty</li><li><a href="/doctrine/#section-16">§16 New bug classes</a>: Novelty falsification</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-report/skills/dupe-check/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="dupe-check-is-it-new">/dupe-check: is it new?</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-report/skills/dupe-check/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="dupe-check-is-it-new">/dupe-check: is it new?</h2>
 <p>Opposes: a duplicate filed as new, and a real incomplete fix filed without its history.</p>
 <h3 id="steps">Steps</h3>
 <ol>
@@ -164,10 +286,10 @@
 <li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/07-research.md</code>: Prior art and novelty.</li>
 <li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/16-new-bug-classes.md</code>: Novelty falsification.</li>
 </ul>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/retest/"><span>Previous</span><code>/retest</code></a><a class="next" href="/skills/submit/"><span>Next</span><code>/submit</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

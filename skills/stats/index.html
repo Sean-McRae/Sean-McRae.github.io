@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,21 +135,159 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-autopilot/">Autopilot</a></p>
 <h1><code>/stats</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">Hit rates per generator and technique, effort allocation across targets, refuted-theory post-mortems and the leads-to-proven ratio.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when the user asks what is working, where the time went, which generators or techniques find bugs, why theories keep failing, or whether the proven count is honest. Computes hit rates per theory source, generator, technique and class, effort by target, refuted-theory post-mortems, an explore/exploit allocation and the leads-to-proven ratio from the .labyrinth files.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/stats [--json] [--half-life-days D] [--update-kb]</code></pre>
-<p>Typed in full it is <code>/labyrinth-autopilot:stats</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/stats [--json] [--half-life-days D] [--update-kb]</code></pre><p>Typed in full it is <code>/labyrinth-autopilot:stats</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-autopilot@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-autopilot/">Autopilot</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-autopilot@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-autopilot/">Autopilot</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/stats</code> turns the <code>.labyrinth</code> files into numbers about outcomes, not activity. It reports findings by verdict and the leads-to-proven ratio, hit rates per theory source (A to N), generator, technique and vulnerability class, effort by target, why refuted theories failed, an explore and exploit allocation for the next cycle, and honesty rows for any proven claim with no evidence behind it.</p>
+<p>It exists because a long ledger and a thousand theories feel like progress and are only inputs. Without the numbers you keep pulling the arm that feels productive and repeat refutations you never wrote down. The script only reads files (unless you ask it to update the knowledge base), uses a smoothed rate so one lucky theory never reads as 100%, and Claude reports what it says in a short, fixed format with the actions that follow from it.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Run it at the end of an <a href="/skills/autopilot/">/autopilot</a> run, after a week of manual hunting, or whenever you ask &quot;what is working?&quot; or &quot;where did the time go?&quot;. It measures your own process; it does not measure the agent against known answers, which is what <a href="/skills/benchmark/">/benchmark</a> does.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>You want hit rates, effort and post-mortems for this project</td><td><strong>/stats</strong></td></tr>
+<tr><td>Autopilot just stopped and you want the scoreboard in the knowledge base</td><td><strong>/stats</strong> <code>--update-kb</code></td></tr>
+<tr><td>You want to know whether a doctrine or tooling change finds bugs better</td><td><a href="/skills/benchmark/">/benchmark</a></td></tr>
+<tr><td>You want counts by status, source and generator for the theory ledger only</td><td><a href="/skills/theories/">/theories</a> (<code>theories.py stats</code>)</td></tr>
+<tr><td>You want to see which cells are untested</td><td><a href="/skills/coverage/">/coverage</a></td></tr>
+<tr><td>Not for this: deciding a single next step</td><td><a href="/skills/next/">/next</a></td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A <code>.labyrinth</code> folder in the project. Without one the script exits 1 with <code>No .labyrinth folder in this project. Run /setup first.</code></li>
+<li>Something to measure: a theory ledger (<code>theories.json</code>, written by labyrinth-hunt&#x27;s <a href="/skills/theories/">/theories</a> and <a href="/skills/experiment/">/experiment</a>), the evidence ledger, findings, or autopilot cycles. Every input is optional; missing files read as empty.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Runs the script</strong> from the project folder: <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/stats.py&quot;</code>. It reads <code>theories.json</code>, <code>ledger.jsonl</code>, <code>findings/*/finding.json</code>, the <code>end</code> events in <code>autopilot.log.jsonl</code> and <code>contract.json</code>, and runs the integrity checks for the honesty rows.</li>
+<li><strong>Computes outcomes</strong>: findings by verdict (IMPACT PROVEN, DEFECT, LEAD), the leads-to-proven ratio, and theories produced, tested (EXPERIMENTING, CONFIRMED PRIMITIVE or REFUTED), confirmed and refuted.</li>
+<li><strong>Computes hit rates</strong> per source, generator, technique and class: confirmed / (confirmed + refuted). Theories still under test do not count against the rate. The smoothed column adds a Beta(1,1) prior, (confirmed + 1) / (closed + 2).</li>
+<li><strong>Computes effort by target</strong>: evidence-ledger runs per host found in each command, autopilot cycles and hours (from each cycle&#x27;s duration), and theory hours, each with the contract entry that covers the target. A theory counts toward its <code>asset</code> (the host), and toward its <code>target</code> only when it has no asset. The shares of runs and hours are computed before rounding, so they never pass 1.</li>
+<li><strong>Writes post-mortems</strong>: refuted theories grouped by reason (wrong-assumption, control-held, unreachable, not-present, untestable, other), plus a <strong>NO REASON RECORDED</strong> list. A free-text reason that blames the harness, which only a hand-written ledger can hold (<code>theories.py</code> refuses it), shows as instrument-error: that theory was never refuted.</li>
+<li><strong>Proposes an allocation</strong> over (target x technique) arms. The target is the theory&#x27;s asset as above. The technique is the theory&#x27;s <code>technique</code> field, falling back to the generator, then the first source. Each closed theory is weighted 0.5 per half-life of age (default 30 days). Arms with 3 or more closed theories are ranked by smoothed yield (exploit); the rest by an upper confidence bound (explore).</li>
+<li><strong>Flags</strong>: a <strong>DIVERSITY</strong> line when one source or generator produced more than half of at least 10 attributed theories, and <strong>HONESTY</strong> rows C, P and T from the same checks the autopilot Stop hook runs.</li>
+<li><strong>Claude reports</strong> in the output format below and acts: write missing refutation reasons, fix a harness behind <code>instrument-error</code> and move that theory back to TESTABLE, rotate generators on a diversity warning, fix or downgrade any honesty row, and spend the next cycle on the top exploit arm with a small budget for one explore arm. It never pulls an arm on an out-of-scope target, whatever the number, and never rounds a small sample into a trend.</li>
+<li><strong>With <code>--update-kb</code></strong> it writes the source, generator and technique rates into the knowledge base&#x27;s <code>hit_rates</code> table, so <code>kb_hit_rates</code> returns them in later sessions. Do this once at the end of a run, not every cycle.</li>
+</ol>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/stats
+/stats --json
+/stats --half-life-days 14
+/stats --update-kb</code></pre>
+<p>The script behind it:</p>
+<pre data-lang="text"><code class="language-text">python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/stats.py&quot; [--json] [--half-life-days D] [--update-kb]</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Flag</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>--json</code></td><td>Print every table as JSON instead of text.</td></tr>
+<tr><td><code>--half-life-days D</code></td><td>Age at which an old result counts half in the allocation. Default 30.</td></tr>
+<tr><td><code>--update-kb</code></td><td>Also write source, generator and technique rates to <code>.labyrinth/knowledge.db</code> (or <code>LABYRINTH_KB_PATH</code>). Prints <code>knowledge base: N hit-rate row(s) written</code> on stderr.</td></tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Exit code</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Stats printed. Honesty rows do not change the exit code.</td></tr>
+<tr><td>1</td><td>No <code>.labyrinth</code> folder in the project.</td></tr>
+</tbody>
+</table></div>
+<h2 id="example">Example</h2>
+<p>The project from the <a href="/skills/autopilot/">/autopilot</a> example: two autopilot cycles on the notes lab (127.0.0.1), theory T-001 (missing owner check, source A, generator G1) confirmed, T-002 (injection through the id, source C, generator G2) refuted as <code>not-present</code>, and finding <code>notes-idor</code> filed as IMPACT PROVEN with its ledger evidence.</p>
+<p>You type:</p>
+<pre data-lang="text"><code class="language-text">/stats</code></pre>
+<p>Claude runs the script. Output, trimmed:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-autopilot/scripts/stats.py
+OUTCOMES (§18 §1)
+  findings: 1 IMPACT PROVEN, 0 DEFECT, 0 LEAD
+  leads to proven: 0:1 (0.00 leads per proven)
+  theories: 2 produced, 2 tested, 1 confirmed, 1 refuted
+  (raw theory counts are inputs, not success)
+...
+HIT RATES PER GENERATOR (§18 §2)
+  name  produced  tested  confirmed  refuted  hit_rate  smoothed  proven_findings  effort_hours
+  G1    1         1       1          0        1.0       0.6667    0                0.0
+  G2    1         1       0          1        0.0       0.3333    0                0.0
+
+HIT RATES PER TECHNIQUE (§18 §2)
+  name            produced  tested  confirmed  refuted  hit_rate  smoothed  proven_findings  effort_hours
+  (unattributed)  2         2       1          1        0.5       0.5       0                0.0
+...
+REFUTED-THEORY POST-MORTEMS (§18 §5): 1 refuted
+  not-present: 1  e.g. T-002
+
+ALLOCATION over 2 (target x technique) arms (§18 §4)
+  exploit:
+  (none)
+  explore (fewer than 3 closed theories; highest upper bound first):
+  target     technique  raw_trials  ucb
+  127.0.0.1  G1         1           2.149
+  127.0.0.1  G2         1           1.8156
+
+HONESTY (§18 §6)
+  every proven finding, confirmed cell and confirmed theory points at evidence</code></pre>
+<p><em>Abridged illustration of Claude&#x27;s reply, in the format the skill asks for:</em></p>
+<pre data-lang="text"><code class="language-text">Outcomes: 1 proven, 0 defects, 0 leads (leads to proven 0:1). 2 theories: 1 confirmed, 1 refuted.
+Best yield: generator G1 (1 of 1 closed, smoothed 0.67). Two closed theories is a guess, not a trend.
+Weakest: generator G2 (0 of 1 closed, smoothed 0.33)   Most effort: 127.0.0.1 (9 ledger runs, 2 cycles)
+Post-mortems: not-present (1); no reason recorded for none
+Next cycle: no exploit arm yet (every arm has fewer than 3 closed theories); explore 127.0.0.1 x G1
+Honesty: clean</code></pre>
+<p>A second project shows the two warnings the skill acts on. Its ledger has one refuted theory with no reason and one refuted as &quot;harness broken&quot;:</p>
+<pre data-lang="text"><code class="language-text">REFUTED-THEORY POST-MORTEMS (§18 §5): 2 refuted
+  instrument-error: 1  e.g. T-8
+  instrument-error means the method is broken, not the target safe: fix the harness before trusting its silence.
+  NO REASON RECORDED for 1: T-9</code></pre>
+<p>Running <code>stats.py --update-kb</code> on the first project printed <code>knowledge base: 4 hit-rate row(s) written</code>, and the knowledge-base server&#x27;s <code>kb_hit_rates</code> tool then returned G1 with <code>&quot;smoothed&quot;: 0.6667</code> and provenance <code>stats.py 2026-12-14T10:47:23Z</code>.</p>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td>Standard output</td><td>The text report, or JSON with <code>--json</code>: outcomes, <code>by_source</code>, <code>by_generator</code>, <code>by_technique</code>, <code>by_class</code>, <code>effort_by_target</code>, <code>postmortems</code>, <code>allocation</code>, <code>honesty</code>, <code>problems</code>.</td></tr>
+<tr><td><code>.labyrinth/knowledge.db</code> (<code>hit_rates</code> table)</td><td>Only with <code>--update-kb</code>: one row per named source, generator and technique, written with mode <code>set</code> and a <code>stats.py &lt;time&gt;</code> provenance.</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Why does a 1 of 1 arm show 0.6667 and not 1.0?</strong>
+The smoothed column adds one success and one failure before dividing, so one result cannot read as certainty. Use the smoothed number to compare arms; quote the raw count when you report.</p>
+<p><strong>Every technique shows as <code>(unattributed)</code>. Did something break?</strong>
+No. The technique table groups by a theory&#x27;s <code>technique</code> field, and the theories in the example were filed without one. Set it when you file a theory with labyrinth-hunt&#x27;s <code>theories.py add --technique NAME</code>, or later with <code>theories.py set ID --technique NAME</code>. Without it the allocation falls back to the generator, which is why the arms above read G1 and G2.</p>
+<p><strong>Why do some effort rows show an endpoint and not the host?</strong>
+Effort and the allocation key a theory on its <code>asset</code> field (the host) and use <code>target</code> only when there is no asset. labyrinth-hunt keeps the endpoint or component in <code>target</code>, so a theory filed without <code>--asset</code> lands on that endpoint, apart from the ledger runs and cycles on the host. File theories with <code>--asset</code>, as the example does, and they share the host&#x27;s row.</p>
+<p><strong>What do I do about NO REASON RECORDED?</strong>
+Write the reason for each listed theory: wrong-assumption, control-held, unreachable, not-present or untestable-as-framed. If the run failed because the harness was broken, it is not a refutation: move the theory back to TESTABLE instead. An unexplained refutation teaches nothing, and the same theory comes back next week. Record the reason when you refute, with <code>experiment.py result ... refutes --reason</code>, so this list stays empty. For a theory that is already REFUTED, add it with labyrinth-hunt&#x27;s <code>theories.py set ID --reason R</code>.</p>
+<p><strong>The HONESTY section lists rows. Is that the same as the autopilot integrity block?</strong>
+It is a subset: rows C (confirmed cell without resolvable evidence), P (IMPACT PROVEN finding with no tagged ledger entry, artifact or resolvable evidence) and T (confirmed theory with no result, or a theory under test with no prediction), from the same checks. Fix the evidence or downgrade the claim.</p>
+<p><strong>How is this different from <a href="/skills/benchmark/">/benchmark</a>?</strong>
+<code>/stats</code> measures your real hunting on this project, where nobody knows the answers. <code>/benchmark</code> measures rediscovery of known, fixed bugs with the answer hidden, so you can compare configurations.</p>
+<p><strong>When should I use <code>--update-kb</code>?</strong>
+Once, at the end of an autopilot run or a block of work. It replaces the stored rates for each named arm with the current totals, so running it every cycle adds nothing.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li>The theory counts match <code>theories.py list</code> for the same project.</li>
+<li>Every refuted theory appears under a reason, and the NO REASON RECORDED line is absent.</li>
+<li>The smoothed rate is between the raw rate and 0.5 for every row.</li>
+<li>Cycles and cycle hours under EFFORT BY TARGET match the <code>end</code> lines in <code>.labyrinth/autopilot.log.jsonl</code>.</li>
+<li>HONESTY says every proven finding, confirmed cell and confirmed theory points at evidence, or each row listed is one you are fixing.</li>
+<li>After <code>--update-kb</code>, <code>kb_hit_rates</code> returns the same smoothed numbers.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/autopilot/">/autopilot</a> → <strong>/stats</strong> → <a href="/skills/next/">/next</a> (or the next <a href="/skills/autopilot/">/autopilot</a> run)</p>
+<p><code>/stats</code> closes the loop: it reads what the hunt produced and says where the next cycle should go. Autopilot runs it at the end of every run.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/skills/benchmark/">/benchmark</a>, <a href="/skills/theories/">/theories</a>, <a href="/skills/coverage/">/coverage</a>, <a href="/skills/experiment/">/experiment</a></li>
+<li><a href="/guides/autopilot/">Running autopilot safely</a></li>
+<li><a href="/guides/hunting/">Hunting a target</a></li>
+<li>Doctrine: <a href="/doctrine/#section-18">Measurement</a>, <a href="/doctrine/#section-15">Coverage</a>, <a href="/doctrine/#section-5">Theory crafting</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-0">§0 Read first</a></li><li><a href="/doctrine/#section-1">§1 Impact discipline</a>: Methodology</li><li><a href="/doctrine/#section-2">§2 Autonomy and operations</a>: Improve yourself</li><li><a href="/doctrine/#section-3">§3 Bounty hunting</a>: Learn the economy</li><li><a href="/doctrine/#section-5">§5 Theory crafting</a>: Compounding</li><li><a href="/doctrine/#section-14">§14 Offensive methodology</a>: The rhythm</li><li><a href="/doctrine/#section-15">§15 Coverage</a></li><li><a href="/doctrine/#section-18">§18 Measurement</a>: What to measure, Hit-rate tracking, Effort allocation, Post-mortems, Honesty instrumentation, Rails</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-autopilot/skills/stats/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="stats-measure-outcomes-not-activity">/stats: measure outcomes, not activity</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-autopilot/skills/stats/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="stats-measure-outcomes-not-activity">/stats: measure outcomes, not activity</h2>
 <p>Opposes: mistaking motion for progress. A thousand theories, a full context window and a long ledger are inputs. Confirmed impact per unit of effort is the output. Without the numbers, the agent keeps grinding the arm that feels productive and repeats the refutations it never wrote down.</p>
 <h3 id="how-it-runs">How it runs</h3>
 <ol>
@@ -150,8 +297,8 @@
 <li><p>Read the output top to bottom and report what it says, using the format below. Do not round a small sample into a trend. One confirmed theory out of two is a guess, not a 50% hit rate; the smoothed column is there to stop that.</p></li>
 <li><p>Act on what it shows:</p>
 <ul>
-<li><strong>NO REASON RECORDED</strong> under the post-mortems: write the reason for each listed theory now (<code>theories.py move</code> in labyrinth-hunt records it). An unexplained refutation teaches nothing.</li>
-<li><strong>instrument-error</strong> in the post-mortems: the harness is broken. Fix it before trusting its silence.</li>
+<li><strong>NO REASON RECORDED</strong> under the post-mortems: write the reason for each listed theory now (<code>theories.py set ID --reason R</code> in labyrinth-hunt records it on a theory that is already REFUTED). An unexplained refutation teaches nothing.</li>
+<li><strong>instrument-error</strong> in the post-mortems: a theory was refuted with a reason that blames the harness (<code>theories.py</code> refuses that reason, so it came from a hand-written ledger). That is not a refutation. Fix the harness, then move the theory back with <code>theories.py move ID TESTABLE</code>.</li>
 <li><strong>DIVERSITY</strong> warning: one source or generator produced most of the theories. Rotate (§15 §4).</li>
 <li><strong>HONESTY</strong> rows: a proven finding, confirmed cell or confirmed theory with no evidence behind it. Fix the evidence or downgrade the claim. Never leave it.</li>
 <li><strong>ALLOCATION</strong>: spend the next cycle on the top exploit arm, and give one explore arm a small budget. Never pull an arm on an out-of-scope target, whatever its number.</li>
@@ -162,9 +309,9 @@
 <ul>
 <li><strong>Outcomes</strong> (§18 §1): findings by verdict (IMPACT PROVEN, DEFECT, LEAD), the leads-to-proven ratio, and theories produced, tested, confirmed and refuted.</li>
 <li><strong>Hit rates</strong> (§18 §2) per theory source (A to N), generator, technique and vuln class. The hit rate is confirmed / (confirmed + refuted). Theories still under test do not count against it. The smoothed rate adds a Beta(1,1) prior: (confirmed + 1) / (closed + 2).</li>
-<li><strong>Effort by target</strong> (§18 §4): evidence-ledger runs per host, autopilot cycles and hours, and theory hours, with the contract entry that covers each target.</li>
-<li><strong>Post-mortems</strong> (§18 §5): refuted theories by reason (wrong assumption, control held, unreachable, not present, instrument error, untestable), plus a list of refutations with no reason.</li>
-<li><strong>Allocation</strong> (§18 §4): arms are (target x technique). Each result is weighted by its age, so a result one half-life old counts half. Arms with three or more closed theories are ranked by smoothed yield (exploit). Arms with fewer are ranked by an upper confidence bound (explore).</li>
+<li><strong>Effort by target</strong> (§18 §4): evidence-ledger runs per host, autopilot cycles and hours, and theory hours, with the contract entry that covers each target. A theory counts toward its <code>asset</code> (the host), and toward its <code>target</code> only when it has no asset.</li>
+<li><strong>Post-mortems</strong> (§18 §5): refuted theories by reason (wrong-assumption, control-held, unreachable, not-present, untestable, other), plus a list of refutations with no reason. A free-text reason that blames the harness is shown as instrument-error, which is not a valid refutation.</li>
+<li><strong>Allocation</strong> (§18 §4): arms are (target x technique), with the target taken from the theory&#x27;s asset as above and the technique from its <code>technique</code> field (<code>theories.py add --technique</code>), else its generator, else its first source. Each result is weighted by its age, so a result one half-life old counts half. Arms with three or more closed theories are ranked by smoothed yield (exploit). Arms with fewer are ranked by an upper confidence bound (explore).</li>
 <li><strong>Honesty</strong> (§18 §6): integrity rows C, P and T from the same checks the Stop hook runs.</li>
 </ul>
 <h3 id="files">Files</h3>
@@ -184,10 +331,10 @@ Honesty: clean | &lt;rows to fix&gt;</code></pre>
 <li><code>references/doctrine/05-theory-crafting.md</code>: theory statuses, sources A to N and the honesty of the ledger.</li>
 <li><code>references/doctrine/00-read-first.md</code>: measurement never licenses action outside scope.</li>
 </ul>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/autopilot/"><span>Previous</span><code>/autopilot</code></a><a class="next" href="/skills/benchmark/"><span>Next</span><code>/benchmark</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

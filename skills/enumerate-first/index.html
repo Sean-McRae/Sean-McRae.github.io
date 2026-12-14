@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,20 +135,144 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-hunt/">Hunt</a></p>
 <h1><code>enumerate-first</code> <span class="badge badge-model">Model</span></h1>
 <p class="lead">Goes wide before deep, and re-enumerates after every new credential, role, host or version.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use before attacking any target, host, app, endpoint or component, whenever new access appears (credentials, a role, a host, a foothold, a version), and whenever an attack stalls. Map the surface completely and record it before going deep; most failures are failures of enumeration, not exploitation.</p>
-<h2 id="use-it">Use it</h2>
-<p>Claude loads this skill on its own when the situation in <em>When to use it</em> comes up. You don't type it.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><p>Claude loads this skill on its own when the situation it describes comes up. You don't type it.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-hunt@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-hunt/">Hunt</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-hunt@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-hunt/">Hunt</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>enumerate-first</code> is a rule Claude follows on its own: before attacking any target, map its surface and write the map down. It checks what the inventory and the coverage matrix already hold for the target, sends you to <a href="/skills/recon/">/recon</a> when the target is missing or stale, and otherwise fills the gaps: every host, port, service, version, path, endpoint, parameter, method, auth scheme, role and feature it can see, recorded in <code>inventory.json</code> and turned into coverage cells.</p>
+<p>It also fires whenever new access appears (credentials, a role, a host, a foothold, a version) and whenever an attack stalls, because the thing you missed is usually in surface you never mapped. It exists because most failures are failures of enumeration, not exploitation, and &quot;we looked everywhere&quot; is otherwise a feeling.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>You don&#x27;t type it. Claude loads it before going deep on anything, after new access, and when a line of attack stops moving. You will see it as Claude checking the inventory and coverage before it sends a payload.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>About to test one host, app or endpoint</td><td><a href="/skills/enumerate-first/">enumerate-first</a> loads on its own</td></tr>
+<tr><td>No inventory for the program yet, or it is stale</td><td><a href="/skills/recon/">/recon</a></td></tr>
+<tr><td>The surface is mapped and you need theories</td><td><a href="/skills/attack-ideas/">/attack-ideas</a></td></tr>
+<tr><td>An attack has stalled and you have re-enumerated already</td><td><a href="/skills/stuck/">/stuck</a></td></tr>
+<tr><td>You want to fuzz, guess credentials or log in &quot;to see what&#x27;s there&quot;</td><td>Not this. Enumeration never includes exploitation, credential guessing, fuzzing or logged-in activity</td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A contract from <a href="/skills/setup/">/setup</a>. Passive recording works without one; active probing is gated on it.</li>
+<li>An inventory from <a href="/skills/recon/">/recon</a>, or Claude will send you there first.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Check what is already mapped.</strong> <code>inventory.py show &lt;host&gt;</code> and <code>coverage.py matrix --asset &lt;host&gt;</code>. If the target is missing or stale, run <a href="/skills/recon/">/recon</a> before anything else.</li>
+<li><strong>Map the surface completely</strong> for the target in hand: hosts, ports, services, versions, virtual hosts, paths, endpoints, parameters, methods, headers, cookies, auth schemes, roles, states and features. Passive sources first. Active probing only for hosts that <code>inventory.py gate &lt;host&gt;</code> allows, at the contract&#x27;s rate.</li>
+<li><strong>Go wide before deep.</strong> Inventory everything shallowly, then rank by target profile (pre-auth, reachable, current, default config, high impact) before spending depth anywhere.</li>
+<li><strong>Record everything.</strong> Endpoints, parameters and functions go in with <code>inventory.py record</code>; functions become coverage cells with <code>coverage.py fill-from-inventory</code> or <code>coverage.py fill</code>.</li>
+<li><strong>Re-enumerate after every new access.</strong> Enumerate again from the new vantage before attacking from it, and <code>coverage.py refresh --asset &lt;host&gt;</code> for anything that changed.</li>
+</ol>
+<p>Limits it holds: a <code>DISCOVERED_CANDIDATE</code>, <code>THIRD_PARTY</code>, <code>DECLARED_OUT_OF_SCOPE</code> or <code>UNKNOWN</code> host is recorded passively and never probed. The map of unreported surface stays in <code>.labyrinth/</code>.</p>
+<h2 id="usage">Usage</h2>
+<p>There is no command. Claude loads the skill when the situation fits. Things you might say that trigger it:</p>
+<ul>
+<li>&quot;Try SQL injection on the login form.&quot;</li>
+<li>&quot;I just got an admin account on the staging host, see what it opens up.&quot;</li>
+<li>&quot;This endpoint keeps returning 403, let&#x27;s push on it.&quot;</li>
+</ul>
+<p>The commands it runs:</p>
+<pre data-lang="bash"><code class="language-bash">H=&quot;${CLAUDE_PLUGIN_ROOT}/scripts&quot;
+python3 &quot;$H/inventory.py&quot; show HOST                       # exit 1: &quot;HOST is not in the inventory&quot;
+python3 &quot;$H/coverage.py&quot; matrix --asset HOST              # surface x class grid for one asset
+python3 &quot;$H/inventory.py&quot; gate HOST [HOST ...]            # exit 0 only if every host may be actively touched (never with no contract)
+python3 &quot;$H/inventory.py&quot; record HOST --source TOOL --endpoint &quot;METHOD /path&quot; --param NAME --function NAME
+python3 &quot;$H/coverage.py&quot; fill-from-inventory [--weight W]
+python3 &quot;$H/coverage.py&quot; fill --asset HOST --surface FUNCTION [--class C ...] [--weight W]
+python3 &quot;$H/coverage.py&quot; refresh --asset HOST [--surface S]</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Command</th><th>Exit 0</th><th>Exit 1</th></tr></thead>
+<tbody>
+<tr><td><code>inventory.py show</code></td><td>The asset&#x27;s record</td><td>Not in the inventory: run <a href="/skills/recon/">/recon</a></td></tr>
+<tr><td><code>inventory.py gate</code></td><td>Every host may be actively touched</td><td>At least one host is passive only, or there is no contract yet</td></tr>
+<tr><td><code>coverage.py refresh</code></td><td>Cells reset to UNTESTED with weight raised by 1 (capped at 6)</td><td>Bad arguments</td></tr>
+</tbody>
+</table></div>
+<h2 id="example">Example</h2>
+<p>The notes lab on port 4310, with the lab contract in place.</p>
+<p>You type:</p>
+<pre data-lang="text"><code class="language-text">Try SQL injection on the notes API.</code></pre>
+<p>Claude loads <code>enumerate-first</code> and checks the map before sending anything. In a fresh project the target isn&#x27;t there:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/inventory.py show 127.0.0.1
+refused: 127.0.0.1 is not in the inventory
+$ python3 plugins/labyrinth-hunt/scripts/coverage.py matrix --asset 127.0.0.1
+legend: . UNTESTED  e ENUMERATED  t THEORIZED  r TESTED-REFUTED  C TESTED-CONFIRMED  B BLOCKED  - N/A  p PARKED</code></pre>
+<p>An empty matrix and no inventory row mean the surface isn&#x27;t mapped, so Claude says so and runs <a href="/skills/recon/">/recon</a> first instead of guessing at the API. It also gates both hosts it might reach:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/inventory.py gate 127.0.0.1
+127.0.0.1	LAB	loopback	active ok: lab host: yours
+$ python3 plugins/labyrinth-hunt/scripts/inventory.py gate notes.example.com
+notes.example.com	UNKNOWN	-	passive only: not in the contract: treated as out of scope until the program says otherwise</code></pre>
+<p>After the recon run the functions become coverage cells. Later, reading the server source turns up two routes the crawl never saw (<code>GET /go</code> and <code>GET /go-page</code>). That is new surface, so Claude records it and fills cells for it before attacking from there (two <code>go-redirect</code> cells, logic and ssrf, had already been added by hand, so ten classes give eight new cells):</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/inventory.py record 127.0.0.1 --source source-review --mode passive --run r-20261214-1045 --endpoint &quot;GET /go&quot; --endpoint &quot;GET /go-page&quot; --function go-redirect
+127.0.0.1 updated (passive)
+$ python3 plugins/labyrinth-hunt/scripts/coverage.py fill-from-inventory --weight 5
+8 new cell(s) from the inventory</code></pre>
+<p>When something about a surface changes (a new role, a new version), the cells for it go back to UNTESTED with a higher weight:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/coverage.py refresh --asset 127.0.0.1 --surface account
+10 cell(s) reset to UNTESTED with raised weight
+$ python3 plugins/labyrinth-hunt/scripts/coverage.py gaps --asset 127.0.0.1
+ 6.0  UNTESTED    LAB                    127.0.0.1 x account x authn
+ 6.0  UNTESTED    LAB                    127.0.0.1 x account x authz
+ 6.0  UNTESTED    LAB                    127.0.0.1 x account x crypto-protocol
+...</code></pre>
+<p><em>Abridged illustration of Claude&#x27;s reply</em> when the map is complete enough:</p>
+<pre data-lang="markdown"><code class="language-markdown">The notes app is mapped: 8 endpoints, 6 functions, 3 params, all in the inventory as LAB.
+Every function has coverage cells. Ranked by target profile, depth goes first to
+read-note and view-note (object ids in the path). SQL injection on `id` is one class
+of ten on that surface; next step is /attack-ideas so it gets weighed against the rest.</code></pre>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>.labyrinth/inventory.json</code></td><td>New endpoints, params and functions for the target, with their source and run</td></tr>
+<tr><td><code>.labyrinth/coverage.json</code></td><td>A cell per function and class, so un-enumerated surface shows up as UNTESTED instead of being invisible</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Can I turn it off?</strong>
+It is a model-invoked skill, so Claude decides when it applies. If you already know the surface is mapped, say so; Claude will still check the inventory, which takes seconds.</p>
+<p><strong>Does it probe hosts I mention in passing?</strong>
+Only hosts that <code>inventory.py gate</code> passes: in scope or your lab. Anything else is recorded passively with its scope state.</p>
+<p><strong>What counts as &quot;new access&quot;?</strong>
+New credentials, a new role, a new host, a foothold or a new version. Each opens surface that didn&#x27;t exist a moment ago, so Claude enumerates from that vantage before attacking from it.</p>
+<p><strong>Why did the coverage cells come from functions and not endpoints?</strong>
+<code>fill-from-inventory</code> uses an asset&#x27;s named functions as surfaces when it has any, and falls back to <code>METHOD /path</code> endpoints only when it has none. Record a <code>--function</code> for every capability you want tracked.</p>
+<p><strong>Why does <code>gate</code> fail on 127.0.0.1 with no contract?</strong>
+Every active step runs inside a contract, so <code>gate</code> never passes before <a href="/skills/setup/">/setup</a>, not even for loopback:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/inventory.py gate 127.0.0.1
+127.0.0.1	LAB	loopback	passive only: no engagement contract: run /setup first
+no engagement contract: run /setup before any active step</code></pre>
+<p><code>inventory.py check</code> still reports what the host would allow (loopback is your lab) and exits 0. With a contract in place, <code>gate 127.0.0.1</code> passes as in the example above.</p>
+<p><strong>How do I know it is done?</strong>
+The target&#x27;s surface is in the inventory with its scope state, its functions are coverage cells, and the ranking says where depth goes first. Then <a href="/skills/attack-ideas/">/attack-ideas</a>.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li>Claude runs <code>inventory.py show</code> or <code>coverage.py matrix</code> before its first request to a new target.</li>
+<li>A target missing from the inventory sends you to <a href="/skills/recon/">/recon</a> instead of straight to payloads.</li>
+<li>New endpoints you find while working end up in <code>inventory.json</code> with a source.</li>
+<li>After new access, <code>coverage.py gaps</code> shows the affected cells as UNTESTED with a raised weight.</li>
+<li>No host outside scope or your lab appears with active data (ports, probes) in the inventory.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/recon/">/recon</a> → <strong>enumerate-first</strong> → <a href="/skills/attack-ideas/">/attack-ideas</a> → <a href="/skills/experiment/">/experiment</a></p>
+<p>It sits between the program-wide map and the first theory, and it comes back every time access changes or progress stalls. <a href="/skills/stuck/">/stuck</a> starts by running it again.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/guides/hunting/">Hunting a target</a></li>
+<li><a href="/skills/coverage/">/coverage</a></li>
+<li><a href="/skills/scope-gate/">scope-gate</a></li>
+<li><a href="/doctrine/#section-14">§14 Offensive methodology</a></li>
+<li><a href="/doctrine/#section-10">§10 Attack surface management</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-14">§14 Offensive methodology</a>: Enumerate first</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-hunt/skills/enumerate-first/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="enumerate-first-always">Enumerate first, always</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-hunt/skills/enumerate-first/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="enumerate-first-always">Enumerate first, always</h2>
 <p>Opposes: going deep on the first interesting endpoint while most of the surface stays unseen, and &quot;we looked everywhere&quot; as a feeling.</p>
 <h3 id="the-rule">The rule</h3>
 <p>Before attempting anything against a target, map its surface and write the map down. Enumeration is not a phase you finish; it is the substrate you keep growing.</p>
@@ -152,15 +285,15 @@
 <li><strong>Re-enumerate after every new access.</strong> New credentials, a new role, a new host, a foothold or a new version each open surface that didn&#x27;t exist a moment ago. Enumerate again from that vantage before attacking from it, and <code>coverage.py refresh --asset &lt;host&gt;</code> for anything that changed.</li>
 </ol>
 <h3 id="limits">Limits</h3>
-<p>Enumeration is wide; active probing is gated. A DISCOVERED_CANDIDATE, THIRD_PARTY, OUT_OF_SCOPE or UNKNOWN host is recorded passively and never probed. No exploitation, credential guessing, fuzzing or logged-in activity happens under the name of enumeration. The map of unreported surface stays in <code>.labyrinth/</code>.</p>
+<p>Enumeration is wide; active probing is gated. A DISCOVERED_CANDIDATE, THIRD_PARTY, DECLARED_OUT_OF_SCOPE or UNKNOWN host is recorded passively and never probed. No exploitation, credential guessing, fuzzing or logged-in activity happens under the name of enumeration. The map of unreported surface stays in <code>.labyrinth/</code>.</p>
 <h3 id="when-it-is-enough">When it is enough</h3>
-<p>The target&#x27;s surface is in the inventory with its scope state, its functions are coverage cells, and the ranking says where depth goes first. Then go to <code>/attack-ideas</code>, and from there to <code>/experiment</code>. Findings still pass <code>/impact-check</code> and <code>/challenge</code> before <code>/report</code>.</p>
+<p>The target&#x27;s surface is in the inventory with its scope state, its functions are coverage cells, and the ranking says where depth goes first. Then go to <code>/attack-ideas</code>, and from there to <code>/experiment</code>. Findings still pass <code>/challenge</code> and <code>/impact-check</code> before <code>/report</code>.</p>
 <h3 id="doctrine-2">Doctrine</h3>
 <p><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/14-offensive-methodology.md</code> (§1 enumerate first, always; §7 rails), <code>10-asm.md</code> (passive unlimited, active gated, the first-party inventory), <code>15-coverage.md</code> (§1 the cell, recording surface), <code>03-bounty-hunting.md</code> (MAP wide, TEST narrow).</p>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/zero-click/"><span>Previous</span><code>/zero-click</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

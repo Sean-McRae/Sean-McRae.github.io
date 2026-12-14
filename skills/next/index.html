@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group" open><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,28 +135,136 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-core/">Core</a></p>
 <h1><code>/next</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">Reads the situation and names the skill to run next, including the hand-offs between fuzzing, static queries and variant sweeps.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when you are unsure which Labyrinth skill to run next, at the start of a session, or after a result changes the plan. Reads the current state (contract, ledger, theories, findings) and names the one skill to run next and why.</p>
-<h2 id="use-it">Use it</h2>
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/next</code></pre><p>Typed in full it is <code>/labyrinth-core:next</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+/plugin install labyrinth-core@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-core/">Core</a> plugin.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/next</code> reads the state of your project and names the one skill to run now, with one line on why. It checks the contract, the handoff note, your findings, reports, theories and fuzzer output in a fixed order and stops at the first rule that applies, so the step that makes the work count (a challenge, a verdict, a report) is never skipped for something more interesting.</p>
+<p>If the skill it picks lives in a plugin you haven&#x27;t installed, it names the plugin and the install command instead. It exists to stop drift between tools without a plan, especially at the start of a session or right after a result changes what matters.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Use it at the start of a session, after a result changes the plan, and whenever you&#x27;re unsure which Labyrinth skill comes next. It decides; it doesn&#x27;t do the work.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>Starting a session, or unsure what&#x27;s next</td><td><strong>/next</strong></td></tr>
+<tr><td>About to stop and want the next session to know</td><td><a href="/skills/handoff/">/handoff</a></td></tr>
+<tr><td>A claimed finding with no verdict</td><td><a href="/skills/challenge/">/challenge</a>, then <a href="/skills/impact-check/">/impact-check</a> (what <code>/next</code> would say)</td></tr>
+<tr><td>You want the whole loop to run for hours on its own</td><td><a href="/skills/autopilot/">/autopilot</a></td></tr>
+<tr><td>You need to pick between several leads by fit</td><td><a href="/skills/target-profile/">target-profile</a></td></tr>
+<tr><td>Not for this: you already know the step</td><td>Run that skill directly</td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<p>Nothing. With no contract, <code>/next</code> tells you to run <a href="/skills/setup/">/setup</a>, which is the right first step anyway.</p>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Reads the state</strong> in <code>.labyrinth/</code>: <code>contract.json</code>, <code>handoff.md</code>, <code>ledger.jsonl</code>, <code>theories.json</code>, <code>findings/*/</code> and any report or fuzzer folders.</li>
+<li><strong>Walks this list in order and stops at the first match:</strong>
+<ol>
+<li>No <code>contract.json</code>: <a href="/skills/setup/">/setup</a>. Nothing else may touch a target first.</li>
+<li>A <code>handoff.md</code> whose <code>Written:</code> time (its first line) is at or after the <code>ts</code> of the last line in <code>ledger.jsonl</code>, or a fresh session that hasn&#x27;t acted on the note yet: read it and continue its Next line. The <code>Written:</code> line counts, not the file&#x27;s modification time, which the PreCompact hook&#x27;s compaction stamp changes.</li>
+<li>A claimed finding with no verdict line: <a href="/skills/challenge/">/challenge</a>, then <a href="/skills/impact-check/">/impact-check</a>.</li>
+<li>A finding marked IMPACT PROVEN with no <code>report.md</code> in its finding folder (<code>.labyrinth/findings/&lt;id&gt;/report.md</code>): <a href="/skills/report/">/report</a>.</li>
+<li>A report with failing <a href="/skills/final-check/">/final-check</a> boxes: the skill that owns the failing box.</li>
+<li>A submitted report with a triager question: <a href="/skills/submit/">/submit</a>.</li>
+<li>A confirmed bug not yet turned into a query: <a href="/skills/variants/">/variants</a>.</li>
+<li>A fresh patch for a reported bug: <a href="/skills/patch-diff/">/patch-diff</a>.</li>
+<li>Theories with status IDEA, TESTABLE or EXPERIMENTING: <a href="/skills/experiment/">/experiment</a> on the top-ranked one.</li>
+<li>A target with no theory catalogue: <a href="/skills/attack-ideas/">/attack-ideas</a>, then <a href="/skills/theories/">/theories</a>.</li>
+<li>A target with no inventory: <a href="/skills/recon/">/recon</a>.</li>
+<li>Crashes from a fuzzer: <a href="/skills/crash-triage/">/crash-triage</a>.</li>
+<li>The same lead failed three ways: <a href="/skills/stuck/">/stuck</a>.</li>
+<li>No target picked: <a href="/skills/pick-program/">/pick-program</a>.</li>
+</ol></li>
+<li><strong>Applies the discovery hand-offs</strong> where they fit: an understood fuzzer crash becomes a query (<a href="/skills/variants/">/variants</a>); a static hit you can&#x27;t confirm by reading gets a directed harness (<a href="/skills/fuzz/">/fuzz</a>); a gate the fuzzer can&#x27;t pass gets symbolic execution on that gate (part of <code>/fuzz</code>); a patch goes to <a href="/skills/patch-diff/">/patch-diff</a>, then <code>/variants</code> on the fixed pattern.</li>
+<li><strong>Answers in two lines</strong>: the skill, then why, from what it read. If the skill&#x27;s plugin is missing, it names it: <code>claude plugin install &lt;plugin&gt;@labyrinth</code>.</li>
+</ol>
+<h2 id="usage">Usage</h2>
 <pre data-lang="text"><code class="language-text">/next</code></pre>
-<p>Typed in full it is <code>/labyrinth-core:next</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
-/plugin install labyrinth-core@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-core/">Core</a> plugin.</p>
+<p>No arguments and no script. Things you might say instead that get the same answer: &quot;what now?&quot;, &quot;where was I?&quot;.</p>
+<h2 id="example">Example</h2>
+<p>The notes lab project after <a href="/skills/setup/">/setup</a> and the lab&#x27;s finding folder copied in, with no handoff note yet. The state on disk, from a real run:</p>
+<pre data-lang="text"><code class="language-text">$ ls -a .labyrinth .labyrinth/findings/notes-idor
+.labyrinth:
+.
+..
+blobs
+contract.json
+findings
+ledger.jsonl
+tmp
+
+.labyrinth/findings/notes-idor:
+.
+..
+finding.json
+notes.md
+replay-api.json
+replay.json
+sections</code></pre>
+<p><code>finding.json</code> carries <code>&quot;verdict&quot;: &quot;IMPACT PROVEN&quot;</code> and there is no <code>report.md</code> in the folder yet. You type:</p>
+<pre data-lang="text"><code class="language-text">/next</code></pre>
+<p><em>Abridged illustration of Claude&#x27;s reply</em></p>
+<blockquote>
+<p><strong>/report .labyrinth/findings/notes-idor</strong>
+notes-idor is IMPACT PROVEN (finding.json) and has no report.md yet: rule 4 applies before anything else in the list.</p>
+</blockquote>
+<p>If labyrinth-report weren&#x27;t installed, the reply would name the plugin instead:</p>
+<blockquote>
+<p><strong>/report</strong> (not installed): <code>claude plugin install labyrinth-report@labyrinth</code></p>
+</blockquote>
+<p>With no contract at all in a fresh folder, the same command answers:</p>
+<blockquote>
+<p><strong>/setup</strong>
+There is no <code>.labyrinth/contract.json</code>. Nothing touches a target before the contract exists.</p>
+</blockquote>
+<h2 id="what-you-get">What you get</h2>
+<p>Two lines in the conversation: the skill to run and the reason. No files are written.</p>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Why did it tell me to run /setup when I just want to read code?</strong>
+Rule 1 comes first: with no contract, nothing touches a target. If you are only reading a source tree with no live target, run <a href="/skills/setup/">/setup</a> with a local entry anyway; it takes a minute and turns on the evidence logger.</p>
+<p><strong>It keeps saying /challenge for a finding I already challenged.</strong>
+Rule 3 looks for a verdict line. Make sure <code>finding.json</code> has a <code>verdict</code> field (one of IMPACT PROVEN, DEFECT, NO IMPACT, LEAD) and the header block, which <a href="/skills/impact-check/">/impact-check</a> writes.</p>
+<p><strong>It ignored my handoff note.</strong>
+Rule 2 fires when the note&#x27;s <code>Written:</code> time is at or after the last ledger entry, or in a fresh session that hasn&#x27;t acted on it yet. Every command you run after writing the handoff adds a ledger entry, so the note stops winning once you&#x27;ve started working again; that is on purpose. A note with no <code>Written:</code> line (one written before this rule) counts only in a fresh session: run <a href="/skills/handoff/">/handoff</a> again to add it. A compaction stamp never makes an old note look new.</p>
+<p><strong>Can it run the skill for me?</strong>
+No. It names one skill and why. Run it yourself, or use <a href="/skills/autopilot/">/autopilot</a> if you want a loop that picks and runs steps.</p>
+<p><strong>Why only one answer when several things are open?</strong>
+The order puts the step that turns work into a result first: proving and reporting what you have beats generating more theories. Once that step is done, run <code>/next</code> again.</p>
+<p><strong>What if a skill is &quot;coming soon&quot;?</strong>
+It still names the plugin to install. If the plugin isn&#x27;t in the marketplace yet, run the nearest released skill in the list instead.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li>The reply is exactly one skill and one reason.</li>
+<li>The reason cites something real in your project (a file, a verdict, a missing folder).</li>
+<li>With no contract it always says <code>/setup</code>.</li>
+<li>A missing plugin is named with its install command.</li>
+<li>Running the named skill and then <code>/next</code> again moves you to a later rule.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/handoff/">/handoff</a> → (new session) → <strong>/next</strong> → whichever skill it names</p>
+<p><code>/next</code> is the entry point of every session and the answer whenever a result changes the plan. It reads the same files the hooks reload, so it agrees with what Claude was told after a compaction.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/guides/install/">Install and first run</a></li>
+<li><a href="/guides/hunting/">Hunting a target</a></li>
+<li><a href="/guides/research/">Research workflows</a></li>
+<li><a href="/skills/handoff/">/handoff</a></li>
+<li><a href="/doctrine/#section-0">§0 Read first</a> and <a href="/doctrine/#section-13">§13 Program analysis</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-0">§0 Read first</a>: Suggested loading</li><li><a href="/doctrine/#section-2">§2 Autonomy and operations</a>: Be self-directed</li><li><a href="/doctrine/#section-13">§13 Program analysis</a>: Combining the techniques</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-core/skills/next/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="next-what-to-run-now">/next: what to run now</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-core/skills/next/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="next-what-to-run-now">/next: what to run now</h2>
 <p>Opposes: drifting between tools without a plan, and skipping the step that makes the work count.</p>
 <h3 id="read-the-state">Read the state</h3>
 <p>Check, in this order, and stop at the first that applies:</p>
 <ol>
 <li><strong>No <code>.labyrinth/contract.json</code></strong> → run <code>/setup</code>. Nothing else is allowed to touch a target first.</li>
-<li><strong>A handoff note in <code>.labyrinth/handoff.md</code> newer than the last ledger entry</strong> → read it and continue its &quot;Next&quot; line.</li>
+<li><strong>A handoff note whose <code>Written:</code> time (its first line) is at or after the <code>ts</code> of the last line of <code>.labyrinth/ledger.jsonl</code></strong>, or a fresh session that has not acted on the note yet → read it and continue its &quot;Next&quot; line. Go by the <code>Written:</code> line, not the file&#x27;s modification time: the PreCompact hook&#x27;s <code>&lt;!-- compaction at ... --&gt;</code> stamp changes the file without changing the note. A note with no <code>Written:</code> line counts only in a fresh session.</li>
 <li><strong>A claimed finding with no verdict line</strong> → <code>/challenge</code>, then <code>/impact-check</code>.</li>
-<li><strong>A finding marked IMPACT PROVEN with no report folder</strong> → <code>/report</code> (labyrinth-report).</li>
+<li><strong>A finding marked IMPACT PROVEN with no <code>report.md</code> in its finding folder</strong> (<code>.labyrinth/findings/&lt;id&gt;/report.md</code>) → <code>/report</code> (labyrinth-report).</li>
 <li><strong>A report with failing <code>/final-check</code> boxes</strong> → the skill that owns the failing box (the check names it).</li>
 <li><strong>A submitted report with a triager question</strong> → <code>/submit</code> to track and answer it.</li>
 <li><strong>A confirmed bug that has not been turned into a query</strong> → <code>/variants</code> (labyrinth-research).</li>
@@ -170,10 +287,10 @@
 <p>One line: the skill to run, then one line on why, from the state you read. If a skill isn&#x27;t installed (its plugin is missing), name the plugin to install: <code>claude plugin install &lt;plugin&gt;@labyrinth</code>.</p>
 <h3 id="doctrine-2">Doctrine</h3>
 <p>§0 suggested loading, §13 combining the techniques. <code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/00-read-first.md</code>.</p>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/setup/"><span>Previous</span><code>/setup</code></a><a class="next" href="/skills/doctrine/"><span>Next</span><code>doctrine</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

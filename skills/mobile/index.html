@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,21 +135,152 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-research/">Research</a></p>
 <h1><code>/mobile</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">Pulls an official APK or IPA and extracts endpoints, domains and API schemas into the inventory.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when a program scopes an Android or iOS app, when an in-scope web target has a mobile client, or when the API inventory may be missing routes only the app calls. Obtains the APK or IPA lawfully, decompiles it, maps every endpoint and domain the client reveals into the first-party inventory, and reviews storage, IPC, deep links, WebViews, pinning and secrets&#x27; presence, testing only your own accounts and devices.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/mobile &lt;app id or package file&gt;</code></pre>
-<p>Typed in full it is <code>/labyrinth-research:mobile</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/mobile &lt;app id or package file&gt;</code></pre><p>Typed in full it is <code>/labyrinth-research:mobile</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-research@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-research/">Research</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-research@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-research/">Research</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/mobile</code> reads an Android or iOS app for what it tells you about the API behind it. Claude obtains the APK or IPA lawfully and records its provenance, decompiles it inside the lab rig, and pulls every base URL, API path, GraphQL operation, gRPC service, WebSocket endpoint and domain out of the code, resources and string tables into <code>endpoints.json</code>, marking routes that exist in code but not in the UI. It checks each host against your contract, then reviews the client itself: storage, IPC, deep links, WebViews, certificate trust, and the presence of secrets. Dynamic work uses only your own device or an emulator and your own accounts. It exists because apps call routes the web front end never shows, and because a hardcoded key is not a finding until you know what it grants.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Reach for it when a program scopes a mobile app, when an in-scope web target has a mobile client, or when you suspect the API inventory is missing routes only the app calls. It feeds the hunt; the server-side testing itself happens in the hunt skills.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>An Android or iOS app is in scope, or an in-scope site has an app</td><td><strong>/mobile</strong> <code>&lt;app id or package file&gt;</code></td></tr>
+<tr><td>You want the endpoints merged into the target inventory</td><td><a href="/skills/recon/">/recon</a> after this</td></tr>
+<tr><td>A route the app revealed needs an authz or injection test</td><td><a href="/skills/theories/">/theories</a> and <a href="/skills/experiment/">/experiment</a></td></tr>
+<tr><td>The app ships native libraries worth reading</td><td><a href="/skills/reverse/">/reverse</a></td></tr>
+<tr><td>The app talks to a device over a custom protocol</td><td><a href="/skills/protocol/">/protocol</a> or <a href="/skills/firmware/">/firmware</a></td></tr>
+<tr><td>You want to try a key you found in the app against its service</td><td>Don&#x27;t, unless the program allows it and the service is in scope. Report presence and what it is documented to grant</td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A contract from <a href="/skills/setup/">/setup</a> that scopes the app, and your test accounts listed by name.</li>
+<li>A lawful copy of the app: from the official store on your own device or account, or the program&#x27;s provided build. For iOS, a decrypted IPA from your own device.</li>
+<li>A lab rig with the decompilers in it: <code>apktool</code> and <code>jadx</code> for Android; class-dump and a decompiler for iOS (<a href="/skills/lab/">/lab</a> sets this up).</li>
+<li>For dynamic work: your own test device or an emulator in the rig, and an intercepting proxy you control. Frida or similar only on your own device.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><p><strong>Acquires</strong> the package into <code>.labyrinth/quarantine/&lt;app&gt;/</code> and writes <code>.labyrinth/mobile/&lt;app&gt;/provenance.json</code> (store, version, retrieval time, sha256).</p></li>
+<li><p><strong>Unpacks and decompiles</strong> in the rig: <code>apktool d</code> and <code>jadx</code> for Android; class-dump and a decompiler for the iOS main binary and bundled frameworks. React Native, Flutter and Xamarin logic hides in a bundle or snapshot, which it extracts.</p></li>
+<li><p><strong>Maps the surface</strong> into <code>endpoints.json</code>: each endpoint with method, URL, source file and line, auth, whether the UI uses it, and its scope; each domain with its role. Routes in code but not in the UI are marked and fed to <a href="/skills/recon/">/recon</a>.</p></li>
+<li><p><strong>Checks scope per host</strong> with <code>contract.py check &lt;host&gt;</code>. An endpoint is not in scope because the app calls it, and endpoints on third-party SaaS belong to that vendor&#x27;s program. The check&#x27;s state becomes the <code>scope</code> value in <code>endpoints.json</code>:</p>
+<div class="table-wrap"><table>
+<thead><tr><th><code>contract.py check</code> says</th><th><code>scope</code></th></tr></thead>
+<tbody>
+<tr><td><code>DECLARED_IN_SCOPE</code></td><td><code>in-scope</code></td></tr>
+<tr><td><code>DECLARED_OUT_OF_SCOPE</code></td><td><code>out-of-scope</code></td></tr>
+<tr><td><code>THIRD_PARTY</code></td><td><code>third-party</code></td></tr>
+<tr><td><code>UNKNOWN</code> or <code>DISCOVERED_CANDIDATE</code></td><td><code>unchecked</code>, not testable until the program settles it</td></tr>
+</tbody>
+</table></div>
+<p>Third-party SaaS hosts (analytics, crash reporting, payment, CDN vendors) usually check as <code>UNKNOWN</code>, because the contract does not name them. Claude marks one <code>third-party</code> when the host plainly belongs to a vendor, and never tests it.</p></li>
+<li><p><strong>Reviews the client:</strong> storage (prefs, plists, SQLite, keystore use, logs, backups), IPC (exported components, URL schemes, universal links, extensions, pasteboard), deep links (every handler and whether it reaches auth, payment or a WebView), WebViews (JavaScript, file access, native bridges, loaded origins), trust (pinning and its failure mode, custom trust managers, debug flags), and secrets&#x27; presence (location and type only).</p></li>
+<li><p><strong>Goes dynamic in the rig</strong> on your own device or emulator, with your own account and your proxy, to confirm which endpoints the app actually calls and with what auth.</p></li>
+<li><p><strong>Tests the server-side routes</strong> through <a href="/skills/theories/">/theories</a> and <a href="/skills/experiment/">/experiment</a>, with your own two accounts for any authz question.</p></li>
+</ol>
+<p>Rules it holds to: the package is hostile and is only installed or run on your own test device or an emulator in the rig; live testing uses your own accounts against in-scope hosts; keys are recorded, never used to see what they do; zero-click and on-device entry points are mapped, not assumed.</p>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/mobile &lt;app id&gt;
+/mobile &lt;path to .apk or .ipa&gt;</code></pre>
+<p>There is no script of its own. The one script call it makes is core&#x27;s scope check, once per host found in the app:</p>
+<pre data-lang="bash"><code class="language-bash">python3 &quot;&lt;labyrinth-core&gt;/scripts/contract.py&quot; check HOST [HOST ...]</code></pre>
+<p>It prints each host with its scope state and the contract entry that matched (<code>DECLARED_IN_SCOPE</code>, <code>DECLARED_OUT_OF_SCOPE</code>, <code>DISCOVERED_CANDIDATE</code>, <code>THIRD_PARTY</code> or <code>UNKNOWN</code>). The decompiling commands run through the rig, for example <code>&lt;rig.wrapper&gt; jadx -d .labyrinth/mobile/&lt;app&gt;/jadx .labyrinth/quarantine/&lt;app&gt;/&lt;file&gt;.apk</code>.</p>
+<h2 id="example">Example</h2>
+<p>No app ships with this repository&#x27;s labs, so this is an <em>illustrated session</em> around one real step: the scope check, run against a demo contract written for this page in a scratch project (no app was downloaded and no host was contacted).</p>
+<p>The demo contract:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-core/scripts/contract.py init --program &quot;Example Shop (demo)&quot; --platform hackerone --policy-url https://hackerone.com/example-shop
+Contract started for Example Shop (demo). Add scope entries next.
+$ python3 plugins/labyrinth-core/scripts/contract.py scope &quot;*.example.com&quot; DECLARED_IN_SCOPE --source &quot;Policy: Assets table&quot; --type wildcard
+*.example.com -&gt; DECLARED_IN_SCOPE
+$ python3 plugins/labyrinth-core/scripts/contract.py scope &quot;com.example.app&quot; DECLARED_IN_SCOPE --source &quot;Policy: Assets table, Android&quot; --type app
+com.example.app -&gt; DECLARED_IN_SCOPE
+$ python3 plugins/labyrinth-core/scripts/contract.py scope &quot;payments.example.com&quot; DECLARED_OUT_OF_SCOPE --source &quot;Policy: Out of scope&quot; --type domain
+payments.example.com -&gt; DECLARED_OUT_OF_SCOPE</code></pre>
+<p>You type:</p>
+<pre data-lang="text"><code class="language-text">/mobile com.example.app</code></pre>
+<p><em>Abridged illustration of Claude&#x27;s reply, up to the scope check:</em></p>
+<pre data-lang="markdown"><code class="language-markdown">provenance.json: Play Store on your own test device, version 5.2.0, sha256 &lt;hash&gt;.
+
+Decompiled in the rig (apktool + jadx). From code, resources and string tables:
+- 41 API paths on api.example.com, 6 of them not reachable from any screen
+  (e.g. POST /v2/orders/{id}/refund, OrderApi, auth: bearer, in_ui: false)
+- domains: api.example.com, payments.example.com, cdn.example.net, app-measurement.com
+
+Checking each host against the contract:</code></pre>
+<p>The check itself, for real:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-core/scripts/contract.py check api.example.com payments.example.com cdn.example.net app-measurement.com com.example.app
+api.example.com	DECLARED_IN_SCOPE	*.example.com
+payments.example.com	DECLARED_OUT_OF_SCOPE	payments.example.com
+cdn.example.net	UNKNOWN	-
+app-measurement.com	UNKNOWN	-
+com.example.app	DECLARED_IN_SCOPE	com.example.app</code></pre>
+<p><em>Abridged illustration, continued:</em></p>
+<pre data-lang="markdown"><code class="language-markdown">endpoints.json scope column:
+- api.example.com: in-scope (wildcard *.example.com)
+- payments.example.com: out-of-scope. Its routes are listed, never tested.
+- cdn.example.net: unchecked. The app loads assets from it; the policy does not name it.
+  Ask the program or leave it alone.
+- app-measurement.com: third-party analytics SaaS. That vendor&#x27;s program, not this one.
+
+Client review (client-review.md): exported activity DeepLinkActivity accepts
+shop://open?url=..., which loads the url parameter in a WebView with JavaScript on.
+A Maps API key is present in res/values/strings.xml (presence and type only, not used).
+
+Next: confirm the app calls /v2/orders/{id}/refund (proxy, your own account), then
+/theories for the refund route with your two test accounts.</code></pre>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>.labyrinth/mobile/&lt;app&gt;/provenance.json</code></td><td>Store or source, version, retrieval time, sha256</td></tr>
+<tr><td><code>.labyrinth/mobile/&lt;app&gt;/endpoints.json</code></td><td>App, version, sha256; every endpoint (method, URL, source file and line, auth, <code>in_ui</code>, scope) and every domain (host, role, scope)</td></tr>
+<tr><td><code>.labyrinth/mobile/&lt;app&gt;/client-review.md</code></td><td>Storage, IPC, deep links, WebViews, trust and secrets&#x27; presence, each with file references</td></tr>
+<tr><td>The decompiled tree</td><td>In the rig, not on your host</td></tr>
+<tr><td><code>.labyrinth/quarantine/&lt;app&gt;/</code></td><td>The original package</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Is every host the app talks to in scope?</strong>
+No. Being called by an in-scope app does not put a host in scope. Each host is checked with <code>contract.py check</code>; anything <code>UNKNOWN</code> or <code>DISCOVERED_CANDIDATE</code> is <code>unchecked</code> until the program says otherwise. Third-party SaaS usually checks as <code>UNKNOWN</code> too; it is marked <code>third-party</code> and belongs to that vendor&#x27;s program.</p>
+<p><strong>I found an API key. Is that a finding?</strong>
+Not by itself. Record where it is and what type it is, and report its presence with what the key is documented to grant. Using it against the service to see what it does is off limits unless the program allows it and the service is in scope.</p>
+<p><strong>Can I install the app on my everyday phone?</strong>
+The package is treated as hostile. Install and run it only on your own test device or an emulator in the rig. Decompiling is just reading the file.</p>
+<p><strong>The app uses certificate pinning. Can I get past it?</strong>
+The skill allows instrumenting the app with Frida or similar, only on your own device, to confirm which endpoints it calls with your own account. It does not go further than that. Either way, record the pinning and its failure mode in the client review: how the app behaves when pinning fails is itself a trust finding.</p>
+<p><strong>It is a Flutter or React Native app and the Java code is empty.</strong>
+The logic sits in a JavaScript bundle or a Dart snapshot. The skill extracts it and reads that instead; native parts go to <a href="/skills/reverse/">/reverse</a>.</p>
+<p><strong>How is this different from /recon?</strong>
+<a href="/skills/recon/">/recon</a> maps the target&#x27;s footprint from the outside. <code>/mobile</code> reads the client to find routes and domains no crawler sees, then hands them to <code>/recon</code> to merge into the same inventory.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li><code>provenance.json</code> has a sha256 for the exact package you read, from a lawful source.</li>
+<li><code>endpoints.json</code> lists routes with source file references, and some are marked <code>in_ui: false</code>.</li>
+<li>Every host in <code>endpoints.json</code> has a scope value that came from <code>contract.py check</code>, not from the app.</li>
+<li>Keys and tokens appear in the client review by location and type only.</li>
+<li>Dynamic traffic came from your own device or emulator and your own accounts.</li>
+<li>The new routes show up in the inventory after <a href="/skills/recon/">/recon</a>.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/setup/">/setup</a> → <strong>/mobile</strong> → <a href="/skills/recon/">/recon</a> → <a href="/skills/theories/">/theories</a> → <a href="/skills/experiment/">/experiment</a> → <a href="/skills/report/">/report</a></p>
+<p><code>/mobile</code> widens the first-party inventory with what only the client knows, and reviews the client&#x27;s own attack surface on the way. The server-side bugs it leads to are tested like any other.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/skills/recon/">/recon</a></li>
+<li><a href="/skills/reverse/">/reverse</a></li>
+<li><a href="/skills/exploitability/">/exploitability</a> (auth or injection ladder)</li>
+<li><a href="/guides/hunting/">Hunting a target</a></li>
+<li><a href="/guides/research/">Research workflows</a></li>
+<li><a href="/doctrine/#section-10">Attack surface management</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-3">§3 Bounty hunting</a>: Hunt across every asset type</li><li><a href="/doctrine/#section-9">§9 Zero-click</a>: Apple entry points</li><li><a href="/doctrine/#section-10">§10 Attack surface management</a>: First-party asset inventory</li><li><a href="/doctrine/#section-19">§19 Reverse engineering</a></li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-research/skills/mobile/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="mobile-the-client-tells-you-the-api">/mobile: the client tells you the API</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-research/skills/mobile/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="mobile-the-client-tells-you-the-api">/mobile: the client tells you the API</h2>
 <p>Opposes: testing only the web front end while the app calls routes the UI never shows, and treating a hardcoded key as a finding before you know what it grants.</p>
 <h3 id="rules">Rules</h3>
 <ul>
@@ -157,16 +297,27 @@
 </ul>
 <h3 id="steps">Steps</h3>
 <ol>
-<li><strong>Acquire</strong> into <code>.labyrinth/quarantine/&lt;app&gt;/</code> and write <code>.labyrinth/mobile/&lt;app&gt;/provenance.json</code> (store, version, retrieval time, sha256).</li>
-<li><strong>Unpack and decompile</strong> in the rig: <code>apktool d</code> and <code>jadx</code> for Android; for iOS, the decrypted IPA from your own device, then class-dump and a decompiler (<code>/reverse</code>) for the main binary and bundled frameworks. React Native, Flutter and Xamarin apps hide logic in a bundle or snapshot; extract it.</li>
-<li><strong>Map the surface</strong> (§10 §3: first-party inventory beyond subdomains). Pull every base URL, API path, GraphQL operation, gRPC service, WebSocket endpoint and domain from code, resources, config and string tables. Write <code>.labyrinth/mobile/&lt;app&gt;/endpoints.json</code>:
+<li><p><strong>Acquire</strong> into <code>.labyrinth/quarantine/&lt;app&gt;/</code> and write <code>.labyrinth/mobile/&lt;app&gt;/provenance.json</code> (store, version, retrieval time, sha256).</p></li>
+<li><p><strong>Unpack and decompile</strong> in the rig: <code>apktool d</code> and <code>jadx</code> for Android; for iOS, the decrypted IPA from your own device, then class-dump and a decompiler (<code>/reverse</code>) for the main binary and bundled frameworks. React Native, Flutter and Xamarin apps hide logic in a bundle or snapshot; extract it.</p></li>
+<li><p><strong>Map the surface</strong> (§10 §3: first-party inventory beyond subdomains). Pull every base URL, API path, GraphQL operation, gRPC service, WebSocket endpoint and domain from code, resources, config and string tables. Write <code>.labyrinth/mobile/&lt;app&gt;/endpoints.json</code>:</p>
 <pre data-lang="json"><code class="language-json">{&quot;app&quot;: &quot;com.example.app&quot;, &quot;version&quot;: &quot;5.2.0&quot;, &quot;sha256&quot;: &quot;...&quot;,
  &quot;endpoints&quot;: [{&quot;method&quot;: &quot;POST&quot;, &quot;url&quot;: &quot;https://api.example.com/v2/orders/{id}/refund&quot;,
                 &quot;source&quot;: &quot;smali/com/example/api/OrderApi.smali:88&quot;, &quot;auth&quot;: &quot;bearer&quot;,
                 &quot;in_ui&quot;: false, &quot;scope&quot;: &quot;in-scope | out-of-scope | third-party | unchecked&quot;}],
  &quot;domains&quot;: [{&quot;host&quot;: &quot;cdn.example.net&quot;, &quot;role&quot;: &quot;CDN&quot;, &quot;scope&quot;: &quot;unchecked&quot;}]}</code></pre>
-Mark routes that exist in code but not in the UI. Feed them to the inventory (<code>/recon</code>).</li>
-<li><strong>Review the client</strong> (§3 mobile asset type):
+<p>Mark routes that exist in code but not in the UI. Feed them to the inventory (<code>/recon</code>).
+Fill <code>scope</code> from <code>contract.py check &lt;host&gt;</code>, one host at a time:</p>
+<div class="table-wrap"><table>
+<thead><tr><th><code>contract.py check</code> says</th><th><code>scope</code></th></tr></thead>
+<tbody>
+<tr><td><code>DECLARED_IN_SCOPE</code></td><td><code>in-scope</code></td></tr>
+<tr><td><code>DECLARED_OUT_OF_SCOPE</code></td><td><code>out-of-scope</code></td></tr>
+<tr><td><code>THIRD_PARTY</code></td><td><code>third-party</code></td></tr>
+<tr><td><code>UNKNOWN</code> or <code>DISCOVERED_CANDIDATE</code></td><td><code>unchecked</code> (not testable until the program&#x27;s policy settles it)</td></tr>
+</tbody>
+</table></div>
+<p>Third-party SaaS hosts (analytics, crash reporting, payment, CDN vendors) usually check as <code>UNKNOWN</code>, because the contract does not name them. Mark them <code>third-party</code> when the host plainly belongs to a vendor, and never test them: they belong to that vendor&#x27;s program.</p></li>
+<li><p><strong>Review the client</strong> (§3 mobile asset type):</p>
 <ul>
 <li><strong>Storage</strong>: shared prefs, plists, SQLite, keychain/keystore use, logs, backups allowed?</li>
 <li><strong>IPC</strong>: exported activities, services, receivers and providers (Android); URL schemes, universal links, app extensions, pasteboard (iOS). What does each accept, and from whom?</li>
@@ -175,8 +326,8 @@ Mark routes that exist in code but not in the UI. Feed them to the inventory (<c
 <li><strong>Trust</strong>: certificate pinning and its failure mode, custom trust managers, debug flags left on.</li>
 <li><strong>Secrets&#x27; presence</strong>: API keys, client secrets, private keys (location and type only).</li>
 </ul></li>
-<li><strong>Dynamic in the rig</strong>: your own device or an emulator, your own account, traffic through your proxy. Confirm which endpoints the app actually calls and with what auth. Instrument (Frida or similar) only the app on your own device.</li>
-<li><strong>Test the server-side routes</strong> the client revealed, through the hunt skills (<code>/theories</code>, <code>/experiment</code>), with your own two accounts for any authz question.</li>
+<li><p><strong>Dynamic in the rig</strong>: your own device or an emulator, your own account, traffic through your proxy. Confirm which endpoints the app actually calls and with what auth. Instrument (Frida or similar) only the app on your own device.</p></li>
+<li><p><strong>Test the server-side routes</strong> the client revealed, through the hunt skills (<code>/theories</code>, <code>/experiment</code>), with your own two accounts for any authz question.</p></li>
 </ol>
 <h3 id="output">Output</h3>
 <p><code>.labyrinth/mobile/&lt;app&gt;/</code>: <code>provenance.json</code>, <code>endpoints.json</code> (routes and domains with source and scope), <code>client-review.md</code> (storage, IPC, deep links, WebViews, trust, secrets&#x27; presence, each with file references), and the decompiled tree (in the rig).</p>
@@ -193,10 +344,10 @@ Mark routes that exist in code but not in the UI. Feed them to the inventory (<c
 <li><code>/reverse</code> for native libraries; <code>/exploitability</code> (auth or injection ladder) for confirmed bugs.</li>
 <li><code>/challenge</code> before any finding, then <code>/report</code>.</li>
 </ul>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/protocol/"><span>Previous</span><code>/protocol</code></a><a class="next" href="/skills/technique-card/"><span>Next</span><code>/technique-card</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,21 +135,210 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-hunt/">Hunt</a></p>
 <h1><code>/coverage</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">The asset x surface x class matrix with quotas, class spread and dedup; checks A to D show what was never looked at.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when asked &quot;did we look everywhere?&quot;, at the start and end of every hunting cycle, after recon finds new assets or versions, after any confirmed finding, or before declaring a target worked. Keeps the ASSET x SURFACE x CLASS matrix, runs integrity checks A to D plus the quota, spread and sweep checks, and gives the done-enough verdict.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/coverage [check | gaps | report | &lt;asset&gt;]</code></pre>
-<p>Typed in full it is <code>/labyrinth-hunt:coverage</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/coverage [check | gaps | report | &lt;asset&gt;]</code></pre><p>Typed in full it is <code>/labyrinth-hunt:coverage</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-hunt@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-hunt/">Hunt</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-hunt@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-hunt/">Hunt</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/coverage</code> keeps the coverage matrix for a target: one cell per asset, surface and bug class, each with a status. It fills cells from the inventory, moves them only on evidence, and runs checks that turn untested surface into failing rows instead of a hunch: high-weight cells left UNTESTED past their deadline, N/A or BLOCKED with no reason, confirmed cells with no evidence, THEORIZED with no theories, surfaces under the theory quota or the class-spread minimum, and confirmed cells never variant-swept.</p>
+<p><code>coverage.py report</code> then gives weighted coverage and a done-enough verdict. It exists because &quot;I think we covered it&quot;, re-hunting a favourite spot, and the SQLi-and-XSS reflex all feel like progress while most cells stay empty. <code>.labyrinth/coverage.json</code> is the matrix of record, also under autopilot.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Run it at the start and end of every hunting cycle, after <a href="/skills/recon/">/recon</a> finds new assets or versions, after any confirmed finding, and before you call a target worked.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>&quot;Did we look everywhere?&quot;</td><td><strong>/coverage</strong></td></tr>
+<tr><td>The gaps are UNTESTED or under quota</td><td><a href="/skills/attack-ideas/">/attack-ideas</a></td></tr>
+<tr><td>The gaps are THEORIZED and waiting</td><td><a href="/skills/experiment/">/experiment</a></td></tr>
+<tr><td>You want to know whether a control runs on every route</td><td><a href="/skills/verify-controls/">/verify-controls</a> (its results also land here)</td></tr>
+<tr><td>You want the matrix in a report</td><td>Not this. The coverage report maps unreported surface and never goes into a public report or a third-party service</td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>An inventory from <a href="/skills/recon/">/recon</a>, so <code>fill-from-inventory</code> has functions or endpoints to turn into cells.</li>
+<li>A contract from <a href="/skills/setup/">/setup</a>. Each cell copies its asset&#x27;s scope state, and TESTED statuses are refused outside scope.</li>
+<li>Theories in the ledger (<a href="/skills/theories/">/theories</a>) before any cell can claim THEORIZED.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Set the bar once per target.</strong> <code>coverage.py config</code> sets the high weight (default 4), the SLA in days (7), the theory quota per surface (10) and the class-spread minimum (3).</li>
+<li><strong>Fill.</strong> <code>fill-from-inventory</code> turns every in-scope, lab and candidate asset&#x27;s functions (or, if it has none, its endpoints) into cells across the ten default classes: injection, authn, authz, memory-safety, deserialization, ssrf, race-toctou, logic, crypto-protocol, parser-differential. Add surfaces the crawl can&#x27;t see with <code>fill</code>. Candidate assets get cells for enumeration and theorizing, never for testing.</li>
+<li><strong>Move cells by evidence.</strong> THEORIZED is refused without theories for the cell and a surface at quota. TESTED-REFUTED is refused below quota and outside scope. TESTED-CONFIRMED is refused outside scope and without <code>--evidence</code> that resolves in the ledger. N/A, BLOCKED and PARKED are refused without <code>--reason</code>.</li>
+<li><strong>Sweep every confirmed cell</strong> with <a href="/skills/variants/">/variants</a>, then <code>coverage.py swept</code>.</li>
+<li><strong>Refresh on change.</strong> A new asset, version or endpoint resets cells to UNTESTED with weight raised by one (capped at 6).</li>
+<li><strong>Run the checks.</strong> <code>coverage.py check</code> exits 1 if any of A, B, C, D, Q, S or V returns a row.</li>
+<li><strong>Work the queue.</strong> <code>coverage.py gaps</code> lists UNTESTED, ENUMERATED and BLOCKED cells, in-scope and highest weight first. Alternate breadth passes (<a href="/skills/attack-ideas/">/attack-ideas</a>) with depth passes (<a href="/skills/experiment/">/experiment</a>) on a fixed rhythm.</li>
+<li><strong>Report.</strong> <code>coverage.py report</code> and <code>coverage.py matrix</code>.</li>
+</ol>
+<p>Done enough means: in-scope cells exist, no high-weight in-scope cell is open, and every check returns nothing.</p>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/coverage
+/coverage check
+/coverage gaps
+/coverage report
+/coverage api.example.com</code></pre>
+<p>The script:</p>
+<pre data-lang="bash"><code class="language-bash">C=&quot;${CLAUDE_PLUGIN_ROOT}/scripts/coverage.py&quot;
+python3 &quot;$C&quot; config [--hi-weight W] [--sla-days N] [--quota N] [--class-spread N]
+python3 &quot;$C&quot; fill --asset A --surface S [--surface S2] [--class C ...] [--weight W]   # W is 0 to 6
+python3 &quot;$C&quot; fill-from-inventory [--weight W] [--class C ...]
+python3 &quot;$C&quot; set --asset A --surface S --class C STATUS [--reason R] [--evidence REF]
+python3 &quot;$C&quot; swept --asset A --surface S --class C [--evidence REF]
+python3 &quot;$C&quot; refresh --asset A [--surface S] [--reason R]
+python3 &quot;$C&quot; check [--only ABCDQSV] [--now ISO]
+python3 &quot;$C&quot; quota [--asset A]      # every surface: theories and classes against the quota
+python3 &quot;$C&quot; gaps [--asset A]       # UNTESTED, ENUMERATED and BLOCKED cells
+python3 &quot;$C&quot; matrix [--asset A]     # class columns numbered, named on the classes: line
+python3 &quot;$C&quot; report</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Check</th><th>Fails when</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>An in-scope or lab cell at or above the high weight is still UNTESTED past the SLA window</td></tr>
+<tr><td>B</td><td>N/A, BLOCKED or PARKED with no reason</td></tr>
+<tr><td>C</td><td>TESTED-CONFIRMED with no evidence reference</td></tr>
+<tr><td>D</td><td>THEORIZED with no theories in the ledger for that cell</td></tr>
+<tr><td>Q</td><td>A surface claims THEORIZED or TESTED-REFUTED with fewer theories than the quota</td></tr>
+<tr><td>S</td><td>A surface claims coverage but its theories span fewer classes than the spread minimum</td></tr>
+<tr><td>V</td><td>A TESTED-CONFIRMED cell not yet variant-swept</td></tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Exit code</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Done; for <code>check</code>, every check is clean</td></tr>
+<tr><td>1</td><td><code>check</code>: at least one row failed. Other commands: <code>refused:</code> with the reason</td></tr>
+<tr><td>2</td><td>Bad arguments (argparse)</td></tr>
+</tbody>
+</table></div>
+<p>Status shortcuts accepted by <code>set</code>: <code>NA</code> for N/A, <code>REFUTED</code> and <code>CONFIRMED</code> for the TESTED forms. Evidence is <code>ledger:&lt;sha256 prefix of 12+ hex&gt;</code>, <code>blob:&lt;prefix&gt;</code> or <code>finding:&lt;id&gt;</code>.</p>
+<h2 id="example">Example</h2>
+<p>The notes lab on port 4310, after a <a href="/skills/recon/">/recon</a> run recorded five functions for <code>127.0.0.1</code>.</p>
+<p>You type:</p>
+<pre data-lang="text"><code class="language-text">/coverage</code></pre>
+<p>Claude sets the bar and fills the matrix:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/coverage.py config --hi-weight 4 --sla-days 7 --quota 10 --class-spread 3
+{&quot;hi_weight&quot;: 4.0, &quot;sla_days&quot;: 7, &quot;quota&quot;: 10, &quot;class_spread&quot;: 3}
+$ python3 plugins/labyrinth-hunt/scripts/coverage.py fill-from-inventory --weight 5
+50 new cell(s) from the inventory
+$ python3 plugins/labyrinth-hunt/scripts/coverage.py matrix --asset 127.0.0.1
+127.0.0.1 (LAB)
+                                   1  2  3  4  5  6  7  8  9 10
+  account                          .  .  .  .  .  .  .  .  .  .
+  list-notes                       .  .  .  .  .  .  .  .  .  .
+  read-note                        .  .  .  .  .  .  .  .  .  .
+  sign-in                          .  .  .  .  .  .  .  .  .  .
+  view-note                        .  .  .  .  .  .  .  .  .  .
+  classes: 1 authn  2 authz  3 crypto-protocol  4 deserialization  5 injection  6 logic  7 memory-safety  8 parser-differential  9 race-toctou  10 ssrf
+legend: . UNTESTED  e ENUMERATED  t THEORIZED  r TESTED-REFUTED  C TESTED-CONFIRMED  B BLOCKED  - N/A  p PARKED
+$ python3 plugins/labyrinth-hunt/scripts/coverage.py quota --asset 127.0.0.1
+THEORIES CLASSES  SURFACE  (quota 10, class spread 3)
+       0       0  127.0.0.1 x account  UNDER
+       0       0  127.0.0.1 x list-notes  UNDER
+       0       0  127.0.0.1 x read-note  UNDER
+       0       0  127.0.0.1 x sign-in  UNDER
+       0       0  127.0.0.1 x view-note  UNDER
+5 surface(s), 5 under the quota or class spread</code></pre>
+<p>Every surface is under the quota, so <a href="/skills/attack-ideas/">/attack-ideas</a> comes before any cell can claim THEORIZED.</p>
+<p>Nothing is overdue yet. Judged a week later (<code>--now</code>), every high-weight cell fails check A:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/coverage.py check --now 2026-12-22T09:00:00Z --only A
+A in-scope high-weight cells UNTESTED past the SLA: 50 FAIL
+    127.0.0.1 x sign-in x injection: weight 5.0, UNTESTED since 2026-12-14T10:45:19Z
+    127.0.0.1 x sign-in x authn: weight 5.0, UNTESTED since 2026-12-14T10:45:19Z
+...</code></pre>
+<p>Claims without backing are refused:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/coverage.py set --asset 127.0.0.1 --surface read-note --class authz THEORIZED
+refused: THEORIZED needs theories in the ledger for this cell (theories.py add --asset --surface --class); check D fails otherwise
+$ python3 plugins/labyrinth-hunt/scripts/coverage.py set --asset 127.0.0.1 --surface sign-in --class ssrf N/A
+refused: N/A needs --reason (one line: why it can&#x27;t be tested, why the class can&#x27;t apply, or what would bring it back)
+$ python3 plugins/labyrinth-hunt/scripts/coverage.py set --asset 127.0.0.1 --surface sign-in --class ssrf N/A --reason &#x27;form posts username and password only; the handler fetches nothing&#x27;
+127.0.0.1 x sign-in x ssrf -&gt; N/A</code></pre>
+<p>Later, <a href="/skills/experiment/">/experiment</a> confirms that alice can read bob&#x27;s note (evidence <code>ledger:41399d67f09a</code>). The cell moves only with that reference; a refuted injection theory can&#x27;t close its cell yet, because the surface has 3 theories against a quota of 10:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/coverage.py set --asset 127.0.0.1 --surface read-note --class authz TESTED-CONFIRMED
+refused: an evidence reference is required (ledger:&lt;sha256&gt;, blob:&lt;sha256&gt; or finding:&lt;id&gt;)
+$ python3 plugins/labyrinth-hunt/scripts/coverage.py set --asset 127.0.0.1 --surface read-note --class authz TESTED-CONFIRMED --evidence ledger:41399d67f09a
+127.0.0.1 x read-note x authz -&gt; TESTED-CONFIRMED
+$ python3 plugins/labyrinth-hunt/scripts/coverage.py set --asset 127.0.0.1 --surface read-note --class injection TESTED-REFUTED
+refused: surface &#x27;read-note&#x27; has 3 theories; the generation quota is 10 before a cell may claim TESTED-REFUTED (§15 §3)
+$ python3 plugins/labyrinth-hunt/scripts/coverage.py check
+A in-scope high-weight cells UNTESTED past the SLA: ok
+B N/A, BLOCKED or PARKED without a reason: ok
+C TESTED-CONFIRMED without evidence: ok
+D THEORIZED without theories: ok
+Q surfaces under the generation quota: ok
+S surfaces under the class-spread minimum: ok
+V confirmed cells not variant-swept: 1 FAIL
+    127.0.0.1 x read-note x authz: confirmed, variant sweep not done (/variants, then coverage.py swept)
+$ python3 plugins/labyrinth-hunt/scripts/coverage.py report
+{
+  &quot;cells&quot;: 50,
+  &quot;in_scope_cells&quot;: 50,
+  &quot;weighted_coverage&quot;: 0.04,
+  &quot;high_weight_cells&quot;: 50,
+  &quot;high_weight_open&quot;: 48,
+  &quot;by_status&quot;: {
+    &quot;UNTESTED&quot;: 48,
+    ...
+    &quot;TESTED-CONFIRMED&quot;: 1,
+    &quot;BLOCKED&quot;: 0,
+    &quot;N/A&quot;: 1,
+    &quot;PARKED&quot;: 0
+  }
+}
+done enough (§15 §6): no</code></pre>
+<p><em>Abridged illustration of Claude&#x27;s summary:</em></p>
+<pre data-lang="markdown"><code class="language-markdown">COVERAGE Notes lab  DATE: 2026-12-14
+WEIGHTED: 4% of in-scope weight terminal (2/50 cells)
+CHECKS: A 0  B 0  C 0  D 0  Q 0  S 0  V 1
+TOP GAPS: 127.0.0.1 / view-note / authz / 5.0; 127.0.0.1 / read-note / injection / 5.0; ...
+DONE ENOUGH: no (48 high-weight cells open; read-note authz not variant-swept)</code></pre>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>.labyrinth/coverage.json</code></td><td>The config, and every cell: asset, surface, class, status, scope state and entry, weight, theory count, last touched, reason, evidence reference, swept flag and its history of status changes</td></tr>
+</tbody>
+</table></div>
+<p><code>check</code>, <code>quota</code>, <code>gaps</code>, <code>matrix</code> and <code>report</code> print to the terminal; Claude summarises them in the format above.</p>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Why does Q pass when my surfaces have almost no theories?</strong>
+Q and S judge only surfaces that <em>claim</em> coverage (a cell at THEORIZED or TESTED-REFUTED). A surface that is all UNTESTED makes no claim, so Q stays quiet; check A and <code>gaps</code> are what flag it, and <code>coverage.py quota</code> lists every surface&#x27;s theory count and class spread, claimed or not.</p>
+<p><strong>An experiment refuted my theory. Why can&#x27;t I mark the cell TESTED-REFUTED?</strong>
+TESTED-REFUTED claims the surface was covered, so it needs the quota of theories on that surface (10 by default, counted across all classes). File more theories with <a href="/skills/attack-ideas/">/attack-ideas</a>, or lower the quota with <code>config</code> if the surface is genuinely small. TESTED-CONFIRMED has no quota: one confirmed bug with evidence is enough.</p>
+<p><strong>What weight should I give?</strong>
+The target-profile score, 0 to 6: pre-auth, reachable, current, default config, high impact. <code>fill</code> and <code>fill-from-inventory</code> refuse anything outside 0 to 6. Cells at or above <code>--hi-weight</code> (default 4) are the ones check A watches.</p>
+<p><strong>Why didn&#x27;t an unknown host get cells?</strong>
+<code>fill-from-inventory</code> fills only in-scope, lab and candidate assets. Use <code>fill --asset</code> by hand if you want an unknown host&#x27;s surface tracked for theorizing; TESTED statuses stay refused for it.</p>
+<p><strong><code>no cell (...)</code>: what now?</strong>
+The asset, surface and class must match a filled cell (case-insensitive). Run <code>fill</code> for that surface first.</p>
+<p><strong>How is this different from <a href="/skills/verify-controls/">/verify-controls</a>?</strong>
+Coverage asks &quot;has every asset, surface and class been looked at?&quot;. Verify-controls asks &quot;does this one control run on every route, and what catches it if it fails?&quot;. Its route results are recorded back here as cell outcomes.</p>
+<p><strong>What does <code>refresh</code> do to my confirmed cells?</strong>
+It resets every matching cell to UNTESTED, clears the swept flag and raises the weight. Use <code>--surface</code> to limit it to what changed.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li><code>coverage.py matrix</code> shows every function from the inventory as a row.</li>
+<li>Setting N/A without <code>--reason</code>, or TESTED-CONFIRMED without evidence, prints <code>refused:</code>.</li>
+<li><code>coverage.py check</code> exits 1 while any row fails, and lists the cell behind each row.</li>
+<li>A confirmed cell shows up under V until you run <code>coverage.py swept</code> for it.</li>
+<li><code>coverage.py report</code> ends with <code>done enough (§15 §6): no</code> until high-weight in-scope cells are terminal and every check is clean.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/recon/">/recon</a> → <strong>/coverage</strong> → <a href="/skills/attack-ideas/">/attack-ideas</a> → <a href="/skills/experiment/">/experiment</a> → <strong>/coverage</strong></p>
+<p>It opens and closes every cycle: it says where the next pass goes, and whether the target is done enough to move on.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/guides/hunting/">Hunting a target</a></li>
+<li><a href="/skills/verify-controls/">/verify-controls</a></li>
+<li><a href="/skills/variants/">/variants</a></li>
+<li><a href="/guides/autopilot/">Running autopilot safely</a></li>
+<li><a href="/doctrine/#section-15">§15 Coverage</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-6">§6 Worst-day theory crafting</a>: Coverage, quantity and quality gates</li><li><a href="/doctrine/#section-15">§15 Coverage</a>: The coverage matrix, The matrix as a schema, Cadence and quotas, Diversity enforcement, Dedup and kill rules, What done enough means, Rails</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-hunt/skills/coverage/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="coverage-empty-cells-fail-a-check-not-a-vibe">/coverage: empty cells fail a check, not a vibe</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-hunt/skills/coverage/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="coverage-empty-cells-fail-a-check-not-a-vibe">/coverage: empty cells fail a check, not a vibe</h2>
 <p>Opposes: &quot;I think we covered it&quot;, re-hunting the same favorite spot, and the SQLi-and-XSS reflex that starves every other class.</p>
 <h3 id="inputs-and-outputs">Inputs and outputs</h3>
 <ul>
@@ -157,7 +355,7 @@
 <ul>
 <li>ENUMERATED: surface mapped, not theorized yet.</li>
 <li>THEORIZED: refused unless the cell has theories in the ledger and the surface meets the quota. Run <code>/attack-ideas</code> first.</li>
-<li>TESTED-REFUTED / TESTED-CONFIRMED: refused unless the asset is in scope or your lab. CONFIRMED needs <code>--evidence ledger:&lt;sha&gt;</code> (or <code>finding:&lt;id&gt;</code>), resolved against the ledger.</li>
+<li>TESTED-REFUTED / TESTED-CONFIRMED: refused unless the asset is in scope or your lab. TESTED-REFUTED also claims the surface is covered, so like THEORIZED it is refused until the surface meets the quota. CONFIRMED needs <code>--evidence ledger:&lt;sha&gt;</code> (or <code>finding:&lt;id&gt;</code>), resolved against the ledger.</li>
 <li>N/A, BLOCKED, PARKED: refused without <code>--reason</code>. A cell with no safe test is BLOCKED, not forced.</li>
 </ul>
 <pre><code>coverage.py set --asset &lt;host&gt; --surface &quot;&lt;function&gt;&quot; --class authz TESTED-REFUTED
@@ -171,11 +369,12 @@ coverage.py set --asset &lt;host&gt; --surface upload --class ssrf N/A --reason 
 <li>C: TESTED-CONFIRMED with no evidence reference.</li>
 <li>D: THEORIZED with no theories in the ledger.</li>
 <li>Q: a surface claimed THEORIZED or TESTED-REFUTED with fewer theories than the quota.</li>
-<li>S: a surface claimed covered whose theories span fewer distinct classes than the spread minimum.</li>
+<li>S: a surface claimed covered whose theories span fewer distinct classes than the spread minimum.
+Q and S judge only surfaces whose cells claim coverage. <code>coverage.py quota [--asset A]</code> lists every surface with its theory count and class spread and marks those UNDER, claimed or not.</li>
 <li>V: a TESTED-CONFIRMED cell not yet variant-swept.</li>
 </ul></li>
-<li><strong>Work the queue.</strong> <code>coverage.py gaps</code> lists UNTESTED and BLOCKED cells, highest weight first. Alternate breadth passes (new cells: <code>/attack-ideas</code>) with depth passes (ladder confirmed leads: <code>/experiment</code>) on a fixed rhythm, not by whim. Spend testing effort narrowly on the top of the queue. Rotate generators: <code>theories.py stats</code> shows which sources A to N and which generators produced the theories behind each surface; force the cross-products nobody reached.</li>
-<li><strong>Report.</strong> <code>coverage.py report</code> gives weighted coverage and the done-enough verdict. <code>coverage.py matrix [--asset A]</code> shows the surface x class grid.</li>
+<li><strong>Work the queue.</strong> <code>coverage.py gaps</code> lists UNTESTED, ENUMERATED and BLOCKED cells (with the blocking reason), highest weight first. Alternate breadth passes (new cells: <code>/attack-ideas</code>) with depth passes (ladder confirmed leads: <code>/experiment</code>) on a fixed rhythm, not by whim. Spend testing effort narrowly on the top of the queue. Rotate generators: <code>theories.py stats</code> shows which sources A to N and which generators produced the theories behind each surface; force the cross-products nobody reached.</li>
+<li><strong>Report.</strong> <code>coverage.py report</code> gives weighted coverage and the done-enough verdict. <code>coverage.py matrix [--asset A]</code> shows the surface x class grid: the class columns are numbered, and a <code>classes:</code> line under each asset names them in full.</li>
 </ol>
 <h3 id="done-enough">Done enough</h3>
 <p>A target is responsibly worked when its surface is enumerated, every high-weight in-scope cell is in a terminal status with evidence or justification, checks A to D return nothing, confirmed cells have been variant-swept, and parked and blocked cells carry reasons and re-test conditions. That is a state you declare with evidence, not a feeling.</p>
@@ -189,15 +388,15 @@ DONE ENOUGH: yes | no (&lt;what is still missing&gt;)</code></pre>
 <ul>
 <li>Gaps go to <code>/attack-ideas</code> (UNTESTED, under quota or spread) or <code>/experiment</code> (THEORIZED, highest EV first).</li>
 <li>BLOCKED cells: <code>/stuck</code> for the ones that matter; the scope questions go to the program.</li>
-<li>A confirmed cell&#x27;s finding goes to <code>/impact-check</code>, <code>/challenge</code>, then <code>/report</code>. The coverage report itself is internal: it maps unreported surface, so it never goes into a public report or a third-party service.</li>
+<li>A confirmed cell&#x27;s finding goes to <code>/challenge</code>, <code>/impact-check</code>, then <code>/report</code>. The coverage report itself is internal: it maps unreported surface, so it never goes into a public report or a third-party service.</li>
 <li>Schedule the cycle (the autopilot plugin, or by hand) so the matrix is revisited across sessions.</li>
 </ul>
 <h3 id="doctrine-2">Doctrine</h3>
 <p><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/15-coverage.md</code> (all of it: the matrix, the schema and checks A to D, quotas and triggers, diversity, dedup and kill rules, done enough, rails), <code>14-offensive-methodology.md</code> (§1 record everything, §6 the rhythm), <code>06-worst-day.md</code> (the generation floors behind the quota), <code>10-asm.md</code> (the inventory the cells come from), <code>18-measurement.md</code> (§4 effort allocation).</p>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/experiment/"><span>Previous</span><code>/experiment</code></a><a class="next" href="/skills/verify-controls/"><span>Next</span><code>/verify-controls</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

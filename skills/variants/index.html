@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,21 +135,170 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-research/">Research</a></p>
 <h1><code>/variants</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">Abstracts a confirmed bug into a CodeQL or Semgrep query, sweeps for siblings, and keeps the query in the library.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when any bug is confirmed (yours, a CVE, a patch, a writeup), when a missing check is found on one route, when a patch diff names a fixed pattern, or when a new release of a target or dependency lands. Abstracts the bug to its code pattern, writes a Semgrep, CodeQL or grep query, sweeps the target, its dependencies and siblings, triages the hits, and keeps the query in the library forever.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/variants &lt;finding id, CVE, commit or pattern&gt; [target path]</code></pre>
-<p>Typed in full it is <code>/labyrinth-research:variants</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/variants &lt;finding id, CVE, commit or pattern&gt; [target path]</code></pre><p>Typed in full it is <code>/labyrinth-research:variants</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-research@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-research/">Research</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-research@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-research/">Research</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/variants</code> turns one understood bug into a query that finds its siblings. It abstracts the bug to its code pattern (the dangerous operation, the missing or wrong check, the source to sink flow), writes the violated property in one sentence, and writes a Semgrep, CodeQL or grep query for the pattern rather than the literal text. It proves the query on the original (it must hit the vulnerable version and miss the fixed one), stores it in your query library with its bug class, property and origin, sweeps the target, its dependencies, sibling implementations and vendored copies, and logs every run&#x27;s hits and true positives. The hard part, understanding the bug, is already done; the other places the same mistake lives are the cheapest findings you will get.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Reach for it the moment any bug is confirmed: yours, a CVE, a patch, a writeup. Also when a missing check turns up on one route, when <a href="/skills/patch-diff/">/patch-diff</a> names a fixed pattern, and when a new release of a target or dependency lands (re-run the library).</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>You just confirmed a bug and want its siblings</td><td><strong>/variants</strong> <code>&lt;finding id&gt;</code></td></tr>
+<tr><td>A patch diff gave you a fixed pattern and untouched call sites</td><td><strong>/variants</strong> <code>&lt;patch-diff id&gt;</code></td></tr>
+<tr><td>You have a fix but have not read what it changed yet</td><td><a href="/skills/patch-diff/">/patch-diff</a> first</td></tr>
+<tr><td>A writeup taught you a pattern you want to keep</td><td><a href="/skills/technique-card/">/technique-card</a>, then <strong>/variants</strong> for its query</td></tr>
+<tr><td>You think the pattern is a class nobody has named</td><td><a href="/skills/new-bug-class/">/new-bug-class</a></td></tr>
+<tr><td>You want to call a static hit a finding</td><td>Don&#x27;t. Confirm it with <a href="/skills/experiment/">/experiment</a> or <a href="/skills/fuzz/">/fuzz</a> first</td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A bug you understand: a finding folder (<code>.labyrinth/findings/&lt;id&gt;/</code>), a <a href="/skills/crash-triage/">/crash-triage</a> bucket, a <code>/patch-diff</code> checklist, or a technique card.</li>
+<li>The code you are allowed to analyze: open source, your own builds, in-scope assets, lawfully obtained artifacts. Downloaded trees sit in <code>.labyrinth/quarantine/</code>.</li>
+<li>Python 3 for <code>query_library.py</code>.</li>
+<li>Semgrep or CodeQL if you want those engines. Neither is needed to store or validate a query (validation is structural); grep works everywhere.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Abstract</strong> the bug to its pattern and write the violated property in one sentence.</li>
+<li><strong>Write the query</strong> for the pattern. Semgrep for shapes (&quot;this call without that guard&quot;), CodeQL for taint and path questions (build the database for the exact version), grep (ERE) for a quick sweep. It starts with the engine in the <code>static_engine</code> setting (default <code>semgrep</code>) unless the pattern needs another, precise first, then wider.</li>
+<li><strong>Proves it on the original.</strong> The query must hit the known site on the vulnerable version and not on the fixed one. A query that misses the original is wrong.</li>
+<li><strong>Stores it</strong> with <code>query_library.py add</code>, which checks the structure (required keys, severities, pattern operators, CodeQL <code>@kind</code>, import and select, that a regex compiles) and refuses an exact duplicate.</li>
+<li><strong>Sweeps</strong> the target, its dependencies, sibling implementations and your other code. For a missing-enforcement finding, every similar route and sibling asset too.</li>
+<li><strong>Triages top-down</strong> by reachability and attacker influence, reads each hit, and confirms the real ones dynamically before laddering them.</li>
+<li><strong>Records the run</strong> (<code>record-run</code>) with hits and true positives.</li>
+<li><strong>Re-runs</strong> on every new release; <code>list --lang</code> shows what to run.</li>
+</ol>
+<p>Gates: a static hit is a LEAD, never a finding. Queries derived from a target are sensitive: they stay in <code>.labyrinth/queries/</code> and never go into a public service or search. A sweep against a live in-scope route still obeys the scope rules.</p>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/variants &lt;finding id&gt;
+/variants &lt;CVE, commit or pattern&gt; [target path]
+/variants &lt;patch-diff id&gt; &lt;tree&gt;</code></pre>
+<p>The library script:</p>
+<pre data-lang="bash"><code class="language-bash">python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/query_library.py&quot; add FILE --engine semgrep|codeql|grep --class CLASS --origin ORIGIN [--property TEXT] [--lang LANG] [--id ID] [--tag TAG ...] [--force]
+python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/query_library.py&quot; validate FILE --engine semgrep|codeql|grep
+python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/query_library.py&quot; list [--class CLASS] [--engine E] [--lang LANG]
+python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/query_library.py&quot; search TEXT
+python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/query_library.py&quot; show ID
+python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/query_library.py&quot; path ID
+python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/query_library.py&quot; remove ID
+python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/query_library.py&quot; record-run ID --target TARGET --hits N [--true-positives K] [--version V] [--note TEXT]</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Option</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>--engine</code></td><td><code>semgrep</code> (YAML or JSON rules), <code>codeql</code> (<code>.ql</code>) or <code>grep</code> (one ERE per line; blank lines and <code>#</code> lines are refused, because grep -f has no comments and an empty line matches every line)</td></tr>
+<tr><td><code>--class</code>, <code>--origin</code></td><td>Required: the bug class, and where it came from (finding id, CVE, commit, writeup, <code>patch-diff:&lt;id&gt;</code>)</td></tr>
+<tr><td><code>--property</code></td><td>The violated assumption in one sentence</td></tr>
+<tr><td><code>--id</code></td><td>Your own id. Without it the id is up to three words of the class plus the file name, cut at a dash to at most 32 characters (class &quot;integer underflow in heap copy&quot; and file <code>memcpy-len.regex</code> give <code>integer-underflow-heap-memcpy</code>)</td></tr>
+<tr><td><code>ID</code></td><td><code>show</code>, <code>path</code> and <code>record-run</code> take the full id or a prefix that matches one query; a prefix that matches several prints them all and exits 2. <code>remove</code> takes only the full id</td></tr>
+<tr><td><code>--force</code></td><td>Replace the stored query with the same id (<code>--id</code>, or the default id). Its runs are kept when the text is unchanged; when the text changed they move to <code>previous</code> in <code>meta.json</code> and the counts start at 0</td></tr>
+</tbody>
+</table></div>
+<p>Sweep with the stored file: <code>semgrep --config &quot;$(python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/query_library.py&quot; path &lt;id&gt;)&quot; &lt;tree&gt;</code>, <code>codeql database analyze &lt;db&gt; &lt;query.ql&gt;</code>, or <code>grep -rEn -f &lt;query.regex&gt; &lt;tree&gt;</code>. <code>list</code> and <code>search</code> print every id in full.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Exit</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Success</td></tr>
+<tr><td>1</td><td>Validation failed, a duplicate was refused, or nothing matched (<code>search</code>)</td></tr>
+<tr><td>2</td><td>Bad input, for example <code>--true-positives</code> greater than <code>--hits</code>, an unknown option, an id that matches no query, or a prefix that matches several</td></tr>
+</tbody>
+</table></div>
+<h2 id="example">Example</h2>
+<p>This continues the <a href="/skills/patch-diff/">/patch-diff</a> example on the fuzz lab: the fix to <code>labs/fuzz-lab/rec.c</code> changed <code>if (count &gt; rlen)</code> to <code>if (count &gt; rlen - 2)</code>.</p>
+<pre data-lang="text"><code class="language-text">/variants patch-diff:fuzz-lab-1-1 .labyrinth/quarantine/rec-new</code></pre>
+<p><em>Abridged illustration of Claude&#x27;s reply:</em> the property is &quot;a count read from inside a record is bounded by the whole record length, not the bytes left after the count field&quot;. Semgrep is not installed here, so the first query is grep:</p>
+<pre data-lang="text"><code class="language-text">$ cat work/count-vs-len.regex
+\bif \( *[a-z_]*(count|cnt|num)[a-z_]* *&gt; *[a-z_]*(len|size)[a-z_]* *\)
+$ python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/query_library.py&quot; validate work/count-vs-len.regex --engine grep
+ok</code></pre>
+<p>It must reproduce the original: hit v1.0, miss v1.1.</p>
+<pre data-lang="text"><code class="language-text">$ git -C .labyrinth/quarantine/fuzz-lab show v1.0:rec.c | grep -nE -f work/count-vs-len.regex
+87:            if (count &gt; rlen) { rc = -1; break; }
+$ git -C .labyrinth/quarantine/fuzz-lab show v1.1:rec.c | grep -nE -f work/count-vs-len.regex
+$ echo $?
+1</code></pre>
+<p>Store it, then sweep the patched tree, which still carries a vendored copy under <code>vendor/</code>:</p>
+<pre data-lang="text"><code class="language-text">$ python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/query_library.py&quot; add work/count-vs-len.regex --engine grep --id count-vs-len \
+    --class &quot;length field checked against the wrong span&quot; --origin &quot;patch-diff:fuzz-lab-1-1&quot; \
+    --property &quot;a count read from inside a record is bounded by the whole record length, not the bytes left after the count field&quot; \
+    --lang c --tag parser
+stored count-vs-len in .labyrinth/queries/count-vs-len
+$ grep -rEn -f &quot;$(python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/query_library.py&quot; path count-vs-len)&quot; .labyrinth/quarantine/rec-new
+.labyrinth/quarantine/rec-new/vendor/rec.c:87:            if (count &gt; rlen) { rc = -1; break; }</code></pre>
+<p>One hit, in the copy the patch did not touch. It is a LEAD until replayed on a build of that copy. Record the run and check the library:</p>
+<pre data-lang="text"><code class="language-text">$ python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/query_library.py&quot; record-run count-vs-len --target &quot;rec parser 1.1 (with vendor/)&quot; --version v1.1 --hits 1 --true-positives 1 --note &quot;vendor/rec.c still has the pre-fix check&quot;
+count-vs-len: 1 run(s), 1 hit(s), 1 real
+$ python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/query_library.py&quot; list --lang c
+count-vs-len             grep     c        length field checked aga runs=1 hits=1 real=1  origin=patch-diff:fuzz-lab-1-1</code></pre>
+<p>A query that turns out wrong or noisy comes out of the library with <code>remove</code>. Here a second query stored without <code>--id</code> gets a short default id, and <code>remove</code> takes only that full id, so a prefix never deletes the wrong one:</p>
+<pre data-lang="text"><code class="language-text">$ python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/query_library.py&quot; add work/memcpy-len.regex --engine grep \
+    --class &quot;integer underflow in heap copy&quot; --origin &quot;fuzz-lab rec_parse&quot; --lang c
+stored integer-underflow-heap-memcpy in .labyrinth/queries/integer-underflow-heap-memcpy
+$ python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/query_library.py&quot; list
+count-vs-len                  grep     c        length field checked aga runs=1 hits=1 real=1  origin=patch-diff:fuzz-lab-1-1
+integer-underflow-heap-memcpy grep     c        integer underflow in hea runs=0 hits=0 real=0  origin=fuzz-lab rec_parse
+$ python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/query_library.py&quot; remove integer
+error: no query with the id integer (remove takes the full id; see list)
+$ python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/query_library.py&quot; remove integer-underflow-heap-memcpy
+removed integer-underflow-heap-memcpy (0 recorded run(s)) from .labyrinth/queries</code></pre>
+<p>If a technique card still lists the query under <code>conversions.sast_rules</code>, <code>remove</code> prints a note naming the card.</p>
+<p>For a Semgrep version of the same pattern, the library checks the shape before you have Semgrep installed:</p>
+<pre data-lang="text"><code class="language-text">$ python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/query_library.py&quot; validate work/bad.yml --engine semgrep
+warning: rule x: no metadata (add the bug class and the origin finding)
+error: rule x: missing `severity`
+error: rule x: missing `languages`
+error: rule x: needs one of match, pattern, pattern-either, pattern-regex, patterns
+3 error(s)</code></pre>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>.labyrinth/queries/&lt;id&gt;/rule.yml</code>, <code>query.ql</code> or <code>query.regex</code></td><td>The query itself</td></tr>
+<tr><td><code>.labyrinth/queries/&lt;id&gt;/meta.json</code></td><td>id, engine, bug class, property, origin, language, tags, sha256, created time, every run (target, version, hits, true positives, note) and the totals</td></tr>
+<tr><td>A LEAD per confirmed variant</td><td>Filed in <a href="/skills/theories/">/theories</a> or as a finding folder, citing the query id and the file:line it hit</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>The query has 300 hits. Did it fail?</strong>
+No. False positives are the job: a query with 300 hits and 3 real bugs found 3 bugs. Triage by reachability and attacker influence, from the top.</p>
+<p><strong><code>add</code> says &quot;the same query is already stored as ...&quot;.</strong>
+The library refuses an exact duplicate (same text). Use the stored id. To change its metadata, add it again with <code>--id &lt;that id&gt; --force</code>, which replaces it and keeps its runs.</p>
+<p><strong>My grep query passes validation but finds nothing.</strong>
+Validation runs each line through <code>grep -E</code> itself (Python&#x27;s <code>re</code> only when there is no grep), so a line grep refuses is an error and grep&#x27;s own warnings are shown. If it warns <code>uses Perl syntax; run it with grep -P or rg, not grep -E</code>, rewrite <code>\d</code> and <code>(?:...)</code> as ERE (<code>[0-9]</code>, plain groups), or sweep with <code>grep -P</code> or <code>rg</code>. A blank line in the file would match every line, so validation refuses it.</p>
+<p><strong>Do I need Semgrep or CodeQL installed?</strong>
+Not to write, validate or store a query. You need the engine to sweep with it. grep queries sweep anywhere.</p>
+<p><strong>Can I publish a query to a public rule registry?</strong>
+Not one derived from a target. Target-derived queries stay in <code>.labyrinth/queries/</code>. A query from a public, fixed bug can be shared once nothing in it points at an unreported sibling.</p>
+<p><strong>How is this different from /patch-diff and /new-bug-class?</strong>
+<a href="/skills/patch-diff/">/patch-diff</a> finds what a fix missed and hands you the pattern. <code>/variants</code> sweeps for a pattern you already have. <a href="/skills/new-bug-class/">/new-bug-class</a> is for a property nobody has named yet and ends in a detecting query that this library then keeps.</p>
+<p><strong>What counts as a true positive in <code>record-run</code>?</strong>
+A hit you read and judged real after triage. <code>--true-positives</code> cannot exceed <code>--hits</code> (exit 2). Confirmation comes later, dynamically.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li>The query hits the known site on the vulnerable version and does not hit it on the fixed version.</li>
+<li><code>query_library.py list</code> shows the query with its class and origin.</li>
+<li><code>meta.json</code> has a run per sweep, with hits and true positives filled in.</li>
+<li>Each real hit is filed as a LEAD citing the query id and file:line, not as a finding.</li>
+<li>You re-run the library when a new release of the target or a dependency ships.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/patch-diff/">/patch-diff</a> or a confirmed finding → <strong>/variants</strong> → <a href="/skills/experiment/">/experiment</a> or <a href="/skills/fuzz/">/fuzz</a> → <a href="/skills/exploitability/">/exploitability</a> → <a href="/skills/challenge/">/challenge</a> → <a href="/skills/report/">/report</a></p>
+<p>Every confirmed bug should leave a query behind; the library is what makes the next target cheaper. Run <a href="/skills/dupe-check/">/dupe-check</a> before reporting a variant of a public bug.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/skills/patch-diff/">/patch-diff</a>, <a href="/skills/technique-card/">/technique-card</a>, <a href="/skills/new-bug-class/">/new-bug-class</a></li>
+<li><a href="/skills/crash-triage/">/crash-triage</a>, <a href="/skills/exploitability/">/exploitability</a></li>
+<li><a href="/guides/research/">Research workflows</a>, <a href="/guides/settings/">Settings</a></li>
+<li><a href="/doctrine/#section-13">§13 Program analysis</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-8">§8 Technique library</a>: The case studies</li><li><a href="/doctrine/#section-13">§13 Program analysis</a>: Every confirmed bug becomes a query, Static analysis, Combining the techniques</li><li><a href="/doctrine/#section-16">§16 New bug classes</a>: The discovery loop</li><li><a href="/doctrine/#section-17">§17 Control verification</a>: The procedure</li><li><a href="/doctrine/#section-19">§19 Reverse engineering</a>: Feeding the rest of the stack</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-research/skills/variants/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="variants-every-confirmed-bug-becomes-a-query">/variants: every confirmed bug becomes a query</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-research/skills/variants/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="variants-every-confirmed-bug-becomes-a-query">/variants: every confirmed bug becomes a query</h2>
 <p>Opposes: stopping at the instance. The hard part, understanding the bug, is already done. The other N places the same mistake lives are the cheapest findings you will ever get.</p>
 <h3 id="rules">Rules</h3>
 <ul>
@@ -161,7 +319,7 @@
 <ul>
 <li>Semgrep for shapes (&quot;this call without that guard&quot;), fast, many languages, no build needed. A good first pass.</li>
 <li>CodeQL for taint and path questions (&quot;untrusted source reaches sink without sanitizer&quot;, &quot;size used in allocation after arithmetic that can wrap&quot;). Build the database for the exact version in play.</li>
-<li>grep (ERE) for a quick sweep where neither fits.
+<li>grep (ERE) for a quick sweep where neither fits: one pattern per line, no blank lines and no <code>#</code> comments (grep -f has none; write <code>[#]</code> for a literal <code>#</code>).
 Start with the engine in the <code>static_engine</code> plugin option unless the pattern needs the other. Start precise to confirm it matches the known bug, then widen.</li>
 </ul></li>
 <li><strong>Check it reproduces the original</strong>: run it on the vulnerable version and confirm it hits the known site. Run it on the fixed version and confirm that hit is gone. A query that misses the original is wrong.</li>
@@ -169,12 +327,12 @@ Start with the engine in the <code>static_engine</code> plugin option unless the
 <pre><code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/query_library.py&quot; add rule.yml --engine semgrep \
   --class &quot;missing length check&quot; --origin &quot;finding:heif-box-overflow&quot; \
   --property &quot;a self-describing length is trusted before a bounds check&quot; --lang c --tag parser</code></pre>
-It validates the structure (required keys, severities, pattern operators, CodeQL <code>@kind</code>/import/select, regex compile) and refuses an exact duplicate.</li>
+It validates the structure (required keys, severities, pattern operators, CodeQL <code>@kind</code>/import/select; grep patterns with <code>grep -E</code> itself when grep is on PATH) and refuses an exact duplicate. <code>--force</code> replaces the stored query with the same id, keeping its run log when the text is unchanged.</li>
 <li><strong>Sweep</strong> the target, its dependencies, sibling implementations and your other code: <code>semgrep --config &quot;$(python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/query_library.py&quot; path &lt;id&gt;)&quot; &lt;tree&gt;</code>, <code>codeql database analyze &lt;db&gt; &lt;query.ql&gt;</code>, or <code>grep -rEn -f &lt;query.regex&gt; &lt;tree&gt;</code>. For a missing-enforcement finding, sweep every similar route and every sibling asset too (§17 §4 step 4).</li>
 <li><strong>Triage top-down</strong> by reachability and attacker influence. Read each hit. Confirm the real ones dynamically (<code>/experiment</code>, <code>/fuzz</code> in directed mode) and ladder them (<code>/exploitability</code>).</li>
 <li><strong>Record the run:</strong>
-<code>query_library.py record-run &lt;id&gt; --target &quot;libfoo 2.5.0&quot; --hits 41 --true-positives 2 --note &quot;2 in vendored copy under third_party/&quot;</code></li>
-<li><strong>Re-run on every new release</strong> of the target or its dependencies. <code>query_library.py list --lang c</code> shows what to run.</li>
+<code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/query_library.py&quot; record-run &lt;id&gt; --target &quot;libfoo 2.5.0&quot; --hits 41 --true-positives 2 --note &quot;2 in vendored copy under third_party/&quot;</code></li>
+<li><strong>Re-run on every new release</strong> of the target or its dependencies. <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/query_library.py&quot; list --lang c</code> shows what to run. A query that no longer earns its place goes with <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/query_library.py&quot; remove &lt;id&gt;</code> (the full id; <code>list</code> prints ids in full, and <code>show</code>, <code>path</code> and <code>record-run</code> also take a unique prefix).</li>
 </ol>
 <h3 id="output">Output</h3>
 <ul>
@@ -195,10 +353,10 @@ It validates the structure (required keys, severities, pattern operators, CodeQL
 <li><code>/dupe-check</code> (labyrinth-report) before reporting a variant of a public bug.</li>
 <li><code>/challenge</code> on each variant, then <code>/report</code>.</li>
 </ul>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="next" href="/skills/patch-diff/"><span>Next</span><code>/patch-diff</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

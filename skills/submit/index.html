@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,21 +135,176 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-report/">Report</a></p>
 <h1><code>/submit</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">Prepares the submission for your approval (nothing is ever sent on its own), then tracks status, triager replies, payouts and disclosure dates.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when a report is ready to go to a program, vendor, CNA or internal owner, and afterwards to track its status. Prepares the submission and the attachments; never sends anything itself.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/submit &lt;finding folder&gt; [status &lt;new|triaged|needs-info|accepted|duplicate|informative|resolved|paid|disclosed&gt; [note]]</code></pre>
-<p>Typed in full it is <code>/labyrinth-report:submit</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/submit &lt;finding folder&gt; [status &lt;new|triaged|needs-info|accepted|duplicate|informative|resolved|paid|disclosed&gt; [note]]</code></pre><p>Typed in full it is <code>/labyrinth-report:submit</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-report@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-report/">Report</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-report@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-report/">Report</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/submit</code> gets a finished report ready to leave your hands, then keeps track of it once it has. It confirms the report passed <a href="/skills/final-check/">/final-check</a>, rereads the program&#x27;s submission rules, makes sure <code>submission.md</code> is shaped for the right platform, and gives you a checklist: where to submit, what to paste in which field, and the full path of every file to attach.</p>
+<p>It never sends, posts, uploads or emails anything. You submit on the platform or send the message yourself. Afterwards, when you tell it the report went out or its status changed, it records that in <code>submission-status.json</code>, appending to a history that is never rewritten. It exists to stop three mistakes: sending before the final check, sending to the wrong place, and losing track of a report after it goes.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Run it when <a href="/skills/final-check/">/final-check</a> says READY, and again whenever the program, vendor or owner changes the report&#x27;s status.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>check-report says READY and you want to send the report</td><td><strong>/submit</strong></td></tr>
+<tr><td>You submitted it, or the platform changed its status</td><td><strong>/submit</strong> <code>&lt;finding&gt; status &lt;new status&gt;</code></td></tr>
+<tr><td>You need submission.md in another platform&#x27;s shape</td><td><a href="/skills/platform-format/">platform-format</a> (Claude loads it; or ask for the platform by name)</td></tr>
+<tr><td>The status is now resolved</td><td><a href="/skills/retest/">/retest</a></td></tr>
+<tr><td>check-report says OPEN or NOT READY</td><td>Not this. Go back to <a href="/skills/final-check/">/final-check</a></td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A finding folder where <code>check-report.py &lt;finding&gt; --qa</code> says READY and exits 0: every box checked and a triager PASS of the current <code>report.md</code> in <code>qa.md</code>.</li>
+<li>The engagement contract at <code>.labyrinth/contract.json</code>, with <code>program.policy_url</code> and <code>program.platform</code>.</li>
+<li>For a vendor or PSIRT: the vendor&#x27;s own channel in <code>finding.json</code> <code>disclosure.vendor_contact</code>, found in its SECURITY.md or security.txt (your own address goes in <code>disclosure.researcher_contact</code>).</li>
+<li>An account on the platform, or a way to send the vendor message. You do the sending.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Gate.</strong> Claude runs <code>check-report.py &lt;finding&gt; --qa</code>. Only READY (exit 0) goes on. NOT READY (exit 1) or OPEN (exit 3, the triager&#x27;s read is missing, stale or not PASS) stops the skill and sends you back to <a href="/skills/final-check/">/final-check</a>.</li>
+<li><strong>Read the policy again.</strong> From <code>program.policy_url</code> in the contract: title format, required fields, attachment limits, where to send. If the policy says nothing, Claude tells you so and keeps the defaults: the platform&#x27;s own form (for a vendor, the channel in SECURITY.md or security.txt), one finding per report, the standard attachments, nothing sent by Claude.</li>
+<li><strong>Right shape.</strong> It checks that <code>submission.md</code> was built for the right platform, through the <a href="/skills/platform-format/">platform-format</a> skill.</li>
+<li><strong>List the attachments.</strong> Exactly what <code>submission.md</code>&#x27;s Attachments list and <code>bundle.json</code> <code>attach</code> name: <code>report.md</code> (and <code>report.pdf</code> when one was rendered), <code>poc.sh</code>, the evidence zip, <code>replay.shared.json</code>, <code>replay-result.json</code>, <code>replay-result-fixed.json</code> (when the fixed build was replayed) and <code>retest.md</code> (after a retest). Each as a full path. Never <code>.labyrinth/blobs/</code>, never an unredacted file. A missing zip means rerunning build-report.py.</li>
+<li><strong>Hand over, then wait.</strong> Claude tells you where to submit (the program page, or the vendor address in <code>disclosure.vendor_contact</code>), what to paste in which field, and what to attach. Then it waits for you.</li>
+<li><strong>Track.</strong> When you say it went out or give a new status, Claude updates <code>submission-status.json</code>: platform, when, your report id or ticket, current status, and one appended history entry per change. On needs-info it answers only from the evidence. On resolved it runs <a href="/skills/retest/">/retest</a>. A disclosure date is recorded only once the vendor agrees to it.</li>
+</ol>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/submit &lt;finding folder&gt;
+/submit &lt;finding folder&gt; status &lt;new|triaged|needs-info|accepted|duplicate|informative|resolved|paid|disclosed&gt; [note]</code></pre>
+<p>The gate Claude runs first:</p>
+<pre data-lang="bash"><code class="language-bash">python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/check-report.py&quot; &lt;finding&gt; --qa</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>check-report exit</th><th>What /submit does</th></tr></thead>
+<tbody>
+<tr><td>0 READY</td><td>Prepares the checklist</td></tr>
+<tr><td>1 NOT READY</td><td>Stops: a box is unchecked. Back to <a href="/skills/final-check/">/final-check</a></td></tr>
+<tr><td>3 OPEN</td><td>Stops: the triager read is missing, stale or not PASS. Back to <a href="/skills/final-check/">/final-check</a></td></tr>
+<tr><td>2</td><td>Stops: bad input (wrong folder, no finding.json)</td></tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Status</th><th>Meaning, and what Claude does</th></tr></thead>
+<tbody>
+<tr><td><code>new</code></td><td>You submitted it. Records the time, platform and your reference</td></tr>
+<tr><td><code>triaged</code>, <code>accepted</code></td><td>Recorded</td></tr>
+<tr><td><code>needs-info</code></td><td>Recorded; Claude drafts answers from the evidence only, for you to send</td></tr>
+<tr><td><code>duplicate</code>, <code>informative</code></td><td>Recorded, with your note</td></tr>
+<tr><td><code>resolved</code></td><td>Recorded; Claude runs <a href="/skills/retest/">/retest</a></td></tr>
+<tr><td><code>paid</code></td><td>Recorded</td></tr>
+<tr><td><code>disclosed</code></td><td>Recorded; a disclosure date only once the vendor agreed to it</td></tr>
+</tbody>
+</table></div>
+<h2 id="example">Example</h2>
+<p>The zip slip lab&#x27;s finding, built into <code>.labyrinth/findings/unpack-zipslip</code>, with the contract&#x27;s platform <code>internal</code>. Paths are relative to the repository root, which is the project folder in this run.</p>
+<p>You type:</p>
+<pre data-lang="text"><code class="language-text">/submit .labyrinth/findings/unpack-zipslip</code></pre>
+<p>The gate runs first. In this run the triager&#x27;s read was not in <code>qa.md</code> yet, so the skill stops:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-report/scripts/check-report.py .labyrinth/findings/unpack-zipslip --qa
+FINAL CHECK  unpack-zipslip  (.labyrinth/findings/unpack-zipslip)
+...
+Every box is checked, but the report is not ready yet:
+OPEN: the triager&#x27;s cold read is not in qa.md yet (## Triager still holds the placeholder). Run the triager agent as a subagent with the finding folder path (final-check step 3) and paste its answer under ## Triager in qa.md; do not submit before it is there.
+exit 3</code></pre>
+<p><em>Abridged illustration of Claude&#x27;s reply:</em></p>
+<pre data-lang="text"><code class="language-text">Not ready to submit: check-report says OPEN (exit 3). The triager&#x27;s read of this report.md is not in
+qa.md. Run /final-check .labyrinth/findings/unpack-zipslip; come back when it says READY.</code></pre>
+<p>After <a href="/skills/final-check/">/final-check</a> gets a triager PASS and check-report says <code>READY: every box is checked.</code> with exit 0, you run <code>/submit</code> again. Claude reads the attachment list from the bundle:</p>
+<pre data-lang="json"><code class="language-json">{
+ &quot;finding&quot;: &quot;unpack-zipslip&quot;,
+ &quot;stage&quot;: &quot;full&quot;,
+ &quot;platform&quot;: &quot;internal&quot;,
+ &quot;evidence_zip&quot;: &quot;evidence.zip&quot;,
+ &quot;attach&quot;: [
+  &quot;report.md&quot;,
+  &quot;poc.sh&quot;,
+  &quot;evidence.zip&quot;,
+  &quot;replay.shared.json&quot;,
+  &quot;replay-result.json&quot;,
+  &quot;replay-result-fixed.json&quot;,
+  &quot;retest.md&quot;
+ ]
+}</code></pre>
+<p>(Trimmed from <code>bundle.json</code>.) The prepared <code>submission.md</code> starts with a line that says nothing has been sent:</p>
+<pre data-lang="markdown"><code class="language-markdown">&lt;!-- Prepared by build-report.py for internal. Nothing has been sent. Review, then paste or attach it yourself. --&gt;
+
+# Path traversal in unpack.py extract allows a crafted archive to write files outside the destination folder
+
+| Field | Value |
+|---|---|
+| Owner | Labyrinth maintainers |
+| Ticket | LAB-2 |
+| Fix by | 2027-01-15 |
+| Severity | Medium 5.5 `CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:H/A:N` |
+| Asset | unpack.py (lab tool) |</code></pre>
+<p><em>Abridged illustration of Claude&#x27;s hand-over (it stops here; nothing is sent):</em></p>
+<pre data-lang="text"><code class="language-text">Ready for you to submit. Nothing has been sent.
+Where: ticket LAB-2, owner Labyrinth maintainers (contract platform: internal).
+Paste: submission.md, title line into the ticket title, the rest into the body.
+Attach (full paths):
+  &lt;project&gt;/.labyrinth/findings/unpack-zipslip/report.md
+  &lt;project&gt;/.labyrinth/findings/unpack-zipslip/poc.sh
+  &lt;project&gt;/.labyrinth/findings/unpack-zipslip/evidence.zip
+  &lt;project&gt;/.labyrinth/findings/unpack-zipslip/replay.shared.json
+  &lt;project&gt;/.labyrinth/findings/unpack-zipslip/replay-result.json
+  &lt;project&gt;/.labyrinth/findings/unpack-zipslip/replay-result-fixed.json
+  &lt;project&gt;/.labyrinth/findings/unpack-zipslip/retest.md
+Tell me when it is filed, with the ticket reference, and I will start tracking it.</code></pre>
+<p>Once you say you filed it, the tracking record looks like this:</p>
+<p><em>Illustration of <code>submission-status.json</code> after <code>/submit .labyrinth/findings/unpack-zipslip status new</code>:</em></p>
+<pre data-lang="json"><code class="language-json">{&quot;platform&quot;: &quot;internal&quot;, &quot;submitted_at&quot;: &quot;&lt;UTC&gt;&quot;, &quot;reference&quot;: &quot;LAB-2&quot;,
+ &quot;status&quot;: &quot;new&quot;, &quot;history&quot;: [{&quot;at&quot;: &quot;&lt;UTC&gt;&quot;, &quot;status&quot;: &quot;new&quot;, &quot;note&quot;: &quot;submitted by the user&quot;}]}</code></pre>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td>Checklist (in the reply)</td><td>Where to submit, what to paste in which field, and the full path of every attachment</td></tr>
+<tr><td><code>submission-status.json</code></td><td>Platform, submission time, your report id or ticket, current status, and a history entry per change</td></tr>
+<tr><td><code>retest.md</code></td><td>After a resolved status: the result of <a href="/skills/retest/">/retest</a></td></tr>
+</tbody>
+</table></div>
+<p><code>/submit</code> writes nothing else. <code>submission.md</code> and the attachments come from <a href="/skills/report/">/report</a> and <a href="/skills/platform-format/">platform-format</a>.</p>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Will it submit the report for me?</strong>
+No. It never sends, posts, uploads or emails anything, on any platform. It prepares the checklist and waits. You submit, then tell it so.</p>
+<p><strong>It refused with OPEN even though every box is checked.</strong>
+READY needs a triager PASS of the current <code>report.md</code> in <code>qa.md</code>. OPEN means that read is missing, stale (you rebuilt after it) or was not PASS. Run <a href="/skills/final-check/">/final-check</a> again.</p>
+<p><strong>The evidence zip is not in the attachment list.</strong>
+build-report.py writes it beside <code>report.md</code> (for example <code>evidence.zip</code> or <code>evidence-api.zip</code>). Rerun build-report.py for the finding, then run the final check again, since the rebuild makes the triager&#x27;s read stale.</p>
+<p><strong>I rendered report.pdf after the last build. Why is it missing from the list?</strong>
+The list names only files that existed at the last build. A PDF rendered later is added at the next build. Rebuild (and recheck), or attach it yourself and say so.</p>
+<p><strong>The program&#x27;s policy says nothing about format.</strong>
+Claude tells you so and keeps the defaults: the platform&#x27;s own form (for a vendor, the channel in SECURITY.md or security.txt), one finding per report, the standard attachments.</p>
+<p><strong>What should I attach for a vendor?</strong>
+The same list, sent through the vendor&#x27;s own channel in <code>disclosure.vendor_contact</code>. Use encryption if the channel supports it, and publish nothing before the agreed date.</p>
+<p><strong>Can I change an earlier status entry?</strong>
+No. Every change is appended to <code>history</code>; earlier entries are never rewritten. Add a new entry with a note instead.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li><code>/submit</code> refuses unless check-report says READY with exit 0.</li>
+<li><code>submission.md</code>&#x27;s first line says it was prepared for your platform and that nothing has been sent.</li>
+<li>Every attachment in the checklist exists, is a full path, and none is under <code>.labyrinth/blobs/</code>.</li>
+<li>The attachment list matches <code>bundle.json</code> <code>attach</code>.</li>
+<li>After you report a status, <code>submission-status.json</code> has one more <code>history</code> entry and the earlier ones are unchanged.</li>
+<li>Nothing appears on any platform until you put it there.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/report/">/report</a> → <a href="/skills/final-check/">/final-check</a> → <strong>/submit</strong> → <a href="/skills/retest/">/retest</a></p>
+<p><code>/submit</code> is the last step before the report leaves your machine, and the place you come back to as it moves through triage.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/skills/platform-format/">platform-format</a>: the shape of <code>submission.md</code> for each platform</li>
+<li><a href="/skills/final-check/">/final-check</a>: the READY gate</li>
+<li><a href="/skills/retest/">/retest</a>: when the status is resolved</li>
+<li><a href="/guides/first-report/">Your first report</a>: the whole pipeline on the notes lab</li>
+<li><a href="/doctrine/#section-3">Bounty hunting</a>: submission and pipeline</li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-3">§3 Bounty hunting</a>: Submission and pipeline</li><li><a href="/doctrine/#section-16">§16 New bug classes</a></li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-report/skills/submit/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="submit-prepare-then-the-user-sends">/submit: prepare, then the user sends</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-report/skills/submit/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="submit-prepare-then-the-user-sends">/submit: prepare, then the user sends</h2>
 <p>Opposes: sending before the final check, sending to the wrong place, and losing track of a report after it goes.</p>
 <p>This skill never sends, posts, uploads or emails anything. It prepares; the user submits on the platform or sends the message themselves.</p>
 <h3 id="prepare">Prepare</h3>
@@ -149,7 +313,7 @@
 <li>Read the program&#x27;s policy again (<code>.labyrinth/contract.json</code> program.policy_url) for submission rules: title format, required fields, attachment limits, where to send. If it has none, say so to the user, use the platform&#x27;s own form as the platform-format skill describes it (for a vendor, the channel in SECURITY.md or security.txt), and keep the defaults: one finding per report, the attachments below, nothing sent by you.</li>
 <li>Make sure <code>submission.md</code> is for the right platform (the platform-format skill).</li>
 <li>List exactly what to attach, as submission.md&#x27;s Attachments list (and bundle.json <code>attach</code>) gives it: report.md (and report.pdf when render-pdf.mjs wrote one), poc.sh, <code>&lt;ev&gt;.zip</code> (the redacted evidence folder; build-report.py writes it in the finding folder, e.g. <code>&lt;finding&gt;/evidence.zip</code> or <code>&lt;finding&gt;/evidence-api.zip</code>; rerun build-report.py if it is missing), replay.shared.json, replay-result.json, replay-result-fixed.json (when the fixed build was replayed) and retest.md (after a retest). The list names only files that exist, except that a PDF rendered after the last build is not in it until build-report.py runs again. Give each as its full path. Never <code>.labyrinth/blobs/</code>, never an unredacted file.</li>
-<li>Tell the user: where to submit (the program page or the vendor address from <code>disclosure.contact</code>), what to paste in which field, what to attach. Then wait.</li>
+<li>Tell the user: where to submit (the program page, or the vendor address from <code>disclosure.vendor_contact</code>; an older finding that has only <code>disclosure.contact</code> means your own address in the cover, so ask the user for the vendor&#x27;s), what to paste in which field, what to attach. Then wait.</li>
 </ol>
 <h3 id="track">Track</h3>
 <p>When the user says it went out or gives a status, update <code>&lt;finding&gt;/submission-status.json</code>:</p>
@@ -162,10 +326,10 @@
 <ul>
 <li><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/03-bounty-hunting.md</code>: Submission and pipeline.</li>
 </ul>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/dupe-check/"><span>Previous</span><code>/dupe-check</code></a><a class="next" href="/skills/polish/"><span>Next</span><code>/polish</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

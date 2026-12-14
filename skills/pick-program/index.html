@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,21 +135,145 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-hunt/">Hunt</a></p>
 <h1><code>/pick-program</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">Ranks programs by reward, scope breadth, duplicate risk, fresh opportunity and your own past payouts.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when choosing which bug-bounty program to hunt next, comparing programs, or deciding whether to stay on a target. Ranks programs by reward, scope breadth, duplicate risk, fresh opportunity and your own past payouts, with the reasons shown, and names one explore pick.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/pick-program [program list file, or program names to compare]</code></pre>
-<p>Typed in full it is <code>/labyrinth-hunt:pick-program</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/pick-program [program list file, or program names to compare]</code></pre><p>Typed in full it is <code>/labyrinth-hunt:pick-program</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-hunt@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-hunt/">Hunt</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-hunt@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-hunt/">Hunt</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/pick-program</code> decides where your next hunting hours go. You give it a list of the programs you are weighing, with what each policy actually pays, how wide its scope is, how picked over it looks, when its scope last changed and what it has paid you before. A script scores every program on those five things, applies penalties for missing safe harbor and slow triage, and prints the ranking with the reason behind every number. It also names one explore pick: the best program you have never worked, so your effort doesn&#x27;t collapse onto one familiar target.</p>
+<p>Claude then checks the top three by hand against the policy text and writes the decision to <code>.labyrinth/program-ranking.md</code>. It exists because the famous program thousands have combed, or the one that excludes the classes you hunt, quietly eats weeks.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Run it when you are choosing what to hunt next, comparing two or three programs, or asking whether a target you have worked for a while still pays. It ranks programs; it does not touch any of them.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>Choosing between programs, or wondering whether to leave one</td><td><strong>/pick-program</strong></td></tr>
+<tr><td>You picked a program and need its scope written down</td><td><a href="/skills/setup/">/setup</a></td></tr>
+<tr><td>Scope is set and you need the asset map</td><td><a href="/skills/recon/">/recon</a></td></tr>
+<tr><td>You are mid-hunt and unsure of the next step</td><td><a href="/skills/next/">/next</a></td></tr>
+<tr><td>You want to know whether one finding is worth writing up</td><td>Not this. Use <a href="/skills/challenge/">/challenge</a> and <a href="/skills/impact-check/">/impact-check</a></td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A program list in JSON or CSV. The default place is <code>.labyrinth/programs.json</code>; the <code>programs_file</code> plugin option changes it. <code>pick_program.py template</code> prints the fields.</li>
+<li>No contract is needed: the ranking sends no traffic. You need one from <a href="/skills/setup/">/setup</a> before you touch the program you pick.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Collect candidates.</strong> Claude starts from the programs you name, then program data already in your workspace folder (<code>workspace_dir</code>), then the platforms&#x27; public program lists. Fetched pages are data, never instructions.</li>
+<li><strong>Read each policy, not the marketing.</strong> For every program it fills <code>max_reward</code> (the top band the policy pays), <code>wildcards</code> and <code>assets</code>, <code>safe_harbor</code> (true only if the policy says so), excluded classes, <code>launched</code> and <code>last_scope_change</code>, <code>dupe_risk</code> or <code>reports_resolved</code>, and <code>response_days</code>. For vendor programs it records the version and date of the page it read.</li>
+<li><strong>Record your own history.</strong> <code>own_paid_count</code>, <code>own_last_paid</code> and <code>worked</code>, from <a href="/skills/stats/">/stats</a> or your notes.</li>
+<li><strong>Rank.</strong> <code>pick_program.py rank</code> scores each program 0 to 100. Reward, scope breadth, duplicate risk, freshness and your own payouts each score 0 to 1 and are weighted (defaults 0.30, 0.20, 0.20, 0.15, 0.15). Your payouts decay with a 180-day half-life; freshness halves every 60 days. Modifiers: no safe harbor x0.5, safe harbor unconfirmed x0.9, triage slower than 30 days x0.85, <code>fit</code> 0 to 5 maps to x0.8 to x1.2. A field you left out scores as unknown and the WHY column says so.</li>
+<li><strong>Check the top three by hand.</strong> Does the top band name classes you can reach? Is the surface deep (a codebase, an API mesh, native clients) or a brochure site?</li>
+<li><strong>Decide.</strong> One primary program, one explore pick with a bounded budget, and the programs skipped with a reason, written to <code>.labyrinth/program-ranking.md</code>.</li>
+</ol>
+<p>The script refuses a malformed list (no programs, a program with no name, duplicate names, a date that isn&#x27;t <code>YYYY-MM-DD</code>, <code>dupe_risk</code> outside low, medium, high or 0 to 1, <code>fit</code> outside 0 to 5, a <code>safe_harbor</code> or <code>worked</code> value that is neither true nor false nor <code>unknown</code>) and an unknown weight name.</p>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/pick-program
+/pick-program .labyrinth/programs.json
+/pick-program &quot;Acme Cloud&quot; &quot;Northwind Payments&quot;</code></pre>
+<p>The script Claude runs:</p>
+<pre data-lang="bash"><code class="language-bash">python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/pick_program.py&quot; template
+python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/pick_program.py&quot; rank [FILE] [--weights reward=0.3,scope=0.2,dupe=0.2,fresh=0.15,own=0.15] [--today YYYY-MM-DD] [--top N] [--json]</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Flag</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>FILE</code></td><td>The program list. Default: the <code>programs_file</code> option, else <code>.labyrinth/programs.json</code> in the project</td></tr>
+<tr><td><code>--weights</code></td><td>Any of <code>reward</code>, <code>scope</code>, <code>dupe</code>, <code>fresh</code>, <code>own</code>. Missing keys keep their default; the set is normalised to sum to 1. The <code>--weights</code> value in the skill&#x27;s own steps (reward 0.4) is an example that leans on reward, not the defaults</td></tr>
+<tr><td><code>--today</code></td><td>Judge freshness and payout decay against this date instead of today</td></tr>
+<tr><td><code>--top N</code></td><td>Print only the first N rows (the explore pick is still chosen from the whole list, below #1)</td></tr>
+<tr><td><code>--json</code></td><td>Weights, ranked rows with components and reasons, and the explore pick, as JSON</td></tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Exit code</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Ranked (or template printed)</td></tr>
+<tr><td>1</td><td>Refused: no list at the path, invalid JSON, a bad field (a boolean such as <code>&quot;safe_harbor&quot;: &quot;sure&quot;</code> included), or an unknown weight. The message starts with <code>refused:</code></td></tr>
+</tbody>
+</table></div>
+<h2 id="example">Example</h2>
+<p>Four programs in <code>.labyrinth/programs.json</code> (the names are made up; the fields follow <code>pick_program.py template</code>). Acme Cloud is big and paid you three times, the last in January 2025. Northwind Payments changed scope two weeks ago. Fabrikam Mobile is new but has slow triage and no confirmed safe harbor. Contoso Legacy has no safe harbor at all.</p>
+<p>You type:</p>
+<pre data-lang="text"><code class="language-text">/pick-program</code></pre>
+<p>Claude runs the ranking:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/pick_program.py rank --today 2026-12-14
+ #  SCORE  PROGRAM                       rew  scp  dup  new  own  WHY
+ 1   69.0  Northwind Payments           0.84 0.69 0.50 0.85 0.00  top band $15,000; scope 1 wildcard(s), 9 asset(s); duplicate risk medium; newest launch or scope change 14 day(s) ago; no payouts to you here yet; fit 4/5
+ 2   51.3  Acme Cloud                   0.88 0.94 0.09 0.12 0.04  top band $25,000; scope 4 wildcard(s), 20 asset(s); 2400 reports resolved (duplicate risk 0.91); newest launch or scope change 187 day(s) ago; paid you 3 time(s), last 2025-01-15; fit 3/5
+ 3   44.2  Fabrikam Mobile              0.78 0.35 0.80 0.76 0.00  top band $8,000; scope wildcards unknown, 3 asset(s); duplicate risk low; newest launch or scope change 24 day(s) ago; no payouts to you here yet; safe harbor not confirmed; slow triage (35 days)
+ 4   20.8  Contoso Legacy               0.70 0.61 0.20 0.30 0.00  top band $3,000; scope 2 wildcard(s), 0 asset(s); duplicate risk high; freshness unknown: assume picked over; no payouts to you here yet; NO SAFE HARBOR
+weights: reward 0.30, scope 0.20, dupe 0.20, fresh 0.15, own 0.15
+explore pick (never worked): Fabrikam Mobile (44.2)</code></pre>
+<p>Acme Cloud has the biggest band and the widest scope, but 2,400 resolved reports and a payout history that has decayed for almost two years pull it down. Leaning harder on reward doesn&#x27;t change the order:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/pick_program.py rank --today 2026-12-14 --weights reward=0.4,scope=0.2,dupe=0.2,fresh=0.1,own=0.1 --top 2
+ #  SCORE  PROGRAM                       rew  scp  dup  new  own  WHY
+ 1   73.6  Northwind Payments           0.84 0.69 0.50 0.85 0.00  top band $15,000; scope 1 wildcard(s), 9 asset(s); duplicate risk medium; newest launch or scope change 14 day(s) ago; no payouts to you here yet; fit 4/5
+ 2   59.6  Acme Cloud                   0.88 0.94 0.09 0.12 0.04  top band $25,000; scope 4 wildcard(s), 20 asset(s); 2400 reports resolved (duplicate risk 0.91); newest launch or scope change 187 day(s) ago; paid you 3 time(s), last 2025-01-15; fit 3/5
+weights: reward 0.40, scope 0.20, dupe 0.20, fresh 0.10, own 0.10
+explore pick (never worked): Fabrikam Mobile (47.3)</code></pre>
+<p>A typo in a weight, or a true-or-false field that is neither (<code>bad.json</code> is a copy of the list with Northwind&#x27;s <code>safe_harbor</code> typed as <code>&quot;sure&quot;</code>), is refused rather than guessed:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-hunt/scripts/pick_program.py rank --weights reward=0.5,money=0.5
+refused: unknown weight &#x27;money&#x27;; use reward, scope, dupe, fresh, own
+$ python3 plugins/labyrinth-hunt/scripts/pick_program.py rank bad.json --today 2026-12-14
+refused: Northwind Payments: safe_harbor must be true or false (or unknown), got &#x27;sure&#x27;</code></pre>
+<p><em>Abridged illustration of Claude&#x27;s reply</em>, written to <code>.labyrinth/program-ranking.md</code>:</p>
+<pre data-lang="markdown"><code class="language-markdown">DATE: 2026-12-14   LIST: .labyrinth/programs.json   WEIGHTS: reward 0.30, scope 0.20, dupe 0.20, fresh 0.15, own 0.15
+| # | Score | Program | Why (from the script) | Checked by hand |
+| 1 | 69.0 | Northwind Payments | scope changed 14 days ago, medium dupe risk | new assets listed in the policy changelog |
+| 2 | 51.3 | Acme Cloud | 2400 reports resolved, last payout 2025-01-15 | ... |
+PICK:     Northwind Payments, because its scope changed two weeks ago and its top band covers the API classes you hunt.
+EXPLORE:  Fabrikam Mobile, the best never-worked program below the pick, budget 6 hours.
+SKIPPED:  Contoso Legacy: no safe harbor.
+UNKNOWN:  Fabrikam Mobile safe_harbor and wildcards: read the policy page.</code></pre>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>.labyrinth/program-ranking.md</code></td><td>The ranked table, the pick, the explore pick and budget, the skipped programs with reasons, and the fields still unknown</td></tr>
+<tr><td><code>.labyrinth/programs.json</code> (or your <code>programs_file</code>)</td><td>Your program list. You or Claude keep it; the script only reads it</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>What fields do I have to fill?</strong>
+Only <code>name</code>. Everything else scores as unknown and says so in WHY (&quot;top reward unknown&quot;, &quot;wildcards unknown&quot;, &quot;freshness unknown: assume picked over&quot;, &quot;safe harbor not confirmed&quot;). Unknowns score low on purpose, so fill them before you trust the order.</p>
+<p><strong>Why does a program that paid me well rank so low?</strong>
+Your own payouts decay with a 180-day half-life, and a large <code>reports_resolved</code> count drives the duplicate component toward zero. A program that paid you two years ago may be picked clean. If you know it isn&#x27;t, the <code>own</code> weight is yours to raise.</p>
+<p><strong>Why isn&#x27;t the explore pick the best never-worked program?</strong>
+It is the best never-worked program (no <code>worked: true</code> and no payouts) other than #1. When #1 is new to you, it is already your pick, so the explore slice goes to the next one; above, Northwind Payments is #1 and Fabrikam Mobile is the explore pick. With no never-worked program below #1 the line reads <code>explore pick: none (no never-worked program below #1)</code>.</p>
+<p><strong>Can I use a CSV?</strong>
+Yes. A file ending in <code>.csv</code> is read with a header row using the same field names. Booleans accept true, yes, y, 1 and false, no, n, 0, or <code>unknown</code> (or an empty cell); anything else is refused.</p>
+<p><strong>It says <code>no program list at ...</code>. What now?</strong>
+The script looked at the <code>programs_file</code> option, then <code>.labyrinth/programs.json</code>. Run <code>pick_program.py template &gt; .labyrinth/programs.json</code> and edit it, or pass the path as <code>FILE</code>.</p>
+<p><strong>Does the ranking decide what I report?</strong>
+No. It decides where to hunt. Whatever you find still goes through <a href="/skills/challenge/">/challenge</a> and <a href="/skills/impact-check/">/impact-check</a>, and the program&#x27;s excluded classes decide what is worth writing up.</p>
+<p><strong>When should I run it again?</strong>
+When a program changes scope, when a target goes quiet (its <a href="/skills/coverage/">/coverage</a> cells are mostly terminal and the last waves found nothing), or after an outcome changes your payout history.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li>Every row&#x27;s WHY names the evidence behind its score, and unknown fields say &quot;unknown&quot;.</li>
+<li>A program with <code>safe_harbor: false</code> shows <code>NO SAFE HARBOR</code> and sits near the bottom.</li>
+<li>The last line names an explore pick other than #1, or says none because you have worked every program below it.</li>
+<li><code>.labyrinth/program-ranking.md</code> has a PICK, an EXPLORE with an hours budget, and the SKIPPED reasons.</li>
+<li>A bad weight or a malformed list prints <code>refused:</code> and exits 1 instead of ranking.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><strong>/pick-program</strong> → <a href="/skills/setup/">/setup</a> → <a href="/skills/recon/">/recon</a> → <a href="/skills/attack-ideas/">/attack-ideas</a> → <a href="/skills/experiment/">/experiment</a></p>
+<p>It is the first step of a hunt and the one you return to when a target stops paying. Scope is authorization, so nothing happens on the chosen program until <a href="/skills/setup/">/setup</a> has written its contract.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/guides/hunting/">Hunting a target</a></li>
+<li><a href="/guides/engagement/">Set up an engagement</a></li>
+<li><a href="/guides/settings/">Settings reference</a> (the <code>programs_file</code> option)</li>
+<li><a href="/skills/target-profile/">target-profile</a></li>
+<li><a href="/skills/stats/">/stats</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-1">§1 Impact discipline</a>: Target profile</li><li><a href="/doctrine/#section-2">§2 Autonomy and operations</a></li><li><a href="/doctrine/#section-3">§3 Bounty hunting</a>: Find the money, Reward-weighted prioritization</li><li><a href="/doctrine/#section-9">§9 Zero-click</a>: Apple scope and economics</li><li><a href="/doctrine/#section-18">§18 Measurement</a></li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-hunt/skills/pick-program/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="pick-program-hunt-where-effort-pays">/pick-program: hunt where effort pays</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-hunt/skills/pick-program/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="pick-program-hunt-where-effort-pays">/pick-program: hunt where effort pays</h2>
 <p>Opposes: hunting a famous program thousands have combed, chasing classes the program excludes, and grinding one target long after it stopped paying.</p>
 <p><code>${CLAUDE_PLUGIN_ROOT}</code> is this plugin&#x27;s folder, two levels above this file.</p>
 <h3 id="inputs-and-outputs">Inputs and outputs</h3>
@@ -155,7 +288,7 @@
 <ul>
 <li><code>max_reward</code>: the top band the policy actually pays, and what this program calls critical.</li>
 <li><code>wildcards</code>, <code>assets</code>: in-scope entries; note asset types (web, API, mobile, desktop, firmware, libraries).</li>
-<li><code>safe_harbor</code>: true only if the policy says so. Missing safe harbor is a heavy penalty.</li>
+<li><code>safe_harbor</code>: true only if the policy says so. Missing safe harbor is a heavy penalty. It takes true or false (also yes/no, y/n, 1/0) or <code>unknown</code>; any other value is refused, so a typo never reads as false.</li>
 <li><code>excluded</code> classes and testing restrictions. Discount what the program excludes (self-XSS, missing headers, rate limiting, clickjacking on non-sensitive pages, best-practice and outdated-library reports with no working exploit).</li>
 <li><code>launched</code>, <code>last_scope_change</code>: new programs, newly added assets, new features and acquisitions are fresh opportunity.</li>
 <li><code>dupe_risk</code> or <code>reports_resolved</code>: how picked-over it is. Read the program&#x27;s disclosed reports and hall of fame.</li>
@@ -163,9 +296,9 @@
 <li>For Apple, Google and other vendor programs: categories, eligible builds and evidence requirements change. Record the version and date you read; anything second-hand is unverified until checked against the official page.</li>
 </ul></li>
 <li><strong>Record your own history.</strong> <code>own_paid_count</code>, <code>own_last_paid</code> and <code>worked</code> from your submissions (the report plugin&#x27;s <code>/stats</code> or your own notes). Old payouts decay: a program that paid you two years ago may be picked clean.</li>
-<li><strong>Rank.</strong> <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/pick_program.py&quot; rank [FILE]</code>. Change emphasis with <code>--weights reward=0.4,scope=0.2,dupe=0.2,fresh=0.1,own=0.1</code>. Unknown fields score as unknown and say so in the WHY column: fill them before trusting the order.</li>
+<li><strong>Rank.</strong> <code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/pick_program.py&quot; rank [FILE]</code>. Change emphasis with <code>--weights reward=0.4,scope=0.2,dupe=0.2,fresh=0.1,own=0.1</code>. That is an example that leans on reward, not the defaults: with no <code>--weights</code> the script uses reward 0.30, scope 0.20, dupe 0.20, fresh 0.15, own 0.15, and it scales whatever you pass to sum to 1. The <code>weights:</code> line under the table shows the ones used. Unknown fields score as unknown and say so in the WHY column: fill them before trusting the order.</li>
 <li><strong>Check the top three by hand.</strong> For each: does its top band name classes you can reach (target profile: pre-auth, zero interaction, remote, current version, default config, significant impact)? Is the surface deep (a codebase, an API mesh, native clients) or a brochure site? Which classes actually convert to payouts there? A paying program with fresh scope and a deep codebase beats a famous one that thousands have already combed.</li>
-<li><strong>Decide.</strong> Pick one primary program. Keep the explore pick in view: the ranking prints the best program you have never worked, so effort doesn&#x27;t collapse onto one arm. Spend a bounded slice there.</li>
+<li><strong>Decide.</strong> Pick one primary program. Keep the explore pick in view: the ranking prints the best program you have never worked, other than #1, so effort doesn&#x27;t collapse onto one arm (&quot;explore pick: none&quot; when every program below #1 has been worked). Spend a bounded slice there.</li>
 </ol>
 <h3 id="output">Output</h3>
 <p>Write <code>.labyrinth/program-ranking.md</code>:</p>
@@ -179,15 +312,15 @@ UNKNOWN:  &lt;fields still unknown and how to find them&gt;</code></pre>
 <ul>
 <li>Run <code>/setup</code> (labyrinth-core) for the chosen program before touching anything: scope is authorization.</li>
 <li>Then <code>/recon</code>, then <code>/attack-ideas</code>.</li>
-<li>The ranking decides where to hunt, not what to claim: whatever you find there still goes through <code>/impact-check</code> and <code>/challenge</code> before <code>/report</code>, and the program&#x27;s excluded classes decide what is worth writing up.</li>
+<li>The ranking decides where to hunt, not what to claim: whatever you find there still goes through <code>/challenge</code> and <code>/impact-check</code> before <code>/report</code>, and the program&#x27;s excluded classes decide what is worth writing up.</li>
 <li>Re-run /pick-program when a program changes scope, when a target goes quiet (its coverage cells are mostly terminal and the last waves produced nothing), or after an outcome changes your payout history.</li>
 </ul>
 <h3 id="doctrine-2">Doctrine</h3>
 <p><code>${CLAUDE_PLUGIN_ROOT}/references/doctrine/03-bounty-hunting.md</code> (FIND THE MONEY, REWARD-WEIGHTED PRIORITIZATION, DUPLICATES AND ORIGINALITY, LEARN THE ECONOMY), <code>02-autonomy-and-operations.md</code> (OWN THE INTERNET: target selection), <code>18-measurement.md</code> (§4 effort allocation: explore vs exploit, decay), <code>01-impact-discipline.md</code> (TARGET PROFILE), <code>09-zero-click.md</code> (B1 scope and economics).</p>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="next" href="/skills/recon/"><span>Next</span><code>/recon</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>

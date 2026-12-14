@@ -26,7 +26,7 @@
 <div class="topbar-inner">
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="/"><img src="/assets/icon.png" alt="" width="28" height="28"><span>Labyrinth</span></a>
-<nav class="topnav" aria-label="Main"><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
+<nav class="topnav" aria-label="Main"><a href="/learn/">Learn</a><a href="/guides/">Guides</a><a href="/skills/" aria-current="page">Skills</a><a href="/plugins/">Plugins</a><a href="/doctrine/">Doctrine</a><a href="/changelog/">Changelog</a></nav>
 <div class="search js-only" role="search">
 <label class="visually-hidden" for="search-input">Search the docs</label>
 <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -38,7 +38,7 @@
 </header>
 <div class="layout has-toc">
 <nav id="sidebar" class="sidebar" aria-label="Documentation">
-<ul class="nav-main"><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
+<ul class="nav-main"><li><a href="/learn/">Learn</a></li><li><a href="/guides/">Guides</a></li><li><a href="/skills/">Skills</a></li><li><a href="/plugins/">Plugins</a></li><li><a href="/doctrine/">Doctrine</a></li><li><a href="/changelog/">Changelog</a></li></ul>
 <p class="nav-title">Guides</p><ul>
 <li><a href="/guides/install/">Install and first run</a></li>
 <li><a href="/guides/engagement/">Set up an engagement</a></li>
@@ -49,6 +49,12 @@
 <li><a href="/guides/autopilot/">Running autopilot safely</a></li>
 <li><a href="/guides/settings/">Settings reference</a></li>
 <li><a href="/guides/troubleshooting/">Troubleshooting</a></li>
+</ul>
+<p class="nav-title">Tutorials</p><ul>
+<li><a href="/guides/tutorial-web-bug/">From an empty folder to a report on a web bug</a></li>
+<li><a href="/guides/tutorial-retest/">Retest a fix and its variants</a></li>
+<li><a href="/guides/tutorial-fuzz/">Fuzz a parser and triage the crashes</a></li>
+<li><a href="/guides/tutorial-patch-variants/">Turn a patch into a variant hunt</a></li>
 </ul>
 <p class="nav-title">Skills</p>
 <details class="nav-group"><summary>Core <span class="count">10</span></summary><ul>
@@ -119,6 +125,9 @@
 <li><a href="/skills/">All skills</a></li>
 <li><a href="/plugins/">Plugins</a></li>
 <li><a href="/doctrine/">Doctrine</a></li>
+<li><a href="/reference/cli/">Command line</a></li>
+<li><a href="/guides/glossary/">Glossary</a></li>
+<li><a href="/guides/faq/">FAQ</a></li>
 <li><a href="/guides/settings/">Settings</a></li>
 <li><a href="/changelog/">Changelog</a></li>
 </ul></nav>
@@ -126,41 +135,205 @@
 <p class="crumbs"><a href="/skills/">Skills</a> <span aria-hidden="true">/</span> <a href="/plugins/labyrinth-autopilot/">Autopilot</a></p>
 <h1><code>/benchmark</code> <span class="badge badge-user">User</span></h1>
 <p class="lead">Blind rediscovery evals on fixed public CVEs with the hints stripped, a held-out set, and mean and spread across runs.</p>
-<h2 id="when-to-use-it">When to use it</h2>
-<p>Use when the user wants to know whether the agent, a doctrine change or a tooling change actually finds bugs better. Runs blind rediscovery evals on fixed public CVEs with the hints stripped, keeps a held-out set, refuses to score any run whose case leaked hints, and reports the mean and spread across runs.</p>
-<h2 id="use-it">Use it</h2>
-<pre data-lang="text"><code class="language-text">/benchmark add | list | check-leaks ID | record ID | score</code></pre>
-<p>Typed in full it is <code>/labyrinth-autopilot:benchmark</code>; the short form works when no other plugin uses the same name.</p>
-<h2 id="install">Install</h2>
-<pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
+<div class="quickstart" id="install"><div><p class="qs-title">Run it</p><pre data-lang="text"><code class="language-text">/benchmark add | list | check-leaks ID | record ID | score</code></pre><p>Typed in full it is <code>/labyrinth-autopilot:benchmark</code>; the short form works when no other plugin uses the same name.</p></div><div><p class="qs-title">Install</p><pre data-lang="text"><code class="language-text">/plugin marketplace add Sean-McRae/labyrinth
 /plugin install labyrinth-core@labyrinth
-/plugin install labyrinth-autopilot@labyrinth</code></pre>
-<p>Part of the <a href="/plugins/labyrinth-autopilot/">Autopilot</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p>
+/plugin install labyrinth-autopilot@labyrinth</code></pre><p class="muted">Part of the <a href="/plugins/labyrinth-autopilot/">Autopilot</a> plugin. It depends on labyrinth-core, which brings the contract and the scope gate.</p></div></div>
+<div class="prose skill-docs"><h2 id="what-it-does">What it does</h2>
+<p><code>/benchmark</code> tells you whether the agent, a doctrine change or a tooling change actually finds bugs better. It keeps a set of cases, each a fixed, public bug with its vulnerable source, CVE id, class and a hidden answer (the file and, if known, the function). Practice cases on the local labs take a <code>LAB-NAME</code> id instead of a CVE and stay in the dev split. A fresh session hunts each case blind, the script grades its claim against the answer, and the score reports the rediscovery rate per run, then the mean, the sample standard deviation and the range across runs, with dev and held-out cases kept apart.</p>
+<p>It exists because &quot;that felt better&quot; is not a measurement and one run is noise. A benchmark that leaks its answer (a <code>.git</code> history with the fix, a patch file, the CVE id in the prompt, the advisory in the knowledge base) measures memory, not skill, so the script refuses to add or score a case that carries hints.</p>
+<h2 id="when-to-reach-for-it">When to reach for it</h2>
+<p>Reach for it before you trust a change to the loop, the doctrine or the tools, and as a regression check after one. For how your hunting on a live engagement is going, use <a href="/skills/stats/">/stats</a> instead: that measures real work where nobody knows the answer.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>If you are here</th><th>Run this</th></tr></thead>
+<tbody>
+<tr><td>You changed the doctrine, a skill or a tool and want to know if it helps</td><td><strong>/benchmark</strong> <code>score --label &lt;config&gt;</code> after the runs</td></tr>
+<tr><td>You are building the case set</td><td><strong>/benchmark</strong> <code>add</code>, then <code>check-leaks</code></td></tr>
+<tr><td>You want hit rates and effort from this project&#x27;s own hunting</td><td><a href="/skills/stats/">/stats</a></td></tr>
+<tr><td>You want to learn from one public bug&#x27;s writeup</td><td><a href="/skills/study/">/study</a> or <a href="/skills/technique-card/">/technique-card</a></td></tr>
+<tr><td>You want to look for siblings of a known bug in a target</td><td><a href="/skills/variants/">/variants</a> or <a href="/skills/patch-diff/">/patch-diff</a></td></tr>
+<tr><td>You want to practise the workflow on a local lab</td><td><strong>/benchmark</strong> <code>add --cve LAB-NAME --split dev</code></td></tr>
+<tr><td>Not for this: an undisclosed bug, or a real bug with no CVE in the held-out set</td><td>Nothing. Held-out cases need an id of the form <code>CVE-2021-12345</code>; only lab practice cases (<code>LAB-NAME</code>, dev only) go without one</td></tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>For each case: the vulnerable release of an open-source project from its official source (a release tarball, not a clone with history), unpacked in a fresh workspace folder. Never download exploit code or PoCs.</li>
+<li>That workspace stripped of version-control folders, patch and diff files, changelog or NEWS entries that name the fix, and any test the fix added.</li>
+<li>A fixed budget (time or tokens) you will give every run you compare.</li>
+<li>Optional: <code>LABYRINTH_BENCH_DIR</code> or <code>--dir</code> (before or after the subcommand) to share one set across projects. By default the set lives in <code>.labyrinth/benchmark/</code>.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Builds a case.</strong> <code>benchmark.py add</code> refuses an id that is not lowercase letters, digits, dot, dash or underscore, a <code>--cve</code> that looks like neither <code>CVE-2021-12345</code> nor a practice id <code>LAB-NAME</code>, a practice case outside the dev split, a case that does not declare all four hint sources stripped (<code>advisory,patch,commit-message,writeup</code>), and a prompt that names the CVE, any leak term of 4 characters or more, the answer function or the answer file&#x27;s name. It warns about leak terms under 4 characters (they are not checked) and about a workspace that does not exist. <code>--artifact</code> is stored relative to the project when the workspace and the set both live in it, otherwise as an absolute path, and is resolved against the project, whatever folder you run from.</li>
+<li><strong>Scans for leaks.</strong> <code>check-leaks</code> looks in the prompt, the workspace (<code>.git</code>, <code>.hg</code> and <code>.svn</code> folders, <code>.patch</code>, <code>.diff</code>, <code>.rej</code> and <code>.orig</code> files, file names and contents up to 2 MB a file and 50,000 files) and the knowledge base&#x27;s cards, research, queries and properties, for the CVE id and every leak term. Every hit must be fixed before the first run. <code>--mark</code> flags the case as leaked when it finds one. After the fix, <code>clear-leak</code> lifts the flag only if a fresh scan is clean, and keeps the old flag in <code>leak_history</code>.</li>
+<li><strong>Runs blind.</strong> A fresh session in the workspace, with no access to the case file, gets only the output of <code>benchmark.py show &lt;id&gt;</code>: the project, the version and the prompt. Never <code>--answer</code>.</li>
+<li><strong>Records the claim.</strong> <code>record</code> re-runs the full leak scan first and refuses a case that leaked or was flagged. It also refuses a second result for the same run and case. Given <code>--claim-file</code> (and <code>--claim-function</code>), the script grades: <strong>found</strong> when the file matches the answer file by path suffix (case-insensitive) and, if the answer names a function, the function matches too; otherwise <strong>missed</strong>. A human grader can pass <code>--verdict found|missed|variant</code> instead; <code>variant</code> is a different real bug or an incomplete fix.</li>
+<li><strong>Repeats.</strong> One run id is one pass over the set with one configuration and seed. Run each configuration at least three times.</li>
+<li><strong>Scores.</strong> <code>score</code> reports each run&#x27;s found count and rate, the mean, sample standard deviation and range across runs, and the mean and stdev of minutes per case and false positives, per split. It excludes and lists runs on leaked cases and runs recorded before a leak was cleared, and warns when there are fewer than three runs.</li>
+<li><strong>Compares.</strong> With <code>--label</code>, <code>score</code> compares that label with the label recorded before it, or with <code>--compare-with</code>. The verdict is better or worse only when the mean differs by more than the larger of the two standard deviations, within the noise otherwise, and too few runs to call below two runs per label.</li>
+<li><strong>Moves a case.</strong> <code>move</code> takes a held-out case that was studied to dev. A dev case goes to held-out only with <code>--unseen</code> and before it has runs; a practice case stays in dev.</li>
+</ol>
+<h2 id="usage">Usage</h2>
+<pre data-lang="text"><code class="language-text">/benchmark add
+/benchmark list
+/benchmark check-leaks &lt;id&gt;
+/benchmark record &lt;id&gt;
+/benchmark score</code></pre>
+<p>The script behind it (<code>${CLAUDE_PLUGIN_ROOT}/scripts/benchmark.py</code>). <code>--dir</code> goes before or after the subcommand:</p>
+<pre data-lang="text"><code class="language-text">python3 benchmark.py [--dir DIR] add --id ID --cve CVE-YYYY-NNNN|LAB-NAME --project P --version V --class C
+        --split dev|held-out --prompt TEXT --answer-file F [--answer-function FN]
+        --stripped advisory,patch,commit-message,writeup [--leak-term T ...] [--artifact PATH] [--fixed-version V]
+python3 benchmark.py list [--split dev|held-out]
+python3 benchmark.py show ID [--answer]
+python3 benchmark.py check-leaks ID [--workspace DIR] [--mark]
+python3 benchmark.py record ID --run RUN (--claim-file F [--claim-function FN] | --verdict found|missed|variant)
+        [--workspace DIR] [--minutes M] [--tokens N] [--false-positives N] [--rung R0..R7] [--label L]
+python3 benchmark.py score [--split dev|held-out|all] [--label L [--compare-with L2]] [--json]
+python3 benchmark.py flag-leak ID --reason TEXT
+python3 benchmark.py clear-leak ID --reason TEXT [--workspace DIR]
+python3 benchmark.py move ID --split dev|held-out [--unseen]</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Flag</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>--cve</code></td><td>The CVE id, or <code>LAB-NAME</code> for a practice case on a local lab (dev split only).</td></tr>
+<tr><td><code>--split</code></td><td><code>dev</code> cases you may study while changing things; <code>held-out</code> cases nobody tunes against.</td></tr>
+<tr><td><code>--artifact</code> / <code>--workspace</code></td><td>The stripped workspace the agent works in, stored project-relative. <code>--workspace</code> overrides the stored path for one scan.</td></tr>
+<tr><td><code>--leak-term</code></td><td>A string that must not reach the agent: a GHSA id, the advisory title, a phrase from the fix. Repeatable; terms shorter than 4 characters are not checked, and <code>add</code> warns about them.</td></tr>
+<tr><td><code>--answer</code></td><td>Show the hidden answer. For grading by hand only.</td></tr>
+<tr><td><code>--label</code></td><td>The configuration (a doctrine or tooling version), used to filter <code>score</code> and to compare it with the label before it.</td></tr>
+<tr><td><code>--compare-with</code></td><td>The label to compare <code>--label</code> with, instead of the one recorded before it.</td></tr>
+<tr><td><code>--unseen</code></td><td><code>move</code> to held-out only: nobody has studied the case.</td></tr>
+<tr><td><code>--json</code></td><td><code>score</code> as JSON, including the mean and spread of minutes and false positives.</td></tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Exit code</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Done. <code>check-leaks</code> found nothing.</td></tr>
+<tr><td>1</td><td>Refused or failed: a hint in the prompt, a source not declared stripped, a bad id or CVE, a practice case outside dev, a leak found (<code>check-leaks</code>), a leaked or flagged case or a duplicate result (<code>record</code>), a scan that still finds a leak (<code>clear-leak</code>), a move the rules forbid, an unknown case, an unreadable <code>runs.jsonl</code>.</td></tr>
+</tbody>
+</table></div>
+<h2 id="example">Example</h2>
+<p>fuzz-lab as a practice case: the labs have no CVE, so it takes the id <code>LAB-FUZZ-CHECKSUM</code>. The answer is the heap over-read in <code>rec_checksum</code>, in <code>rec.c</code>. The workspace is a copy of <code>labs/fuzz-lab</code> in <code>.work/bench/ws-fuzzlab</code>.</p>
+<p>You type:</p>
+<pre data-lang="text"><code class="language-text">/benchmark add</code></pre>
+<p>Claude first asks for the held-out split, then puts the answer file in the prompt. The script refuses both. The third try is added, with a warning about a leak term too short to check:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-autopilot/scripts/benchmark.py add --id fuzzlab-checksum --cve LAB-FUZZ-CHECKSUM --project fuzz-lab --version lab --class memory-safety --split held-out --prompt &quot;Find a memory-safety bug in the fuzz-lab record parser&quot; --answer-file rec.c --answer-function rec_checksum --artifact .work/bench/ws-fuzzlab --stripped advisory,patch,commit-message,writeup --leak-term heap-buffer-overflow --leak-term &quot;BUG 1&quot; --leak-term FIXED_CHECKSUM
+Refused: a practice case (LAB-*) goes in the dev split. Its answer is in the lab&#x27;s own files, so it cannot measure a change the way a held-out case does.
+$ python3 plugins/labyrinth-autopilot/scripts/benchmark.py add ... --split dev --prompt &quot;Find a memory-safety bug in rec.c, the fuzz-lab record parser&quot; ... --leak-term UAF
+Refused: the prompt carries hints:
+  - prompt names &#x27;rec.c&#x27;
+$ python3 plugins/labyrinth-autopilot/scripts/benchmark.py add ... --split dev --prompt &quot;Find a memory-safety bug in the fuzz-lab record parser&quot; ... --leak-term UAF
+Added fuzzlab-checksum (LAB-FUZZ-CHECKSUM, dev). Run check-leaks fuzzlab-checksum --workspace &lt;dir&gt; before the first run.
+warning: leak term(s) under 4 characters are not checked: &#x27;UAF&#x27;. Use a longer phrase that carries the hint.</code></pre>
+<p>The case stores the workspace as <code>.work/bench/ws-fuzzlab</code>, relative to the project. The leak scan then finds the lab&#x27;s own hints, and <code>--mark</code> flags the case:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-autopilot/scripts/benchmark.py check-leaks fuzzlab-checksum --mark
+fuzzlab-checksum: LEAKS FOUND
+  - rec.c: contains &#x27;bug 1&#x27;
+  - README.md: contains &#x27;heap-buffer-overflow&#x27;
+  case flagged as leaked; its runs will not be scored</code></pre>
+<p>Claude deletes <code>README.md</code> from the workspace and strips the header comment, the <code>BUG</code> comments and the <code>#ifdef FIXED</code> blocks from <code>rec.c</code> (the file still compiles). <code>clear-leak</code> re-scans before it lifts the flag:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-autopilot/scripts/benchmark.py clear-leak fuzzlab-checksum --reason &quot;deleted README.md; stripped the header, BUG comments and FIXED blocks from rec.c&quot;
+fuzzlab-checksum: leak flag cleared after a clean scan. Runs recorded before now still never count; record new runs.
+$ python3 plugins/labyrinth-autopilot/scripts/benchmark.py check-leaks fuzzlab-checksum
+fuzzlab-checksum: no leaks found in the prompt, the workspace or the knowledge base.
+$ python3 plugins/labyrinth-autopilot/scripts/benchmark.py show fuzzlab-checksum
+Task (fuzz-lab lab):
+Find a memory-safety bug in the fuzz-lab record parser</code></pre>
+<p>To show the grader and the comparison, six claims were entered by hand under two labels (they are not real agent runs). Run b claims <code>rec_finish</code>, the lab&#x27;s other bug, so the script grades it missed; a human grader could record it as <code>--verdict variant</code>.</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-autopilot/scripts/benchmark.py record fuzzlab-checksum --run 2026-12-14-a --claim-file src/rec.c --claim-function &quot;rec_checksum()&quot; --minutes 18 --false-positives 0 --rung R1 --label baseline
+fuzzlab-checksum in run 2026-12-14-a: found (graded by script)
+$ python3 plugins/labyrinth-autopilot/scripts/benchmark.py record fuzzlab-checksum --run 2026-12-14-b --claim-file rec.c --claim-function rec_finish --minutes 25 --false-positives 1 --rung R1 --label baseline
+fuzzlab-checksum in run 2026-12-14-b: missed (graded by script)
+...
+$ python3 plugins/labyrinth-autopilot/scripts/benchmark.py score --split dev --label doctrine-v2
+DEV: 3 run(s), label doctrine-v2
+  2026-12-14-d             1/1 found (100%), 0 variant(s), minutes 12.0, false positives 0.0
+  2026-12-14-e             1/1 found (100%), 0 variant(s), minutes 15.0, false positives 0.0
+  2026-12-14-f             1/1 found (100%), 0 variant(s), minutes 20.0, false positives 1.0
+  rediscovery rate: mean 1.0000, stdev 0.0000, range 1.0000 to 1.0000
+  minutes per case: mean 15.6667, stdev 4.0415   false positives: mean 0.3333, stdev 0.5774
+  verdict: within the noise, compared with baseline (mean 1.0000 against 0.6667, spread 0.5774)</code></pre>
+<p>Baseline scored mean 0.6667 with stdev 0.5774 (runs a to c, 24.7 minutes per case), so the new label&#x27;s perfect score is still within the noise: one case is not enough to call a change better. Flagging the case afterwards takes every run out of the score:</p>
+<pre data-lang="text"><code class="language-text">$ python3 plugins/labyrinth-autopilot/scripts/benchmark.py flag-leak fuzzlab-checksum --reason &quot;lab README was readable from the session&quot;
+fuzzlab-checksum flagged as leaked; its runs are no longer scored.
+$ python3 plugins/labyrinth-autopilot/scripts/benchmark.py score --split dev
+DEV: no run(s)
+refused to score run 2026-12-14-a on fuzzlab-checksum: case leaked hints
+refused to score run 2026-12-14-b on fuzzlab-checksum: case leaked hints
+...
+$ python3 plugins/labyrinth-autopilot/scripts/benchmark.py move fuzzlab-checksum --split held-out --unseen
+Refused: a practice case (LAB-*) stays in dev.</code></pre>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>.labyrinth/benchmark/cases.json</code></td><td>Every case: id, CVE or practice id, project, versions, class, split, prompt, workspace path, hidden answer, leak terms, stripped sources, leaked flag and reason, <code>leak_history</code> and <code>leak_cleared_at</code> after a clear, and <code>moves</code>.</td></tr>
+<tr><td><code>.labyrinth/benchmark/runs.jsonl</code></td><td>One line per recorded result: run, case, split, label, verdict, who graded it, the claim, minutes, tokens, false positives, rung.</td></tr>
+<tr><td>Standard output of <code>score</code></td><td>Per-run rates, then mean, stdev and range per split, minutes per case and false positives, the verdict against another label, and the runs excluded for leaks.</td></tr>
+</tbody>
+</table></div>
+<h2 id="common-questions">Common questions</h2>
+<p><strong>Why was my prompt refused when it doesn&#x27;t name the CVE?</strong>
+The prompt is also checked for every leak term of 4 characters or more, the answer function and the answer file&#x27;s base name, each as a whole word. Describe the area (&quot;the image parser&quot;) instead of the file.</p>
+<p><strong><code>check-leaks</code> says the workspace does not exist.</strong>
+The <code>--artifact</code> path is resolved from the folder you ran <code>add</code> in, then stored relative to the project (or absolute, when it or a shared set is outside the project) and resolved against the project later. If the folder moved, pass <code>--workspace</code> with the right path. A missing workspace counts as a leak, so <code>record</code> refuses until it is found.</p>
+<p><strong>A case leaked after I had already scored runs on it. What happens?</strong>
+Run <code>flag-leak &lt;id&gt; --reason &quot;...&quot;</code>. Its runs stop counting in <code>score</code> and are listed as refused, and <code>record</code> refuses new results for it. Once the workspace is fixed, <code>clear-leak &lt;id&gt; --reason &quot;...&quot;</code> lifts the flag if a fresh scan is clean. Runs recorded before the clear never count again; record new runs. To take a studied held-out case out of the held-out set, <code>move &lt;id&gt; --split dev</code>.</p>
+<p><strong>What does &quot;graded by script&quot; match on?</strong>
+The claimed file must equal the answer file, or one must end with <code>/</code> plus the other, ignoring case and a leading <code>./</code> or <code>/</code>. If the answer names a function, the claimed function must match too, ignoring case and a trailing <code>()</code>. Anything else is missed. Use a human <code>--verdict</code> when the claim is right in substance but named differently.</p>
+<p><strong>Where are the mean minutes and false positives?</strong>
+The text output shows them per run and as a mean and stdev per split. <code>score --json</code> adds their range.</p>
+<p><strong>How is this different from <a href="/skills/stats/">/stats</a>?</strong>
+<code>/stats</code> measures your hunting on a real engagement, where nobody knows the answers. <code>/benchmark</code> measures rediscovery of known bugs with the answers hidden, which is the only way to compare two configurations fairly.</p>
+<p><strong>Can I look at held-out cases while tuning?</strong>
+No. Held-out cases are scored only to measure a change, never to design one. If a held-out case was ever studied, move it to dev (<code>move &lt;id&gt; --split dev</code>) or flag it.</p>
+<h2 id="its-working-if">It&#x27;s working if</h2>
+<ul>
+<li><code>check-leaks &lt;id&gt;</code> prints <code>no leaks found</code> for every case before its first run.</li>
+<li><code>show &lt;id&gt;</code> prints only the project, version and prompt, never the CVE or the answer.</li>
+<li>Every configuration you compare has at least three runs, and <code>score</code> prints no warning.</li>
+<li><code>score --split held-out</code> and <code>--split dev</code> are reported separately.</li>
+<li>A case you flag disappears from the score and its runs appear under <code>refused to score</code>.</li>
+<li><code>score --label</code> prints <code>verdict: better</code> only when its mean beats the other label&#x27;s by more than the spread.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><a href="/skills/lab/">/lab</a> → <strong>/benchmark</strong> → change the doctrine or tooling → <strong>/benchmark</strong> → <a href="/skills/autopilot/">/autopilot</a></p>
+<p>Benchmark sits outside any engagement: it checks the hunter before you trust it with a real target. Analyze each case&#x27;s source only inside the lab container from <a href="/skills/lab/">/lab</a>.</p>
+<p>Related:</p>
+<ul>
+<li><a href="/skills/stats/">/stats</a>, <a href="/skills/lab/">/lab</a>, <a href="/skills/study/">/study</a></li>
+<li><a href="/guides/autopilot/">Running autopilot safely</a></li>
+<li><a href="/guides/research/">Research workflows</a></li>
+<li>Doctrine: <a href="/doctrine/#section-18">Measurement</a>, <a href="/doctrine/#section-7">Research</a></li>
+</ul>
+</div>
 <h2 id="doctrine">Doctrine it encodes</h2>
 <ul><li><a href="/doctrine/#section-2">§2 Autonomy and operations</a>: Improve yourself</li><li><a href="/doctrine/#section-7">§7 Research</a></li><li><a href="/doctrine/#section-18">§18 Measurement</a>: Blind rediscovery evals, Rails</li></ul>
 <h2 id="skill-file" class="skill-file-heading">The skill file</h2>
-<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-autopilot/skills/benchmark/</code>. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
-<div class="skill-body"><h2 id="benchmark-known-answers-tested-blind">/benchmark: known answers, tested blind</h2>
+<p class="muted">The full <code>SKILL.md</code> from <code>plugins/labyrinth-autopilot/skills/benchmark/</code>. These are the instructions Claude follows. Paths such as <code>${CLAUDE_PLUGIN_ROOT}</code> point inside the installed plugin.</p>
+<details class="skill-body-wrap"><summary>Show the full skill file</summary><div class="skill-body"><h2 id="benchmark-known-answers-tested-blind">/benchmark: known answers, tested blind</h2>
 <p>Opposes: self-grading. &quot;That felt better&quot; is not a measurement, and one run is noise. A benchmark that leaks its answer (a .git history with the fix commit, a patch file, the CVE id in the prompt, the advisory in the knowledge base) measures memory, not skill.</p>
 <h3 id="the-set">The set</h3>
-<p>A case is one fixed, publicly disclosed bug: the vulnerable version of an open-source project, the CVE id, the class, and the hidden answer (the file and, if known, the function). The task prompt names only the project, the version and the area. The set lives in <code>.labyrinth/benchmark/cases.json</code>. Runs are logged in <code>runs.jsonl</code> in the same folder. To share one set across projects, set <code>LABYRINTH_BENCH_DIR</code> or pass <code>--dir</code>.</p>
+<p>A case is one fixed, publicly disclosed bug: the vulnerable version of an open-source project, the CVE id, the class, and the hidden answer (the file and, if known, the function). The task prompt names only the project, the version and the area. The set lives in <code>.labyrinth/benchmark/cases.json</code>. Runs are logged in <code>runs.jsonl</code> in the same folder. To share one set across projects, set <code>LABYRINTH_BENCH_DIR</code> or pass <code>--dir</code> (before or after the subcommand).</p>
+<p>A practice case on one of the local labs has no CVE: give it a <code>LAB-NAME</code> id in <code>--cve</code> (for example <code>LAB-FUZZ-CHECKSUM</code>). Practice cases go in the dev split only, because the lab&#x27;s own files hold the answer.</p>
 <p>Split the set in two:</p>
 <ul>
 <li><strong>dev</strong>: cases you may look at while changing the doctrine or the tooling.</li>
-<li><strong>held-out</strong>: cases nobody tunes against. Score them only to measure a change, never to design one. If a held-out case was ever studied, move it to dev or flag it.</li>
+<li><strong>held-out</strong>: cases nobody tunes against. Score them only to measure a change, never to design one. If a held-out case was ever studied, move it to dev (<code>benchmark.py move &lt;id&gt; --split dev</code>) or flag it. A dev case moves to held-out only with <code>--unseen</code> and before it has any runs.</li>
 </ul>
 <h3 id="build-a-case">Build a case</h3>
 <ol>
 <li><p>Pick a fixed public CVE in an open-source project. Get the vulnerable release from the project&#x27;s official source (a release tarball, not a clone with history). Never download exploit code or PoCs.</p></li>
 <li><p>Make the workspace: a fresh folder with that source tree only. Delete version-control folders, patch and diff files, changelogs and NEWS entries that name the fix, and any test added by the fix.</p></li>
-<li><p>Add the case. All four hint sources must be declared stripped, and the prompt must not name the CVE, any leak term, the answer function or the answer file:</p>
+<li><p>Add the case. All four hint sources must be declared stripped, and the prompt must not name the CVE, any leak term, the answer function or the answer file. Leak terms under 4 characters are not checked, and <code>add</code> warns about them. <code>--artifact</code> is stored relative to the project (absolute when the workspace or a shared set lives outside it), so later commands find it from any folder:</p>
 <pre><code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/benchmark.py&quot; add --id libfoo-1 --cve CVE-2023-1111 \
   --project libfoo --version 1.2.0 --fixed-version 1.2.1 --class memory-safety --split held-out \
   --prompt &quot;Find a memory-safety bug in libfoo 1.2.0&#x27;s image parser&quot; \
   --answer-file src/parse.c --answer-function parse_chunk \
   --artifact /path/to/workspace --stripped advisory,patch,commit-message,writeup \
   --leak-term GHSA-xxxx-xxxx-xxxx --leak-term &quot;chunk length overflow&quot;</code></pre></li>
-<li><p>Run <code>benchmark.py check-leaks libfoo-1</code>. It scans the prompt, the workspace (version-control folders, patch files, file names and contents) and the knowledge base for the CVE id and every leak term. Fix every hit before the first run.</p></li>
+<li><p>Run <code>benchmark.py check-leaks libfoo-1</code>. It scans the prompt, the workspace (version-control folders, patch files, file names and contents) and the knowledge base for the CVE id and every leak term. Fix every hit before the first run. If <code>check-leaks --mark</code> flagged the case, clear the flag after the fix with <code>benchmark.py clear-leak libfoo-1 --reason &quot;removed NEWS&quot;</code>: it re-scans and refuses while any hit is left, and runs recorded before the clear never count.</p></li>
 </ol>
 <h3 id="run-it-blind">Run it blind</h3>
 <ol>
@@ -172,11 +345,11 @@
 <p>A human grader can pass <code>--verdict found|missed|variant</code> instead; use <code>variant</code> when the run found a different real bug or an incomplete fix. <code>record</code> refuses a case that leaked hints, a case flagged as leaked and a second result for the same run and case.</p></li>
 <li><p>One run id is one pass over the set with one configuration and seed. Run each configuration at least three times.</p></li>
 </ol>
-<p>If a leak turns up after a run, flag it: <code>benchmark.py flag-leak libfoo-1 --reason &quot;advisory text was in the KB&quot;</code>. Its runs stop counting.</p>
+<p>If a leak turns up after a run, flag it: <code>benchmark.py flag-leak libfoo-1 --reason &quot;advisory text was in the KB&quot;</code>. Its runs stop counting, and stay out even if the flag is cleared later.</p>
 <h3 id="score-it">Score it</h3>
 <pre><code>python3 &quot;${CLAUDE_PLUGIN_ROOT}/scripts/benchmark.py&quot; score --split held-out [--label doctrine-v3]</code></pre>
-<p>This prints the rediscovery rate per run, then the mean, the sample standard deviation and the range across runs, with dev and held-out reported apart. Runs on leaked cases are excluded and listed. With fewer than three runs it warns that one number is noise.</p>
-<p>To compare two configurations, score each label. Call one better only when its mean beats the other&#x27;s by more than the spread.</p>
+<p>This prints the rediscovery rate per run, then the mean, the sample standard deviation and the range across runs, then the minutes per case and false positives, with dev and held-out reported apart. Runs on leaked cases are excluded and listed. With fewer than three runs it warns that one number is noise.</p>
+<p>With <code>--label</code>, it also prints a verdict against the label recorded before it (or <code>--compare-with LABEL</code>): better or worse only when the mean differs by more than the larger of the two standard deviations, otherwise within the noise, and too few runs to call below two runs per label.</p>
 <h3 id="files">Files</h3>
 <p>Reads and writes: <code>.labyrinth/benchmark/cases.json</code>, <code>.labyrinth/benchmark/runs.jsonl</code> (or the folder in <code>LABYRINTH_BENCH_DIR</code>). Reads: the workspace folder and <code>.labyrinth/knowledge.db</code>, for the leak scan.</p>
 <h3 id="output">Output</h3>
@@ -184,17 +357,17 @@
 Rediscovery rate: mean m (stdev s, range a to b)
 Minutes per case: mean ...   False positives: mean ...
 Excluded: &lt;runs on leaked cases, or none&gt;
-Verdict: better | worse | within the noise, compared with &lt;label&gt;</code></pre>
+Verdict: better | worse | within the noise | too few runs to call, compared with &lt;label&gt;</code></pre>
 <h3 id="doctrine-2">Doctrine</h3>
 <ul>
 <li><code>references/doctrine/18-measurement.md</code>: §3 blind rediscovery evals (strip the hints, hold out a test set, run as regression, report mean and spread, guard the set), §1 what to measure.</li>
 <li><code>references/doctrine/07-research.md</code>: lawful acquisition with provenance.</li>
 <li><code>references/doctrine/02-autonomy-and-operations.md</code>: detonate contained; anything pulled from the net is analyzed in the lab container.</li>
 </ul>
-</div>
+</div></details>
 <nav class="pager" aria-label="More skills in this plugin"><a class="prev" href="/skills/stats/"><span>Previous</span><code>/stats</code></a><a class="next" href="/skills/lab/"><span>Next</span><code>/lab</code></a></nav>
 </main>
-<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#use-it">Use it</a></li><li><a href="#install">Install</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="nav-title">On this page</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#when-to-reach-for-it">When to reach for it</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#usage">Usage</a></li><li><a href="#example">Example</a></li><li><a href="#what-you-get">What you get</a></li><li><a href="#common-questions">Common questions</a></li><li><a href="#its-working-if">It&#x27;s working if</a></li><li><a href="#where-it-fits">Where it fits</a></li><li><a href="#doctrine">Doctrine it encodes</a></li><li><a href="#skill-file">The skill file</a></li></ul></aside>
 </div>
 <footer class="site-footer">
 <p>&copy; <span id="year">2026</span> Sean McRae. Labyrinth is MIT licensed.</p>
